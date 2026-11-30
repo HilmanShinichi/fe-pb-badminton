@@ -63,7 +63,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore storage errors
     }
-    return "modern";
+    return "green";
   });
 
   function setTheme(newTheme: ThemeName) {
