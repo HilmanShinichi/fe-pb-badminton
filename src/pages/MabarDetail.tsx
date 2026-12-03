@@ -34,7 +34,8 @@ import {
 } from "../store/services";
 import { dateId, rupiah, statusClass, statusLabel } from "../format";
 import { useI18n } from "../i18n";
-import { Badge, Btn, ConfirmModal, Empty, ErrorBox, Field, Loading, MoneyInput, PageHead, PlayerPicker } from "../ui";
+import { Badge, Btn, ConfirmModal, Empty, ErrorBox, Field, Loading, MoneyInput, OpenPlayPdfModal, PageHead, PlayerPicker } from "../ui";
+import type { MabarSession } from "../types";
 
 const STATUSES = ["NOT_LISTED", "PRESENT", "LISTED", "CONFIRMED", "CANCELLED", "ABSENT", "NO_SHOW", "WAITING"];
 
@@ -186,7 +187,7 @@ function MabarDetailInner({
         </>
       )}
       <div className="grid gap-5 xl:grid-cols-2 min-w-0 w-full">
-        <AttendancePanel sessionId={sessionId} sessionType={s.session.type} periodId={s.session.period_id ?? null} />
+        <AttendancePanel sessionId={sessionId} session={s.session} sessionType={s.session.type} periodId={s.session.period_id ?? null} />
         <div className="min-w-0 w-full">
           <div role="tablist" aria-label="Recap mode" className="mb-3 flex gap-1">
             {(["simple", "detail"] as const).map((m) => (
@@ -905,9 +906,21 @@ function CancellationsPanel({ sessionId }: { sessionId: string }) {
   );
 }
 
-function AttendancePanel({ sessionId, sessionType, periodId }: { sessionId: string; sessionType: string; periodId: string | null }) {
+function AttendancePanel({
+  sessionId,
+  session,
+  sessionType,
+  periodId,
+}: {
+  sessionId: string;
+  session: MabarSession;
+  sessionType: string;
+  periodId: string | null;
+}) {
+  const { t } = useI18n();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const attendance = useAttendanceQuery(sessionId);
   const players = usePlayersAllQuery();
   const periodMembers = usePeriodMembersQuery(periodId ?? skipToken);
@@ -1062,7 +1075,14 @@ function AttendancePanel({ sessionId, sessionType, periodId }: { sessionId: stri
     <section aria-label="Attendance" className="h-fit rounded-xl border border-line bg-white shadow-card min-w-0 w-full overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
         <h2 className="text-sm font-semibold">Attendance · {rows.length} players</h2>
-        <span className="inline-flex gap-1">
+        <span className="inline-flex flex-wrap gap-1">
+        <Btn
+          variant="plain"
+          disabled={attendance.isFetching && !attendance.data}
+          onClick={() => setPdfModalOpen(true)}
+        >
+          {t("mabar.btnPreviewPdf")}
+        </Btn>
         {sessionType === "PERIOD" && !!periodId && (
           <Btn
             variant="plain"
@@ -1238,6 +1258,12 @@ function AttendancePanel({ sessionId, sessionType, periodId }: { sessionId: stri
           onCancel={() => setPendingRemove(null)}
         />
       )}
+      <OpenPlayPdfModal
+        open={pdfModalOpen}
+        session={session}
+        attendanceRows={attendance.data ?? []}
+        onClose={() => setPdfModalOpen(false)}
+      />
     </section>
   );
 }

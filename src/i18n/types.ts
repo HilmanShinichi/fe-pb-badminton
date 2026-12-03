@@ -574,6 +574,26 @@ export interface MabarTranslations {
   subtotalBills: string;
   otherExpensesDeduction: string;
   finalNetTotal: string;
+  btnPreviewPdf: string;
+  btnPdfShort: string;
+  pdfModalTitle: string;
+  pdfPresentCount: string;
+  pdfPageHintPortrait: string;
+  pdfPageHintLandscape: string;
+  pdfFormatLabel: string;
+  pdfFormatAbsenSheet: string;
+  pdfFormatFlatTable: string;
+  pdfSortLabel: string;
+  pdfSortMemberFirst: string;
+  pdfSortListedAt: string;
+  pdfSortAlpha: string;
+  pdfPadTo30: string;
+  pdfLoadError: string;
+  pdfEmptyParticipants: string;
+  pdfEmptyParticipantsNotice: string;
+  pdfFilenameLabel: string;
+  btnPrintPdf: string;
+  btnDownloadPdf: string;
 }
 
 export interface PeriodsTranslations {

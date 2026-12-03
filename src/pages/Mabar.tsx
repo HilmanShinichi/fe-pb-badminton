@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../store/baseApi";
 import { useCreateMabarMutation, useMabarListQuery, usePeriodsQuery } from "../store/services";
 import { dateId } from "../format";
-import { Badge, Btn, Empty, ErrorBox, Field, Loading, MoneyInput, OpenLink, PageHead } from "../ui";
+import { Badge, Btn, Empty, ErrorBox, Field, Loading, MoneyInput, OpenLink, OpenPlayPdfModal, PageHead } from "../ui";
+import type { MabarSession } from "../types";
 import { useI18n } from "../i18n";
 
 function today(): string {
@@ -24,6 +25,7 @@ export function MabarListPage() {
     shuttlecock_price: 3000,
   });
   const [error, setError] = useState("");
+  const [pdfSession, setPdfSession] = useState<MabarSession | null>(null);
 
   const list = useMabarListQuery(typeFilter);
   const periods = usePeriodsQuery();
@@ -242,15 +244,25 @@ export function MabarListPage() {
                       </div>
                     </div>
 
-                    <Link
-                      to={`/mabar/${s.id}`}
-                      className="flex items-center justify-center gap-1.5 w-full rounded-lg bg-gradient-to-r from-pine to-pine-deep px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:brightness-110 active:scale-[0.99] transition-all"
-                    >
-                      <span>{t("mabar.btnOpenSession")}</span>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
-                        <path d="M5 12h14M12 5l7 7-7 7" />
-                      </svg>
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Btn
+                        variant="plain"
+                        onClick={() => setPdfSession(s)}
+                        className="shrink-0"
+                        title={t("mabar.btnPreviewPdf")}
+                      >
+                        {t("mabar.btnPdfShort")}
+                      </Btn>
+                      <Link
+                        to={`/mabar/${s.id}`}
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-pine to-pine-deep px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:brightness-110 active:scale-[0.99] transition-all"
+                      >
+                        <span>{t("mabar.btnOpenSession")}</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                          <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                      </Link>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -275,7 +287,16 @@ export function MabarListPage() {
                         <td><Badge status={s.type} /></td>
                         <td className="font-normal text-ink-soft">{s.period_name ?? s.venue_description ?? s.venue_name ?? "—"}</td>
                         <td className="text-right whitespace-nowrap">
-                          <OpenLink to={`/mabar/${s.id}`} label={t("mabar.btnOpenSession")} />
+                          <span className="inline-flex items-center gap-2">
+                            <Btn
+                              variant="plain"
+                              onClick={() => setPdfSession(s)}
+                              title={t("mabar.btnPreviewPdf")}
+                            >
+                              {t("mabar.btnPdfShort")}
+                            </Btn>
+                            <OpenLink to={`/mabar/${s.id}`} label={t("mabar.btnOpenSession")} />
+                          </span>
                         </td>
                       </tr>
                     ))}
@@ -286,6 +307,11 @@ export function MabarListPage() {
           )}
         </section>
       </div>
+      <OpenPlayPdfModal
+        open={!!pdfSession}
+        session={pdfSession}
+        onClose={() => setPdfSession(null)}
+      />
     </div>
   );
 }
