@@ -34,8 +34,9 @@ import {
 } from "../store/services";
 import { dateId, rupiah, statusClass, statusLabel } from "../format";
 import { useI18n } from "../i18n";
-import { Badge, Btn, ConfirmModal, Empty, ErrorBox, Field, Loading, MoneyInput, OpenPlayPdfModal, PageHead, PlayerPicker } from "../ui";
+import { Badge, Btn, ConfirmModal, Empty, ErrorBox, Field, Loading, MoneyInput, OpenPlayPdfModal, PageHead, PlayerPicker, RichTextEditor } from "../ui";
 import type { MabarSession } from "../types";
+import { normalizeRichTextForSave } from "../utils/richText";
 
 const STATUSES = ["NOT_LISTED", "PRESENT", "LISTED", "CONFIRMED", "CANCELLED", "ABSENT", "NO_SHOW", "WAITING"];
 
@@ -113,11 +114,11 @@ function MabarDetailInner({
       
       <section aria-label="Admin note" className="mb-5 rounded-xl border border-line bg-white shadow-card overflow-hidden">
         <div className="border-b border-line px-3 py-2">
-          <h2 className="text-sm font-semibold">{isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}</h2>
+          <h2 id="admin-note-heading" className="text-sm font-semibold">{isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}</h2>
           <p className="mt-0.5 text-xs text-ink-faint">
             {isId
-              ? "Ditampilkan secara read-only kepada peserta di halaman pendaftaran Open Play."
-              : "Displayed read-only to participants on the Open Play registration page."}
+              ? "Ditampilkan secara read-only kepada peserta di halaman pendaftaran Open Play. Gunakan toolbar untuk menebalkan, mewarnai, atau mengubah ukuran teks."
+              : "Displayed read-only to participants on the Open Play registration page. Use the toolbar to bold, color, or resize text."}
           </p>
         </div>
         <form
@@ -125,10 +126,12 @@ function MabarDetailInner({
             e.preventDefault();
             setNoteMessage(null);
             try {
+              const savedNote = normalizeRichTextForSave(adminNote);
               await updateMabarNote({
                 id: sessionId,
-                admin_note: adminNote.trim() || null,
+                admin_note: savedNote,
               }).unwrap();
+              setAdminNote(savedNote ?? "");
               setNoteMessage({
                 type: "success",
                 text: isId ? "Catatan berhasil diperbarui." : "Note updated successfully.",
@@ -153,16 +156,13 @@ function MabarDetailInner({
             </p>
           )}
           <div>
-            <label htmlFor="admin-note-textarea" className="sr-only">
-              {isId ? "Catatan untuk Peserta" : "Note for Participants"}
-            </label>
-            <textarea
-              id="admin-note-textarea"
+            <RichTextEditor
+              id="admin-note-editor"
               value={adminNote}
-              onChange={(e) => setAdminNote(e.target.value)}
+              onChange={setAdminNote}
               placeholder={isId ? "Tulis catatan atau S&K untuk peserta..." : "Write a note or T&C for participants..."}
-              rows={4}
-              className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink focus:border-pine focus:outline-hidden"
+              ariaLabelledBy="admin-note-heading"
+              minHeight={140}
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">

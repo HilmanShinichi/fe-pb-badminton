@@ -157,6 +157,70 @@ table.data td.text-center {
   background-color: #f4f5f8;
 }
 
+/* Rich text notes: shared by the editor and the read-only renderer. */
+[contenteditable="true"] {
+  cursor: text;
+}
+
+.rich-text-editor[data-empty="true"]::before {
+  content: attr(data-placeholder);
+  color: var(--theme-textFaint);
+  pointer-events: none;
+}
+
+.rich-text p,
+.rich-text div {
+  margin: 0;
+}
+
+.rich-text p + p,
+.rich-text div + div,
+.rich-text p + div,
+.rich-text div + p {
+  margin-top: 0.45em;
+}
+
+.rich-text ul {
+  list-style: disc outside;
+  margin: 0.4em 0;
+  padding-left: 1.4em;
+}
+
+.rich-text ol {
+  list-style: decimal outside;
+  margin: 0.4em 0;
+  padding-left: 1.4em;
+}
+
+.rich-text li {
+  margin: 0.1em 0;
+}
+
+.rich-text h1 {
+  margin: 0.5em 0 0.25em;
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+.rich-text h2 {
+  margin: 0.5em 0 0.25em;
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+.rich-text h3 {
+  margin: 0.5em 0 0.25em;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.rich-text blockquote {
+  margin: 0.4em 0;
+  border-left: 3px solid var(--theme-border);
+  padding-left: 0.75em;
+  color: var(--theme-textSoft);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -12,7 +12,7 @@ import type { MabarSession } from "../types";
 import { toApiError } from "../store/baseApi";
 import { buildMabarShareListTemplate, formatGmt7DateTime, statusClass, statusLabel, calculateCountdown } from "../format";
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageSwitcher";
-import { ConfirmModal } from "../components";
+import { ConfirmModal, RichTextContent } from "../components";
 
 // ─── Semantic SVG Icons ───────────────────────────────────────────────────────
 
@@ -876,7 +876,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         {sess.admin_note && (
           <section aria-label={isId ? "Catatan Admin" : "Admin Note"} className="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 sm:p-5 space-y-1.5">
             <h2 className="text-sm font-bold text-ink">{isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}</h2>
-            <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed">{sess.admin_note}</p>
+            <RichTextContent html={sess.admin_note} className="text-sm text-ink leading-relaxed" />
           </section>
         )}
 
