@@ -899,6 +899,10 @@ export const api = baseApi.injectEndpoints({
         { type: "Attendance", id },
       ],
     }),
+    recordMabarView: build.mutation<{ view_count: number }, string>({
+      query: (id) => ({ url: `/api/v1/public/mabar/${id}/view`, method: "POST" }),
+      invalidatesTags: (_r, _e, id) => [{ type: "RegistrationInfo", id }],
+    }),
     registerMabar: build.mutation<
       { status: string; is_member: boolean; message: string },
       { sessionId: string; participant_type: string; player_id?: string; player_name?: string; phone?: string }
@@ -1103,6 +1107,7 @@ export const {
   useVerifyPaymentMutation,
   useDeletePaymentMutation,
   useMabarRegistrationInfoQuery,
+  useRecordMabarViewMutation,
   useRegisterMabarMutation,
   useCancelMabarMutation,
   useMarkMabarAbsentMutation,

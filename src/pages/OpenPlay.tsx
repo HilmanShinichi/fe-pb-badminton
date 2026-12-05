@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useI18n } from "../i18n";
 import {
   useMabarRegistrationInfoQuery,
+  useRecordMabarViewMutation,
   useRegisterMabarMutation,
   useCancelMabarMutation,
   useMarkMabarAbsentMutation,
@@ -53,6 +54,15 @@ function IconAlert({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+    </svg>
+  );
+}
+
+function IconEye({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
     </svg>
   );
 }
@@ -497,6 +507,19 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
     if (rosterFilter === "WAITING") return allRosterItems.filter((i) => i.isWaiting);
     return allRosterItems;
   }, [allRosterItems, rosterFilter]);
+
+  // Count one visit per tab: sessionStorage survives reload, clears on close.
+  const [recordView] = useRecordMabarViewMutation();
+  useEffect(() => {
+    const key = `viewed:open-play:${sessionId}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      return;
+    }
+    recordView(sessionId).unwrap().catch(() => {});
+  }, [sessionId, recordView]);
 
   // NOW early returns are safe
   if (isLoading) {
@@ -1582,6 +1605,12 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             className="w-full rounded-xl border border-line bg-bg/60 p-3.5 font-mono text-xs leading-relaxed text-ink focus:border-pine focus:outline-hidden resize-y"
           />
         </section>
+
+        <footer className="flex items-center justify-center gap-1.5 pt-1 text-xs font-medium text-ink-soft">
+          <IconEye className="w-4 h-4" />
+          <span className="tabular-nums">{sess.view_count ?? 0}</span>
+          <span>{isId ? "dilihat" : "views"}</span>
+        </footer>
       </main>
       {isAbsentConfirmOpen && selectedAbsentMember && (
         <ConfirmModal

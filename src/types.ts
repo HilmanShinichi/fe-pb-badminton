@@ -207,6 +207,7 @@ export interface MabarSession {
   status: string;
   admin_note?: string | null;
   created_at: string;
+  view_count: number;
 }
 
 export interface AttendanceRow {
@@ -287,6 +288,7 @@ export interface MabarRegistrationInfo {
     status: "UPCOMING" | "MEMBER_ONLY" | "OPEN" | "CLOSED" | "NOT_CONFIGURED";
     member_registration_open?: boolean;
     non_member_registration_open?: boolean;
+    view_count: number;
   };
   quotas: {
     max_members: number;
