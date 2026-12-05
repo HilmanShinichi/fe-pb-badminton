@@ -10,6 +10,7 @@ export { MoneyInput } from "./atoms/MoneyInput";
 export { ConfirmModal } from "./molecules/ConfirmModal";
 export { Field } from "./molecules/Field";
 export { GlobalLoading } from "./molecules/GlobalLoading";
+export { Pagination } from "./molecules/Pagination";
 export { Panel } from "./molecules/Panel";
 export { PlayerPicker, type PickerPlayer } from "./molecules/PlayerPicker";
 export { RichTextEditor } from "./molecules/RichTextEditor";

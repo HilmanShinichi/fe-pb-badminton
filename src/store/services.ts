@@ -517,7 +517,8 @@ export const api = baseApi.injectEndpoints({
     }),
 
     mabarList: build.query<MabarSession[], string>({
-      query: (type) => `/api/v1/mabar${type ? `?type=${type}` : ""}`,
+      // Arg is a URL query string, e.g. "?type=PERIOD&period_id=<uuid>".
+      query: (qs) => `/api/v1/mabar${qs}`,
       providesTags: ["Mabar"],
     }),
     createMabar: build.mutation<MabarSession, Record<string, unknown>>({

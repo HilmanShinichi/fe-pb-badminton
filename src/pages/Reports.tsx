@@ -80,7 +80,7 @@ export function ReportsPage() {
   const periodsQuery = usePeriodsQuery();
   const periods = periodsQuery.data || [];
 
-  const dailyQuery = useMabarListQuery("DAILY_EVENT");
+  const dailyQuery = useMabarListQuery("?type=DAILY_EVENT");
   const dailySessions = dailyQuery.data || [];
 
   // Default selection when options load

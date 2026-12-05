@@ -62,7 +62,7 @@ export function NoShowTrackerPage() {
   const periodsQuery = usePeriodsQuery();
   const periods = periodsQuery.data || [];
 
-  const dailyQuery = useMabarListQuery("DAILY_EVENT");
+  const dailyQuery = useMabarListQuery("?type=DAILY_EVENT");
   const dailySessions = dailyQuery.data || [];
 
   // Default dropdown selections
@@ -992,10 +992,10 @@ function ManualEntryModal({
   const [error, setError] = useState("");
 
   // Queries for sessions and players
-  const dailyQuery = useMabarListQuery("DAILY_EVENT");
+  const dailyQuery = useMabarListQuery("?type=DAILY_EVENT");
   const dailySessions = dailyQuery.data || [];
 
-  const periodSessionsQuery = useMabarListQuery("PERIOD");
+  const periodSessionsQuery = useMabarListQuery("?type=PERIOD");
   const periodSessions = periodSessionsQuery.data || [];
 
   const playersQuery = usePlayersAllQuery();

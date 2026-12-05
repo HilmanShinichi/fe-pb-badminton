@@ -6,5 +6,6 @@ export { PlayerPicker, type PickerPlayer } from "./PlayerPicker";
 export { LogoUploadModal } from "./LogoUploadModal";
 export { ProfitDetailModal } from "./ProfitDetailModal";
 export { OpenPlayPdfModal } from "./OpenPlayPdfModal";
+export { Pagination } from "./Pagination";
 export { RichTextEditor } from "./RichTextEditor";
 export { RichTextContent } from "./RichTextContent";

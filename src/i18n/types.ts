@@ -532,6 +532,9 @@ export interface MabarTranslations {
   filterAll: string;
   filterPeriod: string;
   filterDaily: string;
+  filterAllPeriods: string;
+  filterPeriodLabel: string;
+  filterTypeLabel: string;
   scheduleTitle: string;
   fieldSessionType: string;
   fieldPeriod: string;
@@ -562,6 +565,11 @@ export interface MabarTranslations {
   colType: string;
   colVenuePeriod: string;
   btnOpenSession: string;
+  pageOf: string;
+  prev: string;
+  next: string;
+  pagesLabel: string;
+  pageAria: string;
   otherExpensesTitle: string;
   otherExpensesDesc: string;
   btnAddExpense: string;

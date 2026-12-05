@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../store/baseApi";
 import { useCreateMabarMutation, useMabarListQuery, usePeriodsQuery } from "../store/services";
 import { dateId } from "../format";
-import { Badge, Btn, Empty, ErrorBox, Field, Loading, MoneyInput, OpenLink, OpenPlayPdfModal, PageHead } from "../ui";
+import { Badge, Btn, Empty, ErrorBox, Field, Loading, MoneyInput, OpenLink, OpenPlayPdfModal, PageHead, Pagination } from "../ui";
 import type { MabarSession } from "../types";
 import { useI18n } from "../i18n";
+
+const MABAR_PAGE_SIZE = 10;
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -14,6 +16,8 @@ function today(): string {
 export function MabarListPage() {
   const { t, lang } = useI18n();
   const [typeFilter, setTypeFilter] = useState("");
+  const [periodFilter, setPeriodFilter] = useState("");
+  const [page, setPage] = useState(0);
   const [form, setForm] = useState({
     type: "PERIOD",
     period_id: "",
@@ -27,9 +31,32 @@ export function MabarListPage() {
   const [error, setError] = useState("");
   const [pdfSession, setPdfSession] = useState<MabarSession | null>(null);
 
-  const list = useMabarListQuery(typeFilter);
+  // Period filter hits the API so older periods stay reachable past the 100-row cap.
+  const listQs = useMemo(() => {
+    const qs = new URLSearchParams();
+    if (typeFilter) qs.set("type", typeFilter);
+    if (periodFilter) qs.set("period_id", periodFilter);
+    const s = qs.toString();
+    return s ? `?${s}` : "";
+  }, [typeFilter, periodFilter]);
+
+  const list = useMabarListQuery(listQs);
   const periods = usePeriodsQuery();
   const [create, createState] = useCreateMabarMutation();
+
+  const rows = list.data ?? [];
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / MABAR_PAGE_SIZE));
+  const safePage = Math.min(page, pages - 1);
+  const pageRows = rows.slice(safePage * MABAR_PAGE_SIZE, safePage * MABAR_PAGE_SIZE + MABAR_PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(0);
+  }, [typeFilter, periodFilter]);
+
+  useEffect(() => {
+    setPage((p) => Math.min(p, pages - 1));
+  }, [pages]);
 
   const valid =
     !!form.date &&
@@ -40,7 +67,7 @@ export function MabarListPage() {
   const duplicate =
     form.type === "PERIOD" &&
     !!form.period_id &&
-    (list.data ?? []).some((s) => s.period_id === form.period_id && s.date === form.date);
+    rows.some((s) => s.period_id === form.period_id && s.date === form.date);
 
   // Per-session court share of a period: venue total split evenly, same rule
   // the backend uses when generating sessions. Auto-filled on creation so a
@@ -101,16 +128,29 @@ export function MabarListPage() {
         title={t("mabar.pageTitle")}
         sub={t("mabar.pageSubtitle")}
         right={
-          <select
-            aria-label="Filter by type"
-            className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs focus:border-pine"
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-          >
-            <option value="">{t("mabar.filterAll")}</option>
-            <option value="PERIOD">{t("mabar.filterPeriod")}</option>
-            <option value="DAILY_EVENT">{t("mabar.filterDaily")}</option>
-          </select>
+          <>
+            <select
+              aria-label={t("mabar.filterPeriodLabel")}
+              className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs focus:border-pine"
+              value={periodFilter}
+              onChange={(e) => setPeriodFilter(e.target.value)}
+            >
+              <option value="">{t("mabar.filterAllPeriods")}</option>
+              {(periods.data ?? []).map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+            <select
+              aria-label={t("mabar.filterTypeLabel")}
+              className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs focus:border-pine"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+            >
+              <option value="">{t("mabar.filterAll")}</option>
+              <option value="PERIOD">{t("mabar.filterPeriod")}</option>
+              <option value="DAILY_EVENT">{t("mabar.filterDaily")}</option>
+            </select>
+          </>
         }
       />
       <div className="grid gap-5 lg:grid-cols-[340px_1fr] w-full min-w-0 items-start">
@@ -210,13 +250,13 @@ export function MabarListPage() {
             <Loading />
           ) : list.isError ? (
             <div className="p-3"><ErrorBox message={t("mabar.errorLoadSessions")} onRetry={() => list.refetch()} /></div>
-          ) : (list.data ?? []).length === 0 ? (
+          ) : total === 0 ? (
             <div className="p-3"><Empty text={t("mabar.emptySessions")} /></div>
           ) : (
             <>
               {/* Mobile Card View (sm:hidden) - 100% width, zero horizontal scroll */}
               <div className="divide-y divide-line/70 sm:hidden">
-                {(list.data ?? []).map((s) => (
+                {pageRows.map((s) => (
                   <div key={s.id} className="p-3.5 space-y-3 transition-colors hover:bg-court/25">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -279,7 +319,7 @@ export function MabarListPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(list.data ?? []).map((s) => (
+                    {pageRows.map((s) => (
                       <tr key={s.id}>
                         <td className="whitespace-nowrap font-medium text-ink">
                           {dateId(s.date, lang)}{s.start_time ? ` · ${s.start_time.slice(0, 5)}` : ""}
@@ -303,6 +343,20 @@ export function MabarListPage() {
                   </tbody>
                 </table>
               </div>
+
+              {pages > 1 && (
+                <Pagination
+                  page={safePage}
+                  pages={pages}
+                  onPageChange={setPage}
+                  disabled={list.isFetching}
+                  summary={t("mabar.pageOf", { page: safePage + 1, pages, total })}
+                  prevLabel={t("mabar.prev")}
+                  nextLabel={t("mabar.next")}
+                  navLabel={t("mabar.pagesLabel")}
+                  pageAriaLabel={(n) => t("mabar.pageAria", { n })}
+                />
+              )}
             </>
           )}
         </section>
