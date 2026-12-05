@@ -7,7 +7,8 @@ import { Badge, Btn, Empty, ErrorBox, Field, Loading, MoneyInput, OpenLink, Open
 import type { MabarSession } from "../types";
 import { useI18n } from "../i18n";
 
-const MABAR_PAGE_SIZE = 10;
+const DEFAULT_PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [5, 8, 10, 20, 50];
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -18,6 +19,7 @@ export function MabarListPage() {
   const [typeFilter, setTypeFilter] = useState("");
   const [periodFilter, setPeriodFilter] = useState("");
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [form, setForm] = useState({
     type: "PERIOD",
     period_id: "",
@@ -34,7 +36,7 @@ export function MabarListPage() {
   // Paging and filters run on the API so each page is a bounded query.
   const list = useMabarListPageQuery({
     page: page + 1,
-    pageSize: MABAR_PAGE_SIZE,
+    pageSize,
     type: typeFilter,
     periodId: periodFilter,
   });
@@ -51,6 +53,11 @@ export function MabarListPage() {
     if (!data) return;
     setPage((p) => Math.min(p, Math.max(0, data.total_pages - 1)));
   }, [list.data]);
+
+  function changePageSize(size: number) {
+    setPageSize(size);
+    setPage(0);
+  }
 
   const valid =
     !!form.date &&
@@ -333,7 +340,7 @@ export function MabarListPage() {
                 </table>
               </div>
 
-              {pages > 1 && (
+              {total > 0 && (
                 <Pagination
                   page={safePage}
                   pages={pages}
@@ -344,6 +351,12 @@ export function MabarListPage() {
                   nextLabel={t("mabar.next")}
                   navLabel={t("mabar.pagesLabel")}
                   pageAriaLabel={(n) => t("mabar.pageAria", { n })}
+                  pageSize={pageSize}
+                  pageSizeOptions={PAGE_SIZE_OPTIONS}
+                  onPageSizeChange={changePageSize}
+                  pageSizeLabel={t("mabar.pageSizeLabel")}
+                  jumpLabel={t("mabar.jumpToPage")}
+                  goLabel={t("mabar.goToPage")}
                 />
               )}
             </>

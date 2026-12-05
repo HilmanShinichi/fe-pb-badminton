@@ -570,6 +570,9 @@ export interface MabarTranslations {
   next: string;
   pagesLabel: string;
   pageAria: string;
+  pageSizeLabel: string;
+  jumpToPage: string;
+  goToPage: string;
   otherExpensesTitle: string;
   otherExpensesDesc: string;
   btnAddExpense: string;
