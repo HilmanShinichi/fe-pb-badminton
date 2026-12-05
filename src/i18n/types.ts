@@ -1032,6 +1032,12 @@ export interface LandingTranslations {
   financeSubtitle: string;
   financeDesc: string;
   footerTagline: string;
+  aboutCoverage: string;
+  joinTitle: string;
+  joinSubtitle: string;
+  joinCta: string;
+  joinAdmin: string;
+  joinWhatsappMessage: string;
 }
 
 export interface UsersAdminTranslations {

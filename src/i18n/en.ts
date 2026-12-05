@@ -1059,6 +1059,12 @@ export const en: TranslationSchema = {
     financeSubtitle: "Open and accountable budgeting is PB Kecebong's cornerstone.",
     financeDesc: "All court fees and shuttlecock expenses are tracked meticulously to maintain a healthy club treasury.",
     footerTagline: "One Court, Countless Stories",
+    aboutCoverage: "Weekly badminton open play for players around Cikarang, Bekasi, and nearby areas.",
+    joinTitle: "Join Our Badminton Open Play",
+    joinSubtitle: "Want to play badminton open play in Cikarang and Bekasi? Contact the admin on WhatsApp for the schedule, venue, and player slots.",
+    joinCta: "Chat Admin on WhatsApp",
+    joinAdmin: "Admin: +62 857-8053-4995",
+    joinWhatsappMessage: "Hi PB Kecebong admin, I would like to join a badminton open play. Could you share the schedule and venue?",
   },
   usersAdmin: {
     pageTitle: "Manage Admins",

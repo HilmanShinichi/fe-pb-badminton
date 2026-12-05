@@ -1058,6 +1058,12 @@ export const id: TranslationSchema = {
     financeSubtitle: "Keterbukaan anggaran mabar adalah komitmen utama PB Kecebong.",
     financeDesc: "Semua alokasi biaya sewa lapangan dan pemakaian kok tercatat dengan teliti agar keuangan klub selalu sehat dan akuntabel.",
     footerTagline: "Satu Lapangan Banyak Cerita",
+    aboutCoverage: "Mabar badminton mingguan dan open play untuk pemain di Cikarang, Bekasi, dan sekitarnya.",
+    joinTitle: "Gabung Mabar Badminton",
+    joinSubtitle: "Mau ikut mabar badminton di Cikarang dan Bekasi? Hubungi admin lewat WhatsApp untuk jadwal, lokasi, dan slot pemain.",
+    joinCta: "Chat Admin via WhatsApp",
+    joinAdmin: "Admin: 0857-8053-4995",
+    joinWhatsappMessage: "Halo Admin PB Kecebong, saya mau ikut mabar badminton. Boleh info jadwal dan lokasinya?",
   },
   usersAdmin: {
     pageTitle: "Kelola Admin",
