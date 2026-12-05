@@ -221,6 +221,38 @@ table.data td.text-center {
   color: var(--theme-textSoft);
 }
 
+/* Global loading spinner: rotating arc with a color cycle matching loading.webm. */
+.global-loader {
+  transform-origin: center;
+  animation: global-loader-spin 1.05s linear infinite;
+}
+
+.global-loader circle {
+  animation: global-loader-color 2.6s ease-in-out infinite;
+}
+
+@keyframes global-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes global-loader-color {
+  0%,
+  100% {
+    stroke: #71e0dd;
+  }
+  30% {
+    stroke: #ffffff;
+  }
+  60% {
+    stroke: #f59e4b;
+  }
+  82% {
+    stroke: #eac35f;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

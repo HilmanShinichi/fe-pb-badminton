@@ -33,19 +33,24 @@ function useDelayedFlag(on: boolean): boolean {
   return visible;
 }
 
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+// Inline SVG instead of the webm asset: it paints on the first frame even on a
+// slow connection, stays crisp at any size, and the arc + color cycle match
+// the original loading.webm. CSS (index.css) drives the spin and hue.
+function Spinner() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" className="global-loader h-28 w-28 shrink-0">
+      <circle
+        cx="50"
+        cy="50"
+        r="42"
+        stroke="#71e0dd"
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeDasharray="72 192"
+        transform="rotate(-90 50 50)"
+      />
+    </svg>
   );
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(media.matches);
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  return reduced;
 }
 
 type InitiateFn = (
@@ -58,7 +63,6 @@ export function GlobalLoading() {
   const dispatch = useDispatch<AppDispatch>();
   const active = useSelector((state: RootState) => selectActiveRequests(state));
   const failures = useSelector((state: RootState) => selectFailedRequests(state));
-  const reducedMotion = usePrefersReducedMotion();
   const loaderVisible = useDelayedFlag(active > 0) && failures.length === 0;
 
   useEffect(() => {
@@ -89,19 +93,9 @@ export function GlobalLoading() {
           aria-busy="true"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4"
         >
-          <div className="isolate flex flex-col items-center gap-3 rounded-2xl bg-ink px-7 py-6 shadow-card">
-            <video
-              aria-hidden="true"
-              className="h-20 w-20 mix-blend-screen"
-              src="/loading.webm"
-              width={150}
-              height={150}
-              autoPlay={!reducedMotion}
-              loop
-              muted
-              playsInline
-            />
-            <p className="text-sm font-semibold text-white">{t("common.globalLoading")}</p>
+          <div className="isolate flex w-80 max-w-[85vw] flex-col items-center gap-5 rounded-2xl bg-ink px-6 py-9 shadow-card">
+            <Spinner />
+            <p className="text-base font-semibold text-white">{t("common.globalLoading")}</p>
           </div>
         </div>
       )}
