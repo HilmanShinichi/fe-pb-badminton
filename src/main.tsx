@@ -4,6 +4,7 @@ import { Provider, useSelector } from "react-redux";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { store, type RootState } from "./store/store";
 import { Layout } from "./ui";
+import { GlobalLoading } from "./components/molecules/GlobalLoading";
 import { LoginPage } from "./pages/Login";
 import { LandingPage } from "./pages/LandingPage";
 import { DashboardPage } from "./pages/Dashboard";
@@ -48,6 +49,7 @@ createRoot(document.getElementById("root")!).render(
     <Provider store={store}>
       <ThemeProvider>
         <I18nProvider>
+          <GlobalLoading />
           <BrowserRouter>
             <Routes>
               <Route path="/login" element={<LoginPage />} />

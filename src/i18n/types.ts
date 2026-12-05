@@ -40,6 +40,9 @@ export interface CommonTranslations {
   error: string;
   success: string;
   retry: string;
+  globalLoading: string;
+  retryTitle: string;
+  retryBody: string;
   none: string;
   optional: string;
   required: string;

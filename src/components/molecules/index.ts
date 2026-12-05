@@ -1,5 +1,6 @@
 export { ConfirmModal } from "./ConfirmModal";
 export { Field } from "./Field";
+export { GlobalLoading } from "./GlobalLoading";
 export { Panel } from "./Panel";
 export { PlayerPicker, type PickerPlayer } from "./PlayerPicker";
 export { LogoUploadModal } from "./LogoUploadModal";
