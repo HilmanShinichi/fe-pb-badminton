@@ -13,7 +13,7 @@ import type { MabarSession } from "../types";
 import { toApiError } from "../store/baseApi";
 import { buildMabarShareListTemplate, formatGmt7DateTime, statusClass, statusLabel, calculateCountdown } from "../format";
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageSwitcher";
-import { ConfirmModal, RichTextContent } from "../components";
+import { ConfirmModal, GenderChip, RichTextContent } from "../components";
 
 // ─── Semantic SVG Icons ───────────────────────────────────────────────────────
 
@@ -163,7 +163,7 @@ function PlayerPopPicker({
 }: {
   value: string;
   onChange: (id: string) => void;
-  players: Array<{ id: string; name: string; suffix?: string }>;
+  players: Array<{ id: string; name: string; suffix?: string; gender?: string | null }>;
   placeholder: string;
   searchPlaceholder?: string;
   emptyText?: string;
@@ -227,8 +227,9 @@ function PlayerPopPicker({
               : "border-line hover:border-line-deep active:bg-bg"
           } ${disabled ? "opacity-50 cursor-not-allowed bg-bg" : "cursor-pointer"}`}
         >
-          <span className={`truncate font-medium ${selected ? "text-ink font-semibold" : "text-ink-soft"}`}>
-            {selectedLabel}
+          <span className={`flex min-w-0 items-center gap-1.5 font-medium ${selected ? "text-ink font-semibold" : "text-ink-soft"}`}>
+            <span className="truncate">{selectedLabel}</span>
+            {selected?.gender && <GenderChip gender={selected.gender} />}
           </span>
           <svg
             viewBox="0 0 24 24"
@@ -303,7 +304,10 @@ function PlayerPopPicker({
                       : "text-ink hover:bg-bg"
                   }`}
                 >
-                  <span className="min-w-0 flex-1 truncate">{m.name}</span>
+                  <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <span className="truncate">{m.name}</span>
+                    {m.gender && <GenderChip gender={m.gender} />}
+                  </span>
                   {m.suffix && (
                     <span className="ml-2 shrink-0 text-[10px] text-ink-soft">
                       {m.suffix}
@@ -415,7 +419,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const eligibleMembers = useMemo(() => {
     return (pMembersData || [])
       .filter((pm: any) => pm.commitment_fee > 0 && !pm.is_registered && !pm.is_absent)
-      .map((pm: any) => ({ id: pm.id, name: pm.name }))
+      .map((pm: any) => ({ id: pm.id, name: pm.name, gender: pm.gender }))
       .sort((a: any, b: any) => a.name.localeCompare(b.name));
   }, [pMembersData]);
 
@@ -423,14 +427,14 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const eligibleNonMembers = useMemo(() => {
     return (nonMemberPlayersData || [])
       .filter((nm) => !nm.is_registered)
-      .map((nm) => ({ id: nm.id, name: nm.name }))
+      .map((nm) => ({ id: nm.id, name: nm.name, gender: nm.gender }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [nonMemberPlayersData]);
 
   const eligibleAbsentMembers = useMemo(() => {
     return pMembersData
       .filter((member) => member.attendance_status === "NOT_LISTED" && !member.is_absent)
-      .map((member) => ({ id: member.id, name: member.name }))
+      .map((member) => ({ id: member.id, name: member.name, gender: member.gender }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [pMembersData]);
   const selectedAbsentMember = eligibleAbsentMembers.find((member) => member.id === absentPlayerId);

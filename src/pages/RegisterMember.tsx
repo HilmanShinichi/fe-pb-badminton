@@ -1311,7 +1311,7 @@ function PeriodRegistrationPage({ id }: { id: string }) {
         {/* 1. Slot Capacity & Statistics Card */}
         <SlotCapacityCard info={d} />
 
-        {/* 1b. Registration Deadline Countdown (GMT+7 / WIB) */}
+        {/* 1b. Registration Deadline Countdown (WIB) */}
         {d.period.registration_expires_at && (
           <RegistrationCountdownCard
             periodId={d.period.id}

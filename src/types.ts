@@ -306,6 +306,7 @@ export interface MabarRegistrationInfo {
   period_members: {
     id: string;
     name: string;
+    gender: string | null;
     phone: string | null;
     attendance_status: string;
     is_registered: boolean;
@@ -315,6 +316,7 @@ export interface MabarRegistrationInfo {
   non_member_players?: {
     id: string;
     name: string;
+    gender: string | null;
     is_registered: boolean;
   }[];
   participants: {

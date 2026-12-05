@@ -525,7 +525,7 @@ function RegistrationPanel({ sessionId, summary: s, onSaved }: { sessionId: stri
   const [copiedWA, setCopiedWA] = useState(false);
   const [update, updateState] = useUpdateMabarMutation();
 
-  const UTC_OFFSET_MS = 7 * 60 * 60 * 1000; // GMT+7
+  const UTC_OFFSET_MS = 7 * 60 * 60 * 1000; // WIB (UTC+7)
 
   const formatToLocalDateTime = (isoString: string | null): string => {
     if (!isoString) return "";
@@ -653,7 +653,7 @@ function RegistrationPanel({ sessionId, summary: s, onSaved }: { sessionId: stri
         <div>
           <h2 className="text-sm font-semibold">Pengaturan Pendaftaran Open Play</h2>
           <p className="mt-0.5 text-xs text-ink-faint">
-            Atur jendela waktu (WIB / GMT+7) & kuota slot. Link pendaftaran dapat dibagikan langsung ke grup WhatsApp.
+            Atur jendela waktu (WIB) & kuota slot. Link pendaftaran dapat dibagikan langsung ke grup WhatsApp.
           </p>
         </div>
         <div className="flex gap-2">
@@ -676,7 +676,7 @@ function RegistrationPanel({ sessionId, summary: s, onSaved }: { sessionId: stri
       {error && <p role="alert" className="px-3 pt-2 text-sm text-red-700">{error}</p>}
       <div className="p-3 space-y-4">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-faint mb-2">Jadwal Pendaftaran (GMT+7 / WIB)</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-faint mb-2">Jadwal Pendaftaran (WIB)</h3>
           <div className="grid gap-2 sm:grid-cols-3">
             <Field label="1. Buka Pendaftaran">
               <input
