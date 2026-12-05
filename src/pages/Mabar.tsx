@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../store/baseApi";
-import { useCreateMabarMutation, useMabarListQuery, usePeriodsQuery } from "../store/services";
+import { useCreateMabarMutation, useMabarListPageQuery, usePeriodsQuery } from "../store/services";
 import { dateId } from "../format";
 import { Badge, Btn, Empty, ErrorBox, Field, Loading, MoneyInput, OpenLink, OpenPlayPdfModal, PageHead, Pagination } from "../ui";
 import type { MabarSession } from "../types";
@@ -31,43 +31,30 @@ export function MabarListPage() {
   const [error, setError] = useState("");
   const [pdfSession, setPdfSession] = useState<MabarSession | null>(null);
 
-  // Period filter hits the API so older periods stay reachable past the 100-row cap.
-  const listQs = useMemo(() => {
-    const qs = new URLSearchParams();
-    if (typeFilter) qs.set("type", typeFilter);
-    if (periodFilter) qs.set("period_id", periodFilter);
-    const s = qs.toString();
-    return s ? `?${s}` : "";
-  }, [typeFilter, periodFilter]);
-
-  const list = useMabarListQuery(listQs);
+  // Paging and filters run on the API so each page is a bounded query.
+  const list = useMabarListPageQuery({
+    page: page + 1,
+    pageSize: MABAR_PAGE_SIZE,
+    type: typeFilter,
+    periodId: periodFilter,
+  });
   const periods = usePeriodsQuery();
   const [create, createState] = useCreateMabarMutation();
 
-  const rows = list.data ?? [];
-  const total = rows.length;
-  const pages = Math.max(1, Math.ceil(total / MABAR_PAGE_SIZE));
+  const pageRows = list.data?.items ?? [];
+  const total = list.data?.total ?? 0;
+  const pages = Math.max(1, list.data?.total_pages ?? 1);
   const safePage = Math.min(page, pages - 1);
-  const pageRows = rows.slice(safePage * MABAR_PAGE_SIZE, safePage * MABAR_PAGE_SIZE + MABAR_PAGE_SIZE);
 
   useEffect(() => {
-    setPage(0);
-  }, [typeFilter, periodFilter]);
-
-  useEffect(() => {
-    setPage((p) => Math.min(p, pages - 1));
-  }, [pages]);
+    const data = list.data;
+    if (!data) return;
+    setPage((p) => Math.min(p, Math.max(0, data.total_pages - 1)));
+  }, [list.data]);
 
   const valid =
     !!form.date &&
     (form.type === "DAILY_EVENT" ? !!form.venue_description.trim() : !!form.period_id);
-
-  // One session per period per date (matches the backend's unique index).
-  // Caught here too so the form says why before the request even goes out.
-  const duplicate =
-    form.type === "PERIOD" &&
-    !!form.period_id &&
-    rows.some((s) => s.period_id === form.period_id && s.date === form.date);
 
   // Per-session court share of a period: venue total split evenly, same rule
   // the backend uses when generating sessions. Auto-filled on creation so a
@@ -113,7 +100,7 @@ export function MabarListPage() {
       setForm({ ...form, venue_description: "" });
     } catch (e) {
       setError(
-        e instanceof ApiError && e.code === "SESSION_EXISTS"
+        e instanceof ApiError && (e.code === "SESSION_EXISTS" || e.code === "SESSION_DATE_EXISTS")
           ? t("mabar.errorDuplicateSession")
           : e instanceof ApiError
             ? e.message
@@ -133,7 +120,10 @@ export function MabarListPage() {
               aria-label={t("mabar.filterPeriodLabel")}
               className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs focus:border-pine"
               value={periodFilter}
-              onChange={(e) => setPeriodFilter(e.target.value)}
+              onChange={(e) => {
+                setPeriodFilter(e.target.value);
+                setPage(0);
+              }}
             >
               <option value="">{t("mabar.filterAllPeriods")}</option>
               {(periods.data ?? []).map((p) => (
@@ -144,7 +134,10 @@ export function MabarListPage() {
               aria-label={t("mabar.filterTypeLabel")}
               className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs focus:border-pine"
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
+              onChange={(e) => {
+                setTypeFilter(e.target.value);
+                setPage(0);
+              }}
             >
               <option value="">{t("mabar.filterAll")}</option>
               <option value="PERIOD">{t("mabar.filterPeriod")}</option>
@@ -232,13 +225,9 @@ export function MabarListPage() {
               <input id="date" type="date" className="w-full" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
             </Field>
 
-            {duplicate && (
-              <p role="alert" className="text-xs text-red-700">{t("mabar.errorDuplicateSession")}</p>
-            )}
-
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-            <Btn className="w-full justify-center" disabled={!valid || duplicate || createState.isLoading} onClick={submit}>
+            <Btn className="w-full justify-center" disabled={!valid || createState.isLoading} onClick={submit}>
               {createState.isLoading ? t("mabar.btnCreating") : t("mabar.btnCreateSession")}
             </Btn>
           </div>

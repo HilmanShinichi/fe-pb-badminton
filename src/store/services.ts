@@ -95,6 +95,14 @@ export interface MabarSummary {
   no_show: number;
 }
 
+export interface MabarPage {
+  items: MabarSession[];
+  page: number;
+  page_size: number;
+  total: number;
+  total_pages: number;
+}
+
 export interface SessionExpenseItem {
   id: string;
   session_id: string;
@@ -519,6 +527,25 @@ export const api = baseApi.injectEndpoints({
     mabarList: build.query<MabarSession[], string>({
       // Arg is a URL query string, e.g. "?type=PERIOD&period_id=<uuid>".
       query: (qs) => `/api/v1/mabar${qs}`,
+      providesTags: ["Mabar"],
+    }),
+    mabarListPage: build.query<MabarPage, { page: number; pageSize: number; type?: string; periodId?: string }>({
+      query: ({ page, pageSize, type, periodId }) => {
+        const qs = new URLSearchParams();
+        qs.set("page", String(page));
+        qs.set("page_size", String(pageSize));
+        if (type) qs.set("type", type);
+        if (periodId) qs.set("period_id", periodId);
+        return `/api/v1/mabar?${qs.toString()}`;
+      },
+      // Tolerate the pre-pagination array response during rollout.
+      transformResponse: (response: unknown): MabarPage => {
+        if (Array.isArray(response)) {
+          const items = response as MabarSession[];
+          return { items, page: 1, page_size: items.length, total: items.length, total_pages: 1 };
+        }
+        return response as MabarPage;
+      },
       providesTags: ["Mabar"],
     }),
     createMabar: build.mutation<MabarSession, Record<string, unknown>>({
@@ -1021,6 +1048,7 @@ export const {
   useSessionBreakdownQuery,
   usePeriodAttendanceMatrixQuery,
   useMabarListQuery,
+  useMabarListPageQuery,
   useCreateMabarMutation,
   useUpdateMabarMutation,
   useUpdateMabarNoteMutation,
