@@ -967,6 +967,14 @@ export function LandingPage() {
               <a href="#keuangan" className="hover:text-pine">
                 {t("landing.navFinance")}
               </a>
+              <a
+                href="https://www.youtube.com/@PB.KECEBONG"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-pine"
+              >
+                YouTube
+              </a>
               <Link
                 to="/live"
                 className="text-lime hover:text-lime-deep font-bold"
@@ -1886,6 +1894,14 @@ function GreenLanding({
               <a href="#keuangan" className="hover:text-[#064E35]">
                 {t("landing.navFinance")}
               </a>
+              <a
+                href="https://www.youtube.com/@PB.KECEBONG"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#064E35]"
+              >
+                YouTube
+              </a>
               <Link
                 to="/live"
                 className="text-[#166534] hover:text-[#064E35] font-bold"
@@ -2286,6 +2302,15 @@ function ModernLanding({
         <div className="mx-auto max-w-4xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-soft">
           <span>© {new Date().getFullYear()} PB Kecebong Badminton Club</span>
           <div className="flex items-center gap-4">
+            <a
+              href="https://www.youtube.com/@PB.KECEBONG"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold hover:underline"
+              style={{ color: "var(--theme-linkAccent)" }}
+            >
+              YouTube
+            </a>
             <Link to="/live" className="font-semibold hover:underline" style={{ color: "var(--theme-linkAccent)" }}>
               Live Board
             </Link>
