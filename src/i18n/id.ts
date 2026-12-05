@@ -1064,6 +1064,13 @@ export const id: TranslationSchema = {
     joinCta: "Chat Admin via WhatsApp",
     joinAdmin: "Admin: 0857-8053-4995",
     joinWhatsappMessage: "Halo Admin PB Kecebong, saya mau ikut mabar badminton. Boleh info jadwal dan lokasinya?",
+    galleryTitle: "Momen Mabar PB Kecebong",
+    gallerySubtitle: "Keseruan open play badminton di Cikarang dan Bekasi.",
+    galleryView: "Lihat foto",
+    galleryAlt: "Momen mabar badminton PB Kecebong {n}",
+    galleryClose: "Tutup",
+    galleryPrev: "Foto sebelumnya",
+    galleryNext: "Foto berikutnya",
   },
   usersAdmin: {
     pageTitle: "Kelola Admin",

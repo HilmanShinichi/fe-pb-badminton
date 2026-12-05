@@ -1065,6 +1065,13 @@ export const en: TranslationSchema = {
     joinCta: "Chat Admin on WhatsApp",
     joinAdmin: "Admin: +62 857-8053-4995",
     joinWhatsappMessage: "Hi PB Kecebong admin, I would like to join a badminton open play. Could you share the schedule and venue?",
+    galleryTitle: "PB Kecebong Mabar Moments",
+    gallerySubtitle: "Badminton open play fun in Cikarang and Bekasi.",
+    galleryView: "View photo",
+    galleryAlt: "PB Kecebong badminton moment {n}",
+    galleryClose: "Close",
+    galleryPrev: "Previous photo",
+    galleryNext: "Next photo",
   },
   usersAdmin: {
     pageTitle: "Manage Admins",

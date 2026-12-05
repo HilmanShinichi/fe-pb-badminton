@@ -15,6 +15,7 @@ export { Panel } from "./molecules/Panel";
 export { PlayerPicker, type PickerPlayer } from "./molecules/PlayerPicker";
 export { RichTextEditor } from "./molecules/RichTextEditor";
 export { RichTextContent } from "./molecules/RichTextContent";
+export { GallerySection } from "./organisms/GallerySection";
 export { PageHead } from "./organisms/PageHead";
 export { Layout } from "./layouts/AppLayout";
 export {

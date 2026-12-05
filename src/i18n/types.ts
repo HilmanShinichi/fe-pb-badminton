@@ -1038,6 +1038,13 @@ export interface LandingTranslations {
   joinCta: string;
   joinAdmin: string;
   joinWhatsappMessage: string;
+  galleryTitle: string;
+  gallerySubtitle: string;
+  galleryView: string;
+  galleryAlt: string;
+  galleryClose: string;
+  galleryPrev: string;
+  galleryNext: string;
 }
 
 export interface UsersAdminTranslations {

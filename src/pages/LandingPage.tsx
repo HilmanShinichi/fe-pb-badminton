@@ -7,6 +7,7 @@ import { API_BASE_URL } from "../store/baseApi";
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher";
 import { ThemeSwitcher } from "../components/atoms/ThemeSwitcher";
 import { ClubLogo } from "../components/atoms/ClubLogo";
+import { GallerySection } from "../components/organisms/GallerySection";
 import { LogoUploadModal } from "../components/molecules/LogoUploadModal";
 import { useTheme } from "../theme";
 
@@ -976,6 +977,8 @@ export function LandingPage() {
         </div>
       </section>
 
+      <GallerySection />
+
       <JoinMabarCta />
 
       {/* 7. FOOTER */}
@@ -1905,6 +1908,8 @@ function GreenLanding({
         </div>
       </section>
 
+      <GallerySection />
+
       <JoinMabarCta />
 
       {/* 7. FOOTER */}
@@ -2338,6 +2343,8 @@ function ModernLanding({
           </div>
         </section>
       </main>
+
+      <GallerySection />
 
       <JoinMabarCta />
 
