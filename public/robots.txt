@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /no-access
+Disallow: /mabar
+Disallow: /dashboard
+Disallow: /periods
+Disallow: /players
+Disallow: /users
+Disallow: /no-shows
+Disallow: /inventory
+Disallow: /finance
+Disallow: /reports
+Disallow: /simulator
+Disallow: /match-maker
+
+Sitemap: https://pbkecebong.tech/sitemap.xml

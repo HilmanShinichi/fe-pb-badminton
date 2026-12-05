@@ -2256,6 +2256,11 @@ function ModernLanding({
               <div>
                 <h3 className="font-bold text-ink">{t("landing.aboutTitle")}</h3>
                 <p className="mt-1 text-xs text-ink-soft leading-relaxed">{t("landing.aboutSubtitle")}</p>
+                <p className="mt-2 text-xs text-ink-soft leading-relaxed">
+                  {isId
+                    ? "Mabar badminton mingguan dan open play untuk pemain di Cikarang, Bekasi, dan sekitarnya."
+                    : "Weekly badminton open play for players around Cikarang, Bekasi, and nearby areas."}
+                </p>
                 <ul className="mt-3 space-y-1.5 text-xs text-ink-soft">
                   <li>• {t("landing.pillar1Title")}</li>
                   <li>• {t("landing.pillar2Title")}</li>
