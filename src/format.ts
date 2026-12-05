@@ -52,23 +52,36 @@ export function gmt7InputToUtcIso(val: string | null | undefined): string | null
   return d.toISOString();
 }
 
-export function formatGmt7DateTime(iso: string | null | undefined, lang: "id" | "en" | string = "id"): string {
+export type IdnTimeZone = "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
+
+// Indonesian zone abbreviations: WIB (UTC+7), WITA (UTC+8), WIT (UTC+9).
+export function idnZoneLabel(timeZone: string = "Asia/Jakarta"): "WIB" | "WITA" | "WIT" {
+  if (timeZone === "Asia/Makassar" || timeZone === "Asia/Ujung_Pandang") return "WITA";
+  if (timeZone === "Asia/Jayapura") return "WIT";
+  return "WIB";
+}
+
+export function formatGmt7DateTime(
+  iso: string | null | undefined,
+  lang: "id" | "en" | string = "id",
+  timeZone: IdnTimeZone = "Asia/Jakarta",
+): string {
   if (!iso) return "—";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
   const datePart = d.toLocaleDateString(lang === "en" ? "en-US" : "id-ID", {
-    timeZone: "Asia/Jakarta",
+    timeZone,
     day: "numeric",
     month: "short",
     year: "numeric",
   });
   const timePart = d.toLocaleTimeString("en-GB", {
-    timeZone: "Asia/Jakarta",
+    timeZone,
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   });
-  return lang === "en" ? `${datePart}, ${timePart} GMT+7` : `${datePart}, ${timePart} WIB (GMT+7)`;
+  return `${datePart}, ${timePart} ${idnZoneLabel(timeZone)}`;
 }
 
 function formatCompactFee(n: number | null | undefined, fallback: string): string {

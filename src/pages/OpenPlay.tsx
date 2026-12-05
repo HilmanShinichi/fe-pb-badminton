@@ -786,7 +786,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             <div className="flex items-center gap-2">
               <IconClock className="w-4 h-4 text-pine shrink-0" />
               <span>
-                {sess.start_time?.slice(0, 5) || "—"} - {sess.end_time?.slice(0, 5) || "—"} WIB (GMT+7)
+                {sess.start_time?.slice(0, 5) || "—"} - {sess.end_time?.slice(0, 5) || "—"} WIB
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -795,11 +795,11 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             </div>
           </div>
 
-          {/* Registration Windows Timeline (GMT+7) */}
+          {/* Registration Windows Timeline (WIB) */}
           <div className="bg-bg rounded-xl p-4 border border-line/60 text-xs space-y-2">
             <div className="font-semibold text-ink flex items-center gap-1.5">
               <IconClock className="w-3.5 h-3.5 text-pine" />
-              <span>{isId ? "Jadwal Pendaftaran (Waktu Indonesia Barat / GMT+7):" : "Registration Schedule (GMT+7):"}</span>
+              <span>{isId ? "Jadwal Pendaftaran (Waktu Indonesia Barat / WIB):" : "Registration Schedule (WIB):"}</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 text-ink-soft">
               <div>
@@ -1711,7 +1711,7 @@ function OpenPlayList() {
                     <p className="flex items-center gap-1.5">
                       <IconClock className="w-3.5 h-3.5 text-pine" />
                       <span>
-                        {s.start_time?.slice(0, 5) || "—"} - {s.end_time?.slice(0, 5) || "—"} WIB (GMT+7)
+                        {s.start_time?.slice(0, 5) || "—"} - {s.end_time?.slice(0, 5) || "—"} WIB
                       </span>
                     </p>
                   </div>
