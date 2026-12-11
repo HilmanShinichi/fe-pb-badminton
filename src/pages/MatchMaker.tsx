@@ -1730,7 +1730,7 @@ export function MatchMakerDetailPage() {
                     { key: "t2b", label: `${t("matchmaker.team2")} 2`, value: mT2[1], set: (v: string) => setMT2([mT2[0], v]) },
                   ] as const).map((f) => (
                     <Field key={f.key} label={f.label}>
-                      <PlayerPicker pool={detail.data?.counts ?? []} value={f.value} onChange={f.set} />
+                      <PlayerPicker pool={detail.data?.counts ?? []} value={f.value} onChange={f.set} showPlayedFilter />
                     </Field>
                   ))}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2641,7 +2641,7 @@ function EditTeamsModal({
   onClose,
 }: {
   match: GenMatch;
-  pool: { player_id: string; name: string; grade: string | null; gender?: string | null }[];
+  pool: { player_id: string; name: string; grade: string | null; gender?: string | null; played?: number }[];
   onClose: () => void;
 }) {
   const { t } = useI18n();
@@ -2679,13 +2679,13 @@ function EditTeamsModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-line/80 bg-paper/30 p-2.5 space-y-2">
               <p className="text-xs font-extrabold text-lime-950">{t("matchmaker.team1")}</p>
-              <PlayerPicker pool={pool} value={t1[0] ?? ""} onChange={(v) => setSide(setT1, t1, 0, v)} />
-              <PlayerPicker pool={pool} value={t1[1] ?? ""} onChange={(v) => setSide(setT1, t1, 1, v)} />
+              <PlayerPicker pool={pool} value={t1[0] ?? ""} onChange={(v) => setSide(setT1, t1, 0, v)} showPlayedFilter />
+              <PlayerPicker pool={pool} value={t1[1] ?? ""} onChange={(v) => setSide(setT1, t1, 1, v)} showPlayedFilter />
             </div>
             <div className="rounded-xl border border-sky-200/80 bg-sky-50/30 p-2.5 space-y-2">
               <p className="text-xs font-extrabold text-sky-950">{t("matchmaker.team2")}</p>
-              <PlayerPicker pool={pool} value={t2[0] ?? ""} onChange={(v) => setSide(setT2, t2, 0, v)} />
-              <PlayerPicker pool={pool} value={t2[1] ?? ""} onChange={(v) => setSide(setT2, t2, 1, v)} />
+              <PlayerPicker pool={pool} value={t2[0] ?? ""} onChange={(v) => setSide(setT2, t2, 0, v)} showPlayedFilter />
+              <PlayerPicker pool={pool} value={t2[1] ?? ""} onChange={(v) => setSide(setT2, t2, 1, v)} showPlayedFilter />
             </div>
           </div>
           {error && <p role="alert" className="text-xs font-semibold text-red-700">{error}</p>}

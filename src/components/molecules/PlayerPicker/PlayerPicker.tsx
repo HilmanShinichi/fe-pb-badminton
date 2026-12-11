@@ -6,6 +6,9 @@ export interface PickerPlayer {
   name: string;
   grade: string | null;
   gender?: string | null;
+  // Times played in the current event, when the caller has it. Only used
+  // when showPlayedFilter is on.
+  played?: number;
 }
 
 // Searchable player picker: replaces native <select> so a big roster stays
@@ -20,6 +23,7 @@ export function PlayerPicker({
   placeholder,
   allowClear,
   clearLabel,
+  showPlayedFilter,
 }: {
   id?: string;
   value: string;
@@ -28,22 +32,35 @@ export function PlayerPicker({
   placeholder?: string;
   allowClear?: boolean;
   clearLabel?: string;
+  // Show played-count chips (0x, 1x, …) above the list so a manual card can
+  // be balanced by picking from one play-count level at a time.
+  showPlayedFilter?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [playedFilter, setPlayedFilter] = useState<number | "ALL">("ALL");
   const selected = pool.find((p) => p.player_id === value);
+  const playedValues = useMemo(() => {
+    const seen = new Set<number>();
+    for (const p of pool) seen.add(p.played ?? 0);
+    return [...seen].sort((a, b) => a - b);
+  }, [pool]);
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
-    const list = [...pool].sort((a, b) => a.name.localeCompare(b.name));
+    let list = [...pool].sort((a, b) => a.name.localeCompare(b.name));
+    if (showPlayedFilter && playedFilter !== "ALL") {
+      list = list.filter((p) => (p.played ?? 0) === playedFilter);
+    }
     if (!query) return list;
     return list.filter((p) => p.name.toLowerCase().includes(query));
-  }, [pool, q]);
+  }, [pool, q, showPlayedFilter, playedFilter]);
 
   function pick(pid: string) {
     onChange(pid);
     setOpen(false);
     setQ("");
+    setPlayedFilter("ALL");
   }
 
   const sub = (p: PickerPlayer) => `${p.grade ? ` (${p.grade})` : ""}${p.gender ? ` [${p.gender}]` : ""}`;
@@ -52,11 +69,19 @@ export function PlayerPicker({
       <button
         type="button"
         id={id}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (open) {
+            setQ("");
+            setPlayedFilter("ALL");
+          }
+          setOpen((o) => !o);
+        }}
         className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm focus:border-pine focus:outline-hidden"
       >
         <span className={`truncate ${selected ? "font-semibold text-ink" : "text-ink-faint"}`}>
-          {selected ? `${selected.name}${sub(selected)}` : (placeholder ?? t("matchmaker.playerPickPlaceholder"))}
+          {selected
+            ? `${selected.name}${sub(selected)}${showPlayedFilter && typeof selected.played === "number" ? ` · ${selected.played}x` : ""}`
+            : (placeholder ?? t("matchmaker.playerPickPlaceholder"))}
         </span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`h-3.5 w-3.5 shrink-0 text-ink-faint transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="m6 9 6 6 6-6" />
@@ -73,6 +98,27 @@ export function PlayerPicker({
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
             />
+            {showPlayedFilter && playedValues.length > 1 && (
+              <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label={t("matchmaker.filterByPlayed")}>
+                {(["ALL", ...playedValues] as const).map((v) => {
+                  const count = v === "ALL" ? pool.length : pool.filter((p) => (p.played ?? 0) === v).length;
+                  const active = playedFilter === v;
+                  return (
+                    <button
+                      key={String(v)}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setPlayedFilter(v)}
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold transition-colors ${
+                        active ? "bg-pine text-white" : "border border-line bg-white text-ink-soft hover:bg-court/60"
+                      }`}
+                    >
+                      {v === "ALL" ? t("common.all") : `${v}x`} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
           <div className="max-h-44 overflow-y-auto p-1">
             {allowClear && value && (
@@ -95,7 +141,12 @@ export function PlayerPicker({
                   className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-court/60 ${p.player_id === value ? "bg-court/60 font-extrabold text-pine" : "text-ink"}`}
                 >
                   <span className="truncate">{p.name}{sub(p)}</span>
-                  {p.player_id === value && <span aria-hidden>✓</span>}
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {showPlayedFilter && typeof p.played === "number" && (
+                      <span className="rounded-full bg-court px-1.5 py-px text-[10px] font-black text-pine">{p.played}x</span>
+                    )}
+                    {p.player_id === value && <span aria-hidden>✓</span>}
+                  </span>
                 </button>
               ))
             )}

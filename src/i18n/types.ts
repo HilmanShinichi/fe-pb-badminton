@@ -475,7 +475,8 @@ export interface MatchMakerTranslations {
   manualCardTitle: string;
   manualCardNoReferee: string;
   manualCardStatus: string;
-    playerPickPlaceholder: string;  errorSaveCourts: string;
+    playerPickPlaceholder: string;
+  filterByPlayed: string;  errorSaveCourts: string;
   errorSaveMaxMatches: string;
   settingsSaving: string;
   settingsSaved: string;
