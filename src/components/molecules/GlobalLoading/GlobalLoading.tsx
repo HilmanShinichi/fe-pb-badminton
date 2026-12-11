@@ -91,11 +91,18 @@ export function GlobalLoading() {
           role="status"
           aria-live="polite"
           aria-busy="true"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-white/60 backdrop-blur-sm p-4"
         >
-          <div className="isolate flex w-80 max-w-[85vw] flex-col items-center gap-5 rounded-2xl bg-ink px-6 py-9 shadow-card">
+          <div className="isolate flex w-80 max-w-[85vw] flex-col items-center gap-5 rounded-2xl border border-line bg-white px-6 py-9 shadow-card">
             <Spinner />
-            <p className="text-base font-semibold text-white">{t("common.globalLoading")}</p>
+            <p className="text-base font-semibold text-ink">
+              {t("common.globalLoading")}
+              <span className="loading-dots" aria-hidden="true">
+                <span>.</span>
+                <span>.</span>
+                <span>.</span>
+              </span>
+            </p>
           </div>
         </div>
       )}

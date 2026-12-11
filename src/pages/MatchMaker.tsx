@@ -753,7 +753,7 @@ function GenerationProgressModal({
       role="dialog"
       aria-modal="true"
       aria-label="AI Matchmaker Generation"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm p-4"
     >
       <div className="w-full max-w-md overflow-hidden rounded-2xl border border-line/60 bg-white p-6 shadow-2xl">
         <div className="flex items-center gap-3.5 mb-5">
