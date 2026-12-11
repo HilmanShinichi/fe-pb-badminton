@@ -28,11 +28,16 @@ const typeOf = (action: unknown): string => {
   return typeof type === "string" ? type : "";
 };
 
+// Mutations that already show their own loading UI. Counting them here too
+// stacked the global spinner on top of the Match Maker generation progress
+// modal, so the user saw two loading modals for one draw.
+const SELF_LOADING_MUTATIONS = new Set(["generateMatches"]);
+
 // Only first loads and user-initiated mutations are blocking. A query that
 // already holds data is a background refetch (polling, tag invalidation, or a
 // manual refresh) and must not blank the screen underneath the user.
 function isBlocking(arg: RequestArg, state: unknown): boolean {
-  if (arg.type === "mutation") return true;
+  if (arg.type === "mutation") return !SELF_LOADING_MUTATIONS.has(arg.endpointName);
   if (!arg.queryCacheKey) return true;
   const apiState = (state as { [key: string]: unknown } | undefined)?.[baseApi.reducerPath] as
     | { queries?: Record<string, { data?: unknown } | undefined> }
