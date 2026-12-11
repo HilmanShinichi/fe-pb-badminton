@@ -122,6 +122,8 @@ export interface PlayerCount {
   played: number;
   refereed: number;
   max_played: number | null;
+  left?: boolean;
+  left_at?: string | null;
 }
 
 export interface MatchEventDetail {

@@ -16,6 +16,7 @@ import {
   useMatchEventQuery,
   useMatchEventsQuery,
   usePlayersAllQuery,
+  useSetEventPlayerLeftMutation,
   useUpdateGenMatchMutation,
   useUpdateMatchEventMutation,
 } from "../store/services";
@@ -45,7 +46,7 @@ import {
   PageHead,
   PlayerPicker,
 } from "../components";
-import type { GenMatch, GenTeamPlayer, GenStrategy, GenerateAIMeta, GenerateMatchesResponse } from "../types";
+import type { GenMatch, GenTeamPlayer, GenStrategy, GenerateAIMeta, GenerateMatchesResponse, PlayerCount } from "../types";
 
 const NEXT_STATUS: Record<string, string | null> = { UPCOMING: "PLAYING", PLAYING: "ENDED", ENDED: null };
 
@@ -132,6 +133,49 @@ function MaxStepper({
         +
       </button>
     </span>
+  );
+}
+
+// Toggle for the "already left" marker. Marked players stay in the counts
+// table with a badge, but the draw skips them. The toggle is its own undo:
+// pressing it again puts the player back in the draw, so no confirm dialog.
+function LeftMarkerButton({
+  name,
+  left,
+  disabled,
+  onToggle,
+}: {
+  name: string;
+  left: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+}) {
+  const { t } = useI18n();
+  if (left) {
+    return (
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onToggle}
+        aria-label={`${t("matchmaker.markBack")} — ${name}`}
+        title={t("matchmaker.markBack")}
+        className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-black text-red-700 transition-colors hover:bg-red-200 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {t("matchmaker.leftBadge")} ↺
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onToggle}
+      aria-label={`${t("matchmaker.markLeft")} — ${name}`}
+      title={t("matchmaker.markLeft")}
+      className="shrink-0 rounded-full border border-dashed border-line px-2 py-0.5 text-[10px] font-bold text-ink-faint transition-colors hover:border-red-300 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {t("matchmaker.markLeft")}
+    </button>
   );
 }
 
@@ -791,6 +835,7 @@ export function MatchMakerDetailPage() {
   const [pendingCount, setPendingCount] = useState<{ playerId: string; name: string; field: "played" | "refereed"; from: number; to: number } | null>(null);
   const [pendingMax, setPendingMax] = useState<{ playerId: string; name: string; from: number; to: number } | null>(null);
   const [adjustCount, adjustCountState] = useAdjustEventCountMutation();
+  const [setPlayerLeft, setPlayerLeftState] = useSetEventPlayerLeftMutation();
   const [updateEvent, updateEventState] = useUpdateMatchEventMutation();
   const [courtsDraft, setCourtsDraft] = useState<number | null>(null);
   const [baseDraft, setBaseDraft] = useState<number | null>(null);
@@ -823,10 +868,13 @@ export function MatchMakerDetailPage() {
   // keeps drawing for whoever is still below their cap, and only refuses when
   // nobody is left under it. The button mirrors that: enabled until the whole
   // pool sits at the limit.
-  const playersUnderCap = (detail.data?.counts ?? []).filter(
+  // Players marked as already left are out of the draw, so the generate
+  // gate only counts whoever is still around.
+  const activeCounts = (detail.data?.counts ?? []).filter((c) => !c.left);
+  const playersUnderCap = activeCounts.filter(
     (c) => !(maxMatches > 0) || c.played < (c.max_played ?? maxMatches),
   ).length;
-  const poolSize = (detail.data?.counts ?? []).length;
+  const poolSize = activeCounts.length;
   const allAtCap = maxMatches > 0 && poolSize > 0 && playersUnderCap === 0;
   const canGenerateAll = !allAtCap;
   // Played and refereed bars share the event's match limit as their scale.
@@ -1177,6 +1225,18 @@ export function MatchMakerDetailPage() {
     } catch (e) {
       setPendingMax(null);
       setGenError(e instanceof ApiError ? e.message : t("matchmaker.errorAdjustCount"));
+    }
+  }
+
+  // "Sudah pulang" toggle: the marker only affects future draws, never the
+  // stored cards, and pressing it again undoes it.
+  async function togglePlayerLeft(c: PlayerCount) {
+    if (!id || setPlayerLeftState.isLoading) return;
+    try {
+      await setPlayerLeft({ eventId: id, playerId: c.player_id, left: !c.left }).unwrap();
+      setGenError("");
+    } catch (e) {
+      setGenError(e instanceof ApiError ? e.message : t("matchmaker.errorSetLeft"));
     }
   }
 
@@ -1767,6 +1827,11 @@ export function MatchMakerDetailPage() {
               <div>
                 <h2 className="text-sm font-extrabold text-ink">{t("matchmaker.playCountsTitle")}</h2>
                 <p className="text-xs text-ink-faint">{t("matchmaker.playCountsSub")}</p>
+                {(detail.data.counts ?? []).some((c) => c.left) && (
+                  <p className="mt-0.5 text-xs font-semibold text-red-700">
+                    {t("matchmaker.leftHint", { count: (detail.data.counts ?? []).filter((c) => c.left).length })}
+                  </p>
+                )}
               </div>
               <span className="text-xs font-bold text-ink-soft bg-white/80 border border-line/60 rounded-full px-2.5 py-0.5 shadow-2xs">
                 {(detail.data.counts ?? []).length} {t("matchmaker.colPlayers")}
@@ -1829,10 +1894,10 @@ export function MatchMakerDetailPage() {
                   {/* MOBILE RESPONSIVE CARD VIEW (NO HORIZONTAL SCROLL) */}
                   <div className="divide-y divide-line/60 md:hidden">
                     {sorted.map((c, idx) => (
-                      <div key={c.player_id} className="p-3.5 space-y-2.5 hover:bg-court/20 transition-colors">
+                      <div key={c.player_id} className={`p-3.5 space-y-2.5 hover:bg-court/20 transition-colors ${c.left ? "opacity-60" : ""}`}>
                         {/* Header: Rank #, Avatar, Name, Grade & Gender */}
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
                             <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-black text-ink-soft">
                               {idx + 1}
                             </span>
@@ -1847,6 +1912,12 @@ export function MatchMakerDetailPage() {
                                 {t("matchmaker.arrivalBadge", { n: c.arrival })}
                               </span>
                             )}
+                            <LeftMarkerButton
+                              name={c.name}
+                              left={!!c.left}
+                              disabled={setPlayerLeftState.isLoading}
+                              onToggle={() => togglePlayerLeft(c)}
+                            />
                           </div>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {c.grade ? <GradeChip grade={c.grade} /> : null}
@@ -1925,14 +1996,20 @@ export function MatchMakerDetailPage() {
                       </thead>
                       <tbody>
                         {sorted.map((c, idx) => (
-                          <tr key={c.player_id} className="hover:bg-court/30 transition-colors">
+                          <tr key={c.player_id} className={`hover:bg-court/30 transition-colors ${c.left ? "opacity-60" : ""}`}>
                             <td className="tabular-nums font-semibold text-ink-faint">{idx + 1}</td>
                             <td className="font-bold text-ink">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pine to-pine-deep text-[10px] font-black text-lime">
                                   {c.name.slice(0, 1).toUpperCase()}
                                 </span>
                                 <span>{c.name}</span>
+                                <LeftMarkerButton
+                                  name={c.name}
+                                  left={!!c.left}
+                                  disabled={setPlayerLeftState.isLoading}
+                                  onToggle={() => togglePlayerLeft(c)}
+                                />
                               </div>
                             </td>
                             <td className="tabular-nums font-bold text-pine">{c.arrival || "—"}</td>

@@ -433,6 +433,14 @@ export const api = baseApi.injectEndpoints({
       }),
       invalidatesTags: (_r, _e, { eventId }) => [{ type: "MatchMaker", id: eventId }, "MatchMaker"],
     }),
+    setEventPlayerLeft: build.mutation<PlayerCount, { eventId: string; playerId: string; left: boolean }>({
+      query: ({ eventId, playerId, left }) => ({
+        url: `/api/v1/match-events/${eventId}/players/${playerId}/left`,
+        method: "PATCH",
+        body: { left },
+      }),
+      invalidatesTags: (_r, _e, { eventId }) => [{ type: "MatchMaker", id: eventId }, "MatchMaker"],
+    }),
     addEventPlayers: build.mutation<unknown, { eventId: string; player_ids: string[] }>({
       query: ({ eventId, player_ids }) => ({ url: `/api/v1/match-events/${eventId}/players`, method: "POST", body: { player_ids } }),
       invalidatesTags: (_r, _e, { eventId }) => [{ type: "MatchMaker", id: eventId }, "MatchMaker", "Players"],
@@ -1037,6 +1045,7 @@ export const {
   useGeneratePromptMutation,
   useGenerateManualMutation,
   useAdjustEventCountMutation,
+  useSetEventPlayerLeftMutation,
   useAddEventPlayersMutation,
   useCreateGenMatchMutation,
   useDeleteGenMatchMutation,

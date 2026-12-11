@@ -517,6 +517,11 @@ export interface MatchMakerTranslations {
   colPlayer: string;
   colArrival: string;
   arrivalBadge: string;
+  leftBadge: string;
+  markLeft: string;
+  markBack: string;
+  errorSetLeft: string;
+  leftHint: string;
   colGrade: string;
   colGender: string;
   colPlayed: string;
