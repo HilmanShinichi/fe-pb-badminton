@@ -281,6 +281,167 @@ table.data td.text-center {
   }
 }
 
+/* Open Play detail/list only (prefix openplay-). Motion is purposeful,
+   not decoration: staggered section entrance guides the eye from hero
+   to form, court lines drift and the shuttlecock bobs to give the hero
+   a living court feel, slot bars grow so quota reads as progress, the
+   one relevant countdown breathes to carry urgency, tab panels slide
+   in so switching action reads as a change of mode, choice cards lift
+   and their check pops to confirm selection, CTAs lift on hover and
+   press down on tap, and the mobile sticky bar rises in last.
+   The global reduced-motion block below still wins over all of it. */
+@keyframes openplay-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.openplay-detail .openplay-rise {
+  animation: openplay-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.openplay-detail .openplay-delay-1 { animation-delay: 0.08s; }
+.openplay-detail .openplay-delay-2 { animation-delay: 0.16s; }
+.openplay-detail .openplay-delay-3 { animation-delay: 0.24s; }
+.openplay-detail .openplay-delay-4 { animation-delay: 0.32s; }
+.openplay-detail .openplay-delay-5 { animation-delay: 0.4s; }
+
+/* Hero court motif: slow drift, like light moving across the court. */
+@keyframes openplay-court-drift {
+  from { transform: translateY(-50%) translateX(0); opacity: 0.75; }
+  to { transform: translateY(-50%) translateX(-18px); opacity: 1; }
+}
+
+.openplay-detail .openplay-court {
+  animation: openplay-court-drift 9s ease-in-out infinite alternate;
+}
+
+/* Hero shuttlecock: gentle bob and tilt, a shuttle at rest in the air. */
+@keyframes openplay-shuttle-float {
+  0%, 100% { transform: rotate(12deg) translateY(0); }
+  50% { transform: rotate(6deg) translateY(-10px); }
+}
+
+.openplay-detail .openplay-shuttle {
+  animation: openplay-shuttle-float 5s ease-in-out infinite;
+}
+
+/* Slot bars grow from empty on load, then width transitions take over
+   when counts change after registering. */
+@keyframes openplay-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.openplay-detail .openplay-bar {
+  transform-origin: left center;
+  animation: openplay-bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+/* The single relevant countdown breathes; the other deadlines stay
+   plain dates so urgency is carried once. */
+@keyframes openplay-countdown-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(29, 77, 59, 0.18); }
+  50% { box-shadow: 0 0 0 6px rgba(29, 77, 59, 0); }
+}
+
+.openplay-detail .openplay-countdown {
+  animation: openplay-countdown-breathe 2.4s ease-in-out infinite;
+}
+
+/* Live timeline dot gets an expanding ring, marking the deadline
+   that is currently counting down. */
+@keyframes openplay-dot-ring {
+  0% { box-shadow: 0 0 0 0 rgba(184, 217, 74, 0.55); }
+  100% { box-shadow: 0 0 0 9px rgba(184, 217, 74, 0); }
+}
+
+.openplay-detail .openplay-dot-live {
+  animation: openplay-dot-ring 1.8s ease-out infinite;
+}
+
+/* Tab switch: panel slides in from the side, tabs press and lift. */
+@keyframes openplay-panel-in {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.openplay-detail form[role="tabpanel"] {
+  animation: openplay-panel-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.openplay-detail [role="tab"] {
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.openplay-detail [role="tab"]:hover { transform: translateY(-1px); }
+.openplay-detail [role="tab"]:active { transform: translateY(0) scale(0.98); }
+.openplay-detail [role="tab"][aria-selected="true"] {
+  box-shadow: 0 4px 14px rgba(20, 55, 40, 0.18);
+}
+
+/* Member / non-member choice cards and roster filter pills share the
+   pressed-state language: lift on hover, settle when chosen. */
+.openplay-detail button[aria-pressed] {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.openplay-detail button[aria-pressed]:hover { transform: translateY(-2px); }
+.openplay-detail button[aria-pressed]:active { transform: translateY(0) scale(0.99); }
+.openplay-detail button[aria-pressed="true"] {
+  box-shadow: 0 6px 18px rgba(20, 55, 40, 0.14);
+}
+
+@keyframes openplay-check-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.openplay-detail .openplay-check {
+  animation: openplay-check-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Primary actions lift on hover and press on tap; disabled stays flat. */
+.openplay-detail button[type="submit"],
+.openplay-detail .openplay-cta {
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.openplay-detail button[type="submit"]:not(:disabled):hover,
+.openplay-detail .openplay-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(20, 55, 40, 0.22);
+}
+
+.openplay-detail button[type="submit"]:not(:disabled):active,
+.openplay-detail .openplay-cta:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: 0 4px 12px rgba(20, 55, 40, 0.18);
+}
+
+/* Mobile sticky bar rises in after the sections, so it reads as the
+   persistent shortcut rather than part of the page chrome. */
+@keyframes openplay-sticky-in {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.openplay-detail .openplay-sticky-bar {
+  animation: openplay-sticky-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.openplay-detail .openplay-lang button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

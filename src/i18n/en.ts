@@ -1333,6 +1333,8 @@ export const en: TranslationSchema = {
     // Messages
     hoursBeforeDeadline: (hours: number) => `Cancellations can only be made ${hours} hours before the session starts`,
     slotsAvailable: (available: number, max: number) => `${available} of ${max} slots available`,
+    courtTimeInAdminNote: "Court times are in the Admin Note",
+    goToRegistrationForm: "Go to Registration Form",
   },
 };
 

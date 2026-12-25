@@ -1309,6 +1309,8 @@ export interface OpenPlayTranslations {
   // Messages
   hoursBeforeDeadline: (hours: number) => string;
   slotsAvailable: (available: number, max: number) => string;
+  courtTimeInAdminNote: string;
+  goToRegistrationForm: string;
 }
 
 export interface TranslationSchema {

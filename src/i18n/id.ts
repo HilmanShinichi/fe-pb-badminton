@@ -1332,6 +1332,8 @@ export const id: TranslationSchema = {
     // Messages
     hoursBeforeDeadline: (hours: number) => `Pembatalan hanya bisa dilakukan ${hours} jam sebelum sesi dimulai`,
     slotsAvailable: (available: number, max: number) => `${available} dari ${max} slot tersedia`,
+    courtTimeInAdminNote: "Jam lapangan ada di Catatan Admin",
+    goToRegistrationForm: "Ke Formulir Pendaftaran",
   },
 };
 

@@ -77,9 +77,71 @@ function IconArrowLeft({ className = "w-4 h-4" }: { className?: string }) {
 
 function IconCopy({ className = "w-4 h-4" }: { className?: string }) {
   return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
     </svg>
+  );
+}
+
+function IconInfo({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 16v-4m0-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  );
+}
+
+/* Shuttlecock mark: cork base with fanned feathers, drawn for this page. */
+function IconShuttle({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 15.5 4 4.5M10 16.5 9.5 4M12.5 16.8 15 4.2M14.8 15.8 19.8 6" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5.8 18.2a4.6 4.6 0 0 0 9.2 1.2l.4-2.6-9-1.6-.6 3z" />
+    </svg>
+  );
+}
+
+/* Badminton court lines for the hero: outer boundary, service lines, net. */
+function CourtLines({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 360 240"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      aria-hidden="true"
+      focusable="false"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <rect x="10" y="10" width="340" height="220" rx="4" />
+      <line x1="10" y1="42" x2="350" y2="42" />
+      <line x1="10" y1="198" x2="350" y2="198" />
+      <line x1="180" y1="10" x2="180" y2="230" strokeDasharray="7 7" />
+      <line x1="118" y1="42" x2="118" y2="198" />
+      <line x1="242" y1="42" x2="242" y2="198" />
+      <line x1="118" y1="120" x2="242" y2="120" />
+    </svg>
+  );
+}
+
+function CountdownValue({
+  days,
+  hours,
+  minutes,
+  seconds,
+}: {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}) {
+  return (
+    <span className="tabular-nums">
+      {days > 0 && <span>{days}d </span>}
+      {String(hours).padStart(2, "0")}:{String(minutes).padStart(2, "0")}:
+      {String(seconds).padStart(2, "0")}
+    </span>
   );
 }
 
@@ -95,25 +157,29 @@ function WindowStatusBadge({
   const { lang } = useI18n();
   const isId = lang === "id";
 
+  /* Sits on the pine-deep hero: lime marks a live registration window,
+     amber a window that has not opened, muted paper a closed one. */
+  const base =
+    "inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold";
   switch (status) {
     case "UPCOMING":
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300">
-          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+        <span className={`${base} bg-amber-200 text-amber-950`}>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-amber-700" aria-hidden="true" />
           {isId ? "Pendaftaran Belum Dibuka" : "Registration Upcoming"}
         </span>
       );
     case "MEMBER_ONLY":
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+        <span className={`${base} bg-lime text-pine-deep`}>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-pine-deep animate-pulse" aria-hidden="true" />
           {isId ? "Terbuka (Member & Non-Member)" : "Open (Member & Non-Member)"}
         </span>
       );
     case "OPEN":
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300">
-          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+        <span className={`${base} bg-lime text-pine-deep`}>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-pine-deep animate-pulse" aria-hidden="true" />
           {hasMemberCutoff
             ? (isId ? "Terbuka (Non-Member)" : "Open (Non-Member Only)")
             : (isId ? "Pendaftaran Terbuka" : "Registration Open")}
@@ -121,14 +187,14 @@ function WindowStatusBadge({
       );
     case "CLOSED":
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-300">
-          <span className="w-2 h-2 rounded-full bg-gray-500" />
+        <span className={`${base} border border-white/30 bg-white/10 text-paper`}>
+          <span className="h-2 w-2 shrink-0 rounded-full bg-paper/70" aria-hidden="true" />
           {isId ? "Pendaftaran Ditutup" : "Registration Closed"}
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+        <span className={`${base} border border-white/30 bg-white/10 text-paper`}>
           {isId ? "Belum Diatur" : "Not Configured"}
         </span>
       );
@@ -213,6 +279,7 @@ function PlayerPopPicker({
           type="button"
           disabled={disabled}
           aria-label={ariaLabel ? `${ariaLabel}: ${selectedLabel}` : undefined}
+          aria-haspopup="true"
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
           onClick={() => {
@@ -221,11 +288,11 @@ function PlayerPopPicker({
               setQuery("");
             }
           }}
-          className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition-all ${
+          className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition-colors ${
             open
-              ? "border-pine ring-2 ring-pine/20"
-              : "border-line hover:border-line-deep active:bg-bg"
-          } ${disabled ? "opacity-50 cursor-not-allowed bg-bg" : "cursor-pointer"}`}
+              ? "border-pine ring-2 ring-pine/25"
+              : "border-line hover:border-ink-faint active:bg-court"
+          } ${disabled ? "opacity-50 cursor-not-allowed bg-court" : "cursor-pointer"}`}
         >
           <span className={`flex min-w-0 items-center gap-1.5 font-medium ${selected ? "text-ink font-semibold" : "text-ink-soft"}`}>
             <span className="truncate">{selectedLabel}</span>
@@ -250,7 +317,7 @@ function PlayerPopPicker({
               setQuery("");
               triggerRef.current?.focus();
             }}
-            className="min-h-11 min-w-11 rounded-xl border border-line text-ink-soft hover:border-red-600 hover:text-red-600 active:bg-bg"
+            className="min-h-12 min-w-11 rounded-xl border border-line text-ink-soft transition-colors hover:border-red-700 hover:text-red-700 active:bg-court"
             aria-label={isId ? "Hapus pilihan" : "Clear selection"}
             title={isId ? "Hapus pilihan" : "Clear selection"}
           >
@@ -261,7 +328,7 @@ function PlayerPopPicker({
 
       {open && (
         <div className="absolute top-full left-0 right-0 mt-1.5 z-40 overflow-hidden rounded-xl border border-line bg-white shadow-xl">
-          <div className="p-2 border-b border-line bg-bg/50">
+          <div className="p-2 border-b border-line bg-court/60">
             <input
               type="text"
               autoFocus
@@ -279,12 +346,12 @@ function PlayerPopPicker({
                   e.preventDefault();
                 }
               }}
-              className="min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 text-xs text-ink placeholder:text-ink-soft focus:border-pine focus:outline-hidden"
+              className="min-h-12 w-full rounded-lg border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-ink-soft focus:border-pine sm:text-sm"
             />
           </div>
           <div id={listId} className="max-h-56 overflow-y-auto p-1 divide-y divide-line/40">
             {filtered.length === 0 ? (
-              <p className="p-3 text-center text-xs text-ink-soft">
+              <p className="p-3 text-center text-sm text-ink-soft">
                 {emptyText || (isId ? "Tidak ada nama pemain yang cocok." : "No matching player name.")}
               </p>
             ) : (
@@ -298,10 +365,11 @@ function PlayerPopPicker({
                     setQuery("");
                     triggerRef.current?.focus();
                   }}
-                  className={`flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-left text-xs rounded-lg transition-colors active:bg-pine/20 ${
+                  aria-current={m.id === value ? "true" : undefined}
+                  className={`flex min-h-12 w-full items-center justify-between px-3 py-2.5 text-left text-base rounded-lg transition-colors active:bg-pine/20 sm:text-sm ${
                     m.id === value
-                      ? "bg-pine/10 font-bold text-pine"
-                      : "text-ink hover:bg-bg"
+                      ? "bg-court font-bold text-pine-deep"
+                      : "text-ink hover:bg-court/70"
                   }`}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -309,11 +377,11 @@ function PlayerPopPicker({
                     {m.gender && <GenderChip gender={m.gender} />}
                   </span>
                   {m.suffix && (
-                    <span className="ml-2 shrink-0 text-[10px] text-ink-soft">
+                    <span className="ml-2 shrink-0 text-xs text-ink-soft">
                       {m.suffix}
                     </span>
                   )}
-                  {m.id === value && <span className="text-pine font-bold ml-2">✓</span>}
+                  {m.id === value && <IconCheck className="ml-2 h-4 w-4 shrink-0 text-pine" />}
                 </button>
               ))
             )}
@@ -327,7 +395,7 @@ function PlayerPopPicker({
 // ─── Detail Session Registration View ─────────────────────────────────────────
 
 function OpenPlayDetail({ sessionId }: { sessionId: string }) {
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
   const isId = lang === "id";
 
   const { data: regInfo, isLoading, isError, refetch } = useMabarRegistrationInfoQuery(sessionId, {
@@ -351,6 +419,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const [rosterFilter, setRosterFilter] = useState<"ALL" | "MEMBER" | "ABSENT" | "NON_MEMBER" | "WAITING">("ALL");
   const [templateLang, setTemplateLang] = useState<"id" | "en">(lang === "en" ? "en" : "id");
   const [copiedTemplate, setCopiedTemplate] = useState(false);
+  const [isActionPanelVisible, setIsActionPanelVisible] = useState(false);
   const templateTextareaRef = useRef<HTMLTextAreaElement>(null);
   
   // Countdown timers — force re-render every second
@@ -359,6 +428,19 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     setTemplateLang(lang === "en" ? "en" : "id");
   }, [lang]);
+
+  // Mobile sticky bar steps aside while the action panel itself is on
+  // screen, so it never covers the form CTA it points to.
+  useEffect(() => {
+    const panel = document.getElementById("open-play-action");
+    if (!panel || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsActionPanelVisible(entry.isIntersecting),
+      { threshold: 0.12 },
+    );
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [regInfo]);
 
   // Tick every second to trigger countdown recalculation
   useEffect(() => {
@@ -378,6 +460,11 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const overallCountdown = useMemo(
     () => calculateCountdown(regInfo?.session?.registration_closes_at),
     [regInfo?.session?.registration_closes_at, countdownTick]
+  );
+
+  const opensCountdown = useMemo(
+    () => calculateCountdown(regInfo?.session?.registration_opens_at),
+    [regInfo?.session?.registration_opens_at, countdownTick]
   );
 
   const isMemberWindowClosedByDeadline = Boolean(
@@ -528,7 +615,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   // NOW early returns are safe
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-bg flex items-center justify-center p-4">
+      <div className="min-h-screen bg-paper flex items-center justify-center p-4">
         <div className="text-center space-y-3">
           <div className="w-10 h-10 border-4 border-pine border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="text-sm font-medium text-ink-soft">
@@ -541,8 +628,8 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
 
   if (isError || !regInfo) {
     return (
-      <div className="min-h-screen bg-bg flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-line p-6 text-center space-y-4 shadow-sm">
+      <div className="min-h-screen bg-paper flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-line p-6 text-center space-y-4 shadow-card">
           <div className="w-12 h-12 bg-red-100 text-red-700 rounded-full flex items-center justify-center mx-auto">
             <IconAlert className="w-6 h-6" />
           </div>
@@ -556,7 +643,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           </p>
           <Link
             to="/open-play"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-pine text-white text-sm font-medium rounded-lg hover:bg-pine-deep transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 px-4 py-2 bg-pine text-paper text-sm font-bold rounded-xl hover:bg-pine-deep transition-colors"
           >
             <IconArrowLeft className="w-4 h-4" />
             {isId ? "Lihat Jadwal Tersedia" : "View Available Sessions"}
@@ -594,6 +681,33 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
       ? quot.available_member_slots <= 0
       : quot.available_non_member_slots <= 0;
   const isWaitingAvailable = quot.waiting_count < quot.max_waiting_list;
+
+  /* Session time is optional in the data. Show a chip only when a real
+     time exists; when it is empty the hero points at the admin note,
+     where court hours are written, instead of showing a blank clock. */
+  const sessionTimeLabel =
+    sess.start_time && sess.end_time
+      ? `${sess.start_time.slice(0, 5)} - ${sess.end_time.slice(0, 5)} WIB`
+      : sess.start_time
+        ? `${sess.start_time.slice(0, 5)} WIB`
+        : sess.end_time
+          ? `${sess.end_time.slice(0, 5)} WIB`
+          : null;
+
+  /* One countdown carries the urgency: the next deadline that still
+     changes what the visitor can do. The other points keep their date. */
+  const relevantCountdown: "opens" | "member" | "closes" | null = isUpcoming
+    ? sess.registration_opens_at && !opensCountdown.isExpired
+      ? "opens"
+      : null
+    : sess.member_registration_closes_at && !memberCountdown.isExpired && !isMemberClosed
+      ? "member"
+      : sess.registration_closes_at && !overallCountdown.isExpired
+        ? "closes"
+        : null;
+
+  const slotPercent = (count: number, max: number) =>
+    Math.min(100, (count / Math.max(1, max)) * 100);
 
   const allActiveParticipants = [
     ...(partsData.members?.map((m: any) => ({ ...m, type: "MEMBER" })) ?? []),
@@ -743,294 +857,388 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-bg text-ink pb-16">
+    <div className="openplay-detail min-h-screen bg-paper text-ink pb-32 lg:pb-16">
       {/* Top Navbar */}
-      <header className="border-b border-line bg-white sticky top-0 z-20">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <header className="border-b border-line bg-white/95 backdrop-blur sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               to="/open-play"
-              className="text-xs font-semibold text-ink-soft hover:text-ink flex items-center gap-1 transition-colors"
+              className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-ink-soft transition-colors hover:text-ink active:bg-court"
             >
-              <IconArrowLeft className="w-3.5 h-3.5" />
+              <IconArrowLeft className="w-4 h-4 shrink-0" />
               {isId ? "Semua Sesi" : "All Sessions"}
             </Link>
-            <span className="text-line">|</span>
-            <span className="text-xs font-bold uppercase tracking-wider text-pine">PB Kecebong</span>
+            <span className="text-line" aria-hidden="true">|</span>
+            <span className="truncate text-sm font-black uppercase tracking-wider text-pine">PB Kecebong</span>
           </div>
-          <LanguageSwitcher />
+          <div className="openplay-lang shrink-0">
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-        {/* Session Banner Card */}
-        <section className="bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-line pb-4">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-pine block">
-                {sess.period_name || (isId ? "Sesi Open Play" : "Open Play Session")}
-              </span>
-              <h1 className="text-xl sm:text-2xl font-black text-ink tracking-tight mt-0.5">
-                {sess.venue_name || "GOR Badminton"}
-              </h1>
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5">
+        {/* Session hero: pine court surface with court lines, because the
+            session itself is the focal point and the form must be findable
+            from here in one glance. */}
+        <section className="openplay-rise relative overflow-hidden rounded-3xl bg-pine-deep text-paper shadow-card">
+          <CourtLines className="openplay-court pointer-events-none absolute -right-16 top-1/2 hidden h-[150%] w-[34rem] -translate-y-1/2 text-paper/15 sm:block" />
+          <IconShuttle className="openplay-shuttle pointer-events-none absolute -right-3 -top-4 h-28 w-28 rotate-12 text-lime/25 sm:right-8 sm:top-6 sm:h-32 sm:w-32" />
+          <div className="relative space-y-5 p-5 sm:p-7">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <span className="block text-xs font-black uppercase tracking-[0.16em] text-lime">
+                  {sess.period_name || (isId ? "Sesi Open Play" : "Open Play Session")}
+                </span>
+                <h1 className="mt-1.5 text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+                  {sess.venue_name || "GOR Badminton"}
+                </h1>
+              </div>
+              <div className="shrink-0">
+                <WindowStatusBadge
+                  status={sess.status}
+                  hasMemberCutoff={Boolean(sess.member_registration_closes_at)}
+                />
+              </div>
             </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+              <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2">
+                <IconCalendar className="h-4 w-4 shrink-0 text-lime" />
+                {formatGmt7DateTime(sess.date, lang).split(",")[0]}
+              </span>
+              {sessionTimeLabel ? (
+                <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 tabular-nums">
+                  <IconClock className="h-4 w-4 shrink-0 text-lime" />
+                  {sessionTimeLabel}
+                </span>
+              ) : sess.admin_note ? (
+                <a
+                  href="#catatan-admin"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-lime/50 bg-white/10 px-3.5 py-2 text-paper transition-colors hover:bg-white/20 active:bg-white/25"
+                >
+                  <IconClock className="h-4 w-4 shrink-0 text-lime" />
+                  {t("openPlay.courtTimeInAdminNote")}
+                </a>
+              ) : null}
+              <span className="inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2">
+                <IconLocation className="h-4 w-4 shrink-0 text-lime" />
+                <span className="truncate">{sess.venue_description || "Court / Lapangan"}</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* Slot summary: one scannable strip under the hero. Total carries
+            the progress bar; the three quotas sit under it as plain rows
+            so the eye compares numbers, not four competing cards. */}
+        <section
+          aria-label={isId ? "Ringkasan Slot" : "Slot Summary"}
+          className="openplay-rise openplay-delay-1 rounded-3xl border border-line bg-white p-5 shadow-card sm:p-6"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <div>
-              <WindowStatusBadge
-                status={sess.status}
-                hasMemberCutoff={Boolean(sess.member_registration_closes_at)}
+              <span className="block text-xs font-bold uppercase tracking-wider text-ink-soft">
+                {isId ? "Total Terisi" : "Total Active"}
+              </span>
+              <div className="mt-1 flex items-baseline gap-1.5">
+                <span className="text-4xl font-black tabular-nums text-ink">{totalActive}</span>
+                <span className="text-base font-semibold tabular-nums text-ink-soft">/ {maxActive}</span>
+              </div>
+            </div>
+            <dl className="grid w-full grid-cols-3 gap-x-4 gap-y-2 sm:w-auto sm:gap-x-8 sm:text-right">
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+                  {isId ? "Slot Member" : "Member Slots"}
+                </dt>
+                <dd className="mt-0.5 text-xl font-black tabular-nums text-pine">
+                  {quot.member_count}
+                  <span className="text-sm font-semibold text-ink-soft"> / {quot.max_members}</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+                  {isId ? "Slot Non-Member" : "Non-Member"}
+                </dt>
+                <dd className="mt-0.5 text-xl font-black tabular-nums text-ink">
+                  {quot.non_member_count}
+                  <span className="text-sm font-semibold text-ink-soft"> / {effectiveMaxNonMembers}</span>
+                  {bonusNonMemberSlots > 0 && (
+                    <span className="block text-xs font-semibold tabular-nums text-ink-soft">
+                      ({quot.max_non_members}+{bonusNonMemberSlots})
+                    </span>
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+                  {isId ? "Waiting List" : "Waiting List"}
+                </dt>
+                <dd className="mt-0.5 text-xl font-black tabular-nums text-amber-700">
+                  {quot.waiting_count}
+                  <span className="text-sm font-semibold text-ink-soft"> / {quot.max_waiting_list}</span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <div
+            className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-court"
+            role="progressbar"
+            aria-label={isId ? "Total Terisi" : "Total Active"}
+            aria-valuemin={0}
+            aria-valuemax={maxActive}
+            aria-valuenow={totalActive}
+          >
+            <div
+              className="openplay-bar h-full rounded-full bg-pine transition-[width] duration-700 ease-out"
+              style={{ width: `${slotPercent(totalActive, maxActive)}%` }}
+            />
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-3" aria-hidden="true">
+            <div className="h-1.5 overflow-hidden rounded-full bg-court">
+              <div
+                className="openplay-bar h-full rounded-full bg-pine transition-[width] duration-700 ease-out"
+                style={{ width: `${slotPercent(quot.member_count, quot.max_members)}%` }}
+              />
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-court">
+              <div
+                className="openplay-bar h-full rounded-full bg-lime-deep transition-[width] duration-700 ease-out"
+                style={{ width: `${slotPercent(quot.non_member_count, effectiveMaxNonMembers)}%` }}
+              />
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-court">
+              <div
+                className="openplay-bar h-full rounded-full bg-amber-500 transition-[width] duration-700 ease-out"
+                style={{ width: `${slotPercent(quot.waiting_count, quot.max_waiting_list)}%` }}
               />
             </div>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-ink-soft">
-            <div className="flex items-center gap-2">
-              <IconCalendar className="w-4 h-4 text-pine shrink-0" />
-              <span>{formatGmt7DateTime(sess.date, lang).split(",")[0]}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <IconClock className="w-4 h-4 text-pine shrink-0" />
+          {/* Mobile first screen: session, status, slot and the one
+              relevant countdown are readable without scrolling. On
+              desktop the timeline carries the countdown instead. */}
+          {relevantCountdown && (
+            <p className="mt-4 flex items-center gap-2 rounded-2xl bg-court px-3.5 py-3 text-sm font-bold text-pine-deep lg:hidden">
+              <IconClock className="h-4 w-4 shrink-0" />
               <span>
-                {sess.start_time?.slice(0, 5) || "—"} - {sess.end_time?.slice(0, 5) || "—"} WIB
+                {relevantCountdown === "opens"
+                  ? isId ? "Pendaftaran dibuka dalam" : "Registration opens in"
+                  : relevantCountdown === "member"
+                    ? isId ? "Batas khusus member berakhir dalam" : "Member cutoff ends in"
+                    : isId ? "Pendaftaran ditutup dalam" : "Registration closes in"}{" "}
+                <CountdownValue
+                  {...(relevantCountdown === "opens"
+                    ? opensCountdown
+                    : relevantCountdown === "member"
+                      ? memberCountdown
+                      : overallCountdown)}
+                />
               </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <IconLocation className="w-4 h-4 text-pine shrink-0" />
-              <span className="truncate">{sess.venue_description || "Court / Lapangan"}</span>
-            </div>
-          </div>
-
-          {/* Registration Windows Timeline (WIB) */}
-          <div className="bg-bg rounded-xl p-4 border border-line/60 text-xs space-y-2">
-            <div className="font-semibold text-ink flex items-center gap-1.5">
-              <IconClock className="w-3.5 h-3.5 text-pine" />
-              <span>{isId ? "Jadwal Pendaftaran (Waktu Indonesia Barat / WIB):" : "Registration Schedule (WIB):"}</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 text-ink-soft">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-ink-faint block">
-                  {isId ? "Buka Pendaftaran" : "Opens At"}
-                </span>
-                <span className="font-medium text-ink">
-                  {formatGmt7DateTime(sess.registration_opens_at, lang)}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-bold text-ink-faint block">
-                  {isId ? "Batas Khusus Member" : "Member Cutoff"}
-                </span>
-                <span className="font-medium text-ink">
-                  {formatGmt7DateTime(sess.member_registration_closes_at, lang)}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-bold text-ink-faint block">
-                  {isId ? "Tutup Pendaftaran" : "Closes At"}
-                </span>
-                <span className="font-medium text-ink">
-                  {formatGmt7DateTime(sess.registration_closes_at, lang)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Countdown Timers */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {/* Member Registration Countdown */}
-            {sess.member_registration_closes_at && !memberCountdown.isExpired && (
-              <div className={`rounded-xl p-4 border ${memberCountdown.totalSeconds < 3600 ? "border-red-300 bg-red-50" : "border-amber-300 bg-amber-50"}`}>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-ink-faint mb-2">
-                  {isId ? "⏱️ Batas Member Tersisa" : "⏱️ Member Cutoff In"}
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <div className="flex gap-1 text-sm font-black">
-                    {memberCountdown.days > 0 && (
-                      <>
-                        <span className="text-ink">{memberCountdown.days}d</span>
-                        <span className="text-ink-soft">·</span>
-                      </>
-                    )}
-                    <span className={memberCountdown.totalSeconds < 3600 ? "text-red-700" : "text-amber-900"}>
-                      {String(memberCountdown.hours).padStart(2, "0")}:{String(memberCountdown.minutes).padStart(2, "0")}:{String(memberCountdown.seconds).padStart(2, "0")}
-                    </span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-ink-soft mt-1">
-                  {isId
-                    ? memberCountdown.totalSeconds < 3600
-                      ? "Segera! Pendaftaran member akan ditutup!"
-                      : "Jangan sampai terlewat untuk daftar sebagai member"
-                    : memberCountdown.totalSeconds < 3600
-                      ? "Hurry! Member registration closing soon!"
-                      : "Don't miss out on member registration"}
-                </p>
-              </div>
-            )}
-
-            {/* Overall Registration Countdown */}
-            {sess.registration_closes_at && !overallCountdown.isExpired && (
-              <div className={`rounded-xl p-4 border ${overallCountdown.totalSeconds < 3600 ? "border-red-300 bg-red-50" : "border-emerald-300 bg-emerald-50"}`}>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-ink-faint mb-2">
-                  {isId ? "⏱️ Tutup Pendaftaran Tersisa" : "⏱️ Registration Closes In"}
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <div className="flex gap-1 text-sm font-black">
-                    {overallCountdown.days > 0 && (
-                      <>
-                        <span className="text-ink">{overallCountdown.days}d</span>
-                        <span className="text-ink-soft">·</span>
-                      </>
-                    )}
-                    <span className={overallCountdown.totalSeconds < 3600 ? "text-red-700" : "text-emerald-700"}>
-                      {String(overallCountdown.hours).padStart(2, "0")}:{String(overallCountdown.minutes).padStart(2, "0")}:{String(overallCountdown.seconds).padStart(2, "0")}
-                    </span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-ink-soft mt-1">
-                  {isId
-                    ? overallCountdown.totalSeconds < 3600
-                      ? "Waktu pendaftaran akan segera ditutup untuk semua!"
-                      : "Kesempatan terakhir untuk mendaftar"
-                    : overallCountdown.totalSeconds < 3600
-                      ? "Registration closing very soon for all!"
-                      : "Last chance to register"}
-                </p>
-              </div>
-            )}
-          </div>
+            </p>
+          )}
         </section>
 
-        {/* Admin Note / T&C (read-only for participants) */}
-        {sess.admin_note && (
-          <section aria-label={isId ? "Catatan Admin" : "Admin Note"} className="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 sm:p-5 space-y-1.5">
-            <h2 className="text-sm font-bold text-ink">{isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}</h2>
-            <RichTextContent html={sess.admin_note} className="text-sm text-ink leading-relaxed" />
-          </section>
-        )}
+        {/* Desktop: reading column left, action panel sticky right.
+            Mobile: action panel first (right after the slot strip, as in
+            the FigCraft reference), then timeline, note, roster, template.
+            The timeline has no interactive elements, so keyboard order
+            still reaches the form controls in visual order. */}
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
 
-        {/* Quota Counters */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white rounded-xl border border-line p-3.5 shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-faint block">
-              {isId ? "Total Terisi" : "Total Active"}
-            </span>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-2xl font-black text-ink">{totalActive}</span>
-              <span className="text-xs text-ink-soft">/ {maxActive}</span>
-            </div>
-            <div className="mt-2 w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-pine h-full rounded-full transition-all"
-                style={{ width: `${Math.min(100, (totalActive / Math.max(1, maxActive)) * 100)}%` }}
+          {/* Registration timeline: three real points, one countdown.
+              Points without a date in the data are left out entirely. */}
+          <section
+            aria-label={isId ? "Jadwal Pendaftaran (Waktu Indonesia Barat / WIB)" : "Registration Schedule (WIB)"}
+            className="openplay-rise openplay-delay-2 rounded-3xl border border-line bg-white p-5 shadow-card sm:p-6 lg:col-start-1 lg:row-start-1"
+          >
+            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+              <IconClock className="h-5 w-5 text-pine" />
+              {isId ? "Jadwal Pendaftaran (Waktu Indonesia Barat / WIB)" : "Registration Schedule (WIB)"}
+            </h2>
+            <ol className="relative mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4">
+              <span
+                className="absolute left-[7px] top-2 bottom-2 w-px bg-line sm:left-2 sm:right-2 sm:top-[7px] sm:bottom-auto sm:h-px sm:w-auto"
+                aria-hidden="true"
               />
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl border border-line p-3.5 shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-faint block">
-              {isId ? "Slot Member" : "Member Slots"}
-            </span>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-2xl font-black text-indigo-700">{quot.member_count}</span>
-              <span className="text-xs text-ink-soft">/ {quot.max_members}</span>
-            </div>
-            <div className="mt-2 w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-indigo-600 h-full rounded-full transition-all"
-                style={{ width: `${Math.min(100, (quot.member_count / Math.max(1, quot.max_members)) * 100)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl border border-line p-3.5 shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-faint block">
-              {isId ? "Slot Non-Member" : "Non-Member"}
-            </span>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-2xl font-black text-emerald-700">{quot.non_member_count}</span>
-              <span className="text-xs text-ink-soft">/ {effectiveMaxNonMembers}</span>
-              {bonusNonMemberSlots > 0 && (
-                <span className="text-[10px] font-semibold text-emerald-700 ml-0.5">
-                  ({quot.max_non_members}+{bonusNonMemberSlots})
-                </span>
+              {sess.registration_opens_at && (
+                <li className="relative pl-7 sm:pl-0 sm:pt-6">
+                  <span
+                    className={`absolute left-0 top-1 h-3.5 w-3.5 rounded-full border-2 sm:top-0 ${
+                      relevantCountdown === "opens"
+                        ? "openplay-dot-live border-pine bg-lime"
+                        : "border-pine bg-pine"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
+                    {isId ? "Buka Pendaftaran" : "Opens At"}
+                  </span>
+                  <span className="mt-1 block text-sm font-bold tabular-nums text-ink">
+                    {formatGmt7DateTime(sess.registration_opens_at, lang)}
+                  </span>
+                  {relevantCountdown === "opens" && (
+                    <span className="openplay-countdown mt-2 inline-flex items-center gap-1.5 rounded-full bg-court px-3 py-1.5 text-sm font-black text-pine-deep">
+                      <IconClock className="h-4 w-4" />
+                      <CountdownValue {...opensCountdown} />
+                    </span>
+                  )}
+                </li>
               )}
-            </div>
-            <div className="mt-2 w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-emerald-600 h-full rounded-full transition-all"
-                style={{ width: `${Math.min(100, (quot.non_member_count / Math.max(1, effectiveMaxNonMembers)) * 100)}%` }}
-              />
-            </div>
-          </div>
+              {sess.member_registration_closes_at && (
+                <li className="relative pl-7 sm:pl-0 sm:pt-6">
+                  <span
+                    className={`absolute left-0 top-1 h-3.5 w-3.5 rounded-full border-2 sm:top-0 ${
+                      relevantCountdown === "member"
+                        ? "openplay-dot-live border-pine bg-lime"
+                        : memberCountdown.isExpired
+                          ? "border-ink-faint bg-ink-faint"
+                          : "border-pine bg-white"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
+                    {isId ? "Batas Khusus Member" : "Member Cutoff"}
+                  </span>
+                  <span className="mt-1 block text-sm font-bold tabular-nums text-ink">
+                    {formatGmt7DateTime(sess.member_registration_closes_at, lang)}
+                  </span>
+                  {relevantCountdown === "member" && (
+                    <span
+                      className={`openplay-countdown mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-black ${
+                        memberCountdown.totalSeconds < 3600
+                          ? "bg-red-50 text-red-800"
+                          : "bg-court text-pine-deep"
+                      }`}
+                    >
+                      <IconClock className="h-4 w-4" />
+                      <CountdownValue {...memberCountdown} />
+                    </span>
+                  )}
+                </li>
+              )}
+              {sess.registration_closes_at && (
+                <li className="relative pl-7 sm:pl-0 sm:pt-6">
+                  <span
+                    className={`absolute left-0 top-1 h-3.5 w-3.5 rounded-full border-2 sm:top-0 ${
+                      relevantCountdown === "closes"
+                        ? "openplay-dot-live border-pine bg-lime"
+                        : overallCountdown.isExpired
+                          ? "border-ink-faint bg-ink-faint"
+                          : "border-pine bg-white"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
+                    {isId ? "Tutup Pendaftaran" : "Closes At"}
+                  </span>
+                  <span className="mt-1 block text-sm font-bold tabular-nums text-ink">
+                    {formatGmt7DateTime(sess.registration_closes_at, lang)}
+                  </span>
+                  {relevantCountdown === "closes" && (
+                    <span
+                      className={`openplay-countdown mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-black ${
+                        overallCountdown.totalSeconds < 3600
+                          ? "bg-red-50 text-red-800"
+                          : "bg-court text-pine-deep"
+                      }`}
+                    >
+                      <IconClock className="h-4 w-4" />
+                      <CountdownValue {...overallCountdown} />
+                    </span>
+                  )}
+                </li>
+              )}
+            </ol>
+            {relevantCountdown === "member" && (
+              <p className="mt-4 text-sm text-ink-soft">
+                {isId
+                  ? memberCountdown.totalSeconds < 3600
+                    ? "Segera! Pendaftaran member akan ditutup!"
+                    : "Jangan sampai terlewat untuk daftar sebagai member"
+                  : memberCountdown.totalSeconds < 3600
+                    ? "Hurry! Member registration closing soon!"
+                    : "Don't miss out on member registration"}
+              </p>
+            )}
+            {relevantCountdown === "closes" && (
+              <p className="mt-4 text-sm text-ink-soft">
+                {isId
+                  ? overallCountdown.totalSeconds < 3600
+                    ? "Waktu pendaftaran akan segera ditutup untuk semua!"
+                    : "Kesempatan terakhir untuk mendaftar"
+                  : overallCountdown.totalSeconds < 3600
+                    ? "Registration closing very soon for all!"
+                    : "Last chance to register"}
+              </p>
+            )}
+          </section>
 
-          <div className="bg-white rounded-xl border border-line p-3.5 shadow-xs">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-faint block">
-              {isId ? "Waiting List" : "Waiting List"}
-            </span>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-2xl font-black text-amber-700">{quot.waiting_count}</span>
-              <span className="text-xs text-ink-soft">/ {quot.max_waiting_list}</span>
-            </div>
-            <div className="mt-2 w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-amber-500 h-full rounded-full transition-all"
-                style={{ width: `${Math.min(100, (quot.waiting_count / Math.max(1, quot.max_waiting_list)) * 100)}%` }}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Action Panel: Register vs Cancel */}
-        <section className="bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-sm space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 border-b border-line">
+        {/* Action panel: sticky on desktop so the form stays in reach
+            while reading the roster; second block on mobile. */}
+        <section
+          id="open-play-action"
+          aria-label={isId ? "Pendaftaran" : "Register"}
+          className="openplay-rise openplay-delay-2 order-first scroll-mt-24 rounded-3xl border border-line bg-white p-5 shadow-card space-y-5 sm:p-6 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:sticky lg:top-24"
+        >
+          <div
+            role="tablist"
+            aria-label={isId ? "Pendaftaran" : "Register"}
+            className="grid grid-cols-3 gap-1 rounded-2xl bg-court p-1"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === "register"}
               onClick={() => {
                 setActiveTab("register");
                 setMessage(null);
               }}
-              aria-pressed={activeTab === "register"}
-              className={`min-h-11 px-3 sm:px-4 text-left text-sm font-bold border-b-2 transition-colors ${
+              className={`min-h-12 rounded-xl px-2 text-center text-sm font-bold transition-colors ${
                 activeTab === "register"
-                  ? "border-pine text-pine"
-                  : "border-transparent text-ink-soft hover:text-ink active:bg-bg"
+                  ? "bg-pine text-paper shadow-sm"
+                  : "text-ink-soft hover:text-ink active:bg-white/70"
               }`}
             >
-              {isId ? "1. Pendaftaran" : "1. Register"}
+              {isId ? "Pendaftaran" : "Register"}
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === "cancel"}
               onClick={() => {
                 setActiveTab("cancel");
                 setMessage(null);
               }}
-              aria-pressed={activeTab === "cancel"}
-              className={`min-h-11 px-3 sm:px-4 text-left text-sm font-bold border-b-2 transition-colors ${
+              className={`min-h-12 rounded-xl px-2 text-center text-sm font-bold transition-colors ${
                 activeTab === "cancel"
-                  ? "border-pine text-pine"
-                  : "border-transparent text-ink-soft hover:text-ink active:bg-bg"
+                  ? "bg-pine text-paper shadow-sm"
+                  : "text-ink-soft hover:text-ink active:bg-white/70"
               }`}
             >
-              {isId ? "2. Pembatalan" : "2. Cancel"}
+              {isId ? "Pembatalan" : "Cancel"}
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === "absent"}
               onClick={() => {
                 setActiveTab("absent");
                 setMessage(null);
               }}
-              aria-pressed={activeTab === "absent"}
-              className={`min-h-11 px-3 sm:px-4 text-left text-sm font-bold border-b-2 transition-colors ${
+              className={`min-h-12 rounded-xl px-2 text-center text-sm font-bold transition-colors ${
                 activeTab === "absent"
-                  ? "border-pine text-pine"
-                  : "border-transparent text-ink-soft hover:text-ink active:bg-bg"
+                  ? "bg-pine text-paper shadow-sm"
+                  : "text-ink-soft hover:text-ink active:bg-white/70"
               }`}
             >
-              {isId ? "3. Tidak Hadir" : "3. Mark Absent"}
+              {isId ? "Tidak Hadir" : "Mark Absent"}
             </button>
           </div>
 
           {message && (
             <div
+              role={message.type === "success" ? "status" : "alert"}
               className={`p-3.5 rounded-xl border text-sm flex items-start gap-2 ${
                 message.type === "success"
                   ? "bg-emerald-50 border-emerald-300 text-emerald-900"
@@ -1038,9 +1246,9 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
               }`}
             >
               {message.type === "success" ? (
-                <IconCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <IconCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
               ) : (
-                <IconAlert className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                <IconAlert className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
               )}
               <span>{message.text}</span>
             </div>
@@ -1048,10 +1256,10 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
 
           {/* TAB 1: REGISTRATION */}
           {activeTab === "register" && (
-            <form onSubmit={handleRegister} className="space-y-4">
+            <form onSubmit={handleRegister} role="tabpanel" aria-label={isId ? "Pendaftaran" : "Register"} className="space-y-4">
               {/* Registration Window Checks */}
               {isUpcoming && (
-                <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+                <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-sm text-amber-900 space-y-1">
                   <p className="font-bold">{isId ? "Pendaftaran Belum Dibuka" : "Registration Not Started"}</p>
                   <p>
                     {isId
@@ -1062,7 +1270,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
               )}
 
               {isClosed && (
-                <div className="bg-gray-100 border border-gray-300 rounded-xl p-4 text-xs text-gray-800 space-y-1">
+                <div className="bg-court border border-line rounded-xl p-4 text-sm text-ink space-y-1">
                   <p className="font-bold">{isId ? "Pendaftaran Sudah Ditutup" : "Registration Closed"}</p>
                   <p>
                     {isId
@@ -1074,30 +1282,36 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
 
               {/* Participant Type Selection */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-ink-faint mb-2">
+                <span className="block text-sm font-bold text-ink mb-2">
                   {isId ? "Daftar Sebagai:" : "Register As:"}
-                </label>
-                <div className="grid grid-cols-2 gap-3">
+                </span>
+                <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
                   <button
                     type="button"
+                    aria-pressed={participantType === "MEMBER"}
                     onClick={() => {
                       setParticipantType("MEMBER");
                       setMessage(null);
                     }}
                     disabled={isMemberClosed}
-                    className={`py-3 px-4 rounded-xl border text-sm font-bold text-left transition-all ${
+                    className={`min-h-24 rounded-2xl border-2 p-3.5 text-left transition-colors ${
                       participantType === "MEMBER"
-                        ? "border-indigo-600 bg-indigo-50/50 text-indigo-950 ring-2 ring-indigo-500/20"
-                        : "border-line bg-white text-ink-soft hover:bg-bg"
+                        ? "border-pine bg-court text-ink"
+                        : "border-line bg-white text-ink-soft hover:border-ink-faint hover:bg-court/60"
                     } disabled:opacity-50`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span>{isId ? "Member Periode" : "Period Member"}</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">
-                        {quot.member_count}/{quot.max_members}
-                      </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-black leading-snug">{isId ? "Member Periode" : "Period Member"}</span>
+                      {participantType === "MEMBER" && (
+                        <span className="openplay-check flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pine text-paper">
+                          <IconCheck className="h-3 w-3" />
+                        </span>
+                      )}
                     </div>
-                    <p className="text-xs font-normal text-ink-soft mt-1">
+                    <span className="mt-2 inline-block rounded-full bg-pine px-2 py-0.5 text-xs font-bold tabular-nums text-paper">
+                      {quot.member_count}/{quot.max_members}
+                    </span>
+                    <p className="text-xs font-normal leading-relaxed text-ink-soft mt-2">
                       {!isClosed && !isUpcoming && isMemberClosed
                         ? isId ? "Batas waktu member berakhir" : "Member deadline ended"
                         : isId ? `Prioritas ${quot.max_members} slot member` : `Priority ${quot.max_members} member slots`}
@@ -1106,24 +1320,30 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
 
                   <button
                     type="button"
+                    aria-pressed={participantType === "NON_MEMBER"}
                     onClick={() => {
                       setParticipantType("NON_MEMBER");
                       setMessage(null);
                     }}
                     disabled={isNonMemberClosed}
-                    className={`py-3 px-4 rounded-xl border text-sm font-bold text-left transition-all ${
+                    className={`min-h-24 rounded-2xl border-2 p-3.5 text-left transition-colors ${
                       participantType === "NON_MEMBER"
-                        ? "border-emerald-600 bg-emerald-50/50 text-emerald-950 ring-2 ring-emerald-500/20"
-                        : "border-line bg-white text-ink-soft hover:bg-bg"
+                        ? "border-lime-deep bg-lime/15 text-ink"
+                        : "border-line bg-white text-ink-soft hover:border-ink-faint hover:bg-court/60"
                     } disabled:opacity-50`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span>{isId ? "Non-Member / Tamu" : "Non-Member / Guest"}</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
-                        {quot.non_member_count}/{effectiveMaxNonMembers}
-                      </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-black leading-snug">{isId ? "Non-Member / Tamu" : "Non-Member / Guest"}</span>
+                      {participantType === "NON_MEMBER" && (
+                        <span className="openplay-check flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime-deep text-paper">
+                          <IconCheck className="h-3 w-3" />
+                        </span>
+                      )}
                     </div>
-                    <p className="text-xs font-normal text-ink-soft mt-1">
+                    <span className="mt-2 inline-block rounded-full bg-lime px-2 py-0.5 text-xs font-bold tabular-nums text-pine-deep">
+                      {quot.non_member_count}/{effectiveMaxNonMembers}
+                    </span>
+                    <p className="text-xs font-normal leading-relaxed text-ink-soft mt-2">
                       {bonusNonMemberSlots > 0
                         ? isId
                           ? `${quot.max_non_members} slot + ${bonusNonMemberSlots} sisa member`
@@ -1142,7 +1362,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
 
               {/* Notice for Member Deadline / Quota Transfer */}
               {!isClosed && !isUpcoming && isMemberClosed && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
+                <div className="bg-court border border-line rounded-xl p-3.5 text-sm text-ink">
                   <p className="font-semibold">
                     {isId
                       ? "Batas pendaftaran khusus Member telah berakhir."
@@ -1162,18 +1382,20 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
 
               {/* Form Input: Member */}
               {participantType === "MEMBER" && (
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-faint">
+                <div className="space-y-2">
+                  <label htmlFor="register-member" className="block text-sm font-bold text-ink">
                     {isId ? "Pilih Nama Member Anda:" : "Select Your Member Name:"}
                   </label>
                   {eligibleMembers.length === 0 ? (
-                    <div className="p-3 bg-bg border border-line rounded-xl text-xs text-ink-soft">
+                    <div className="p-3.5 bg-court/60 border border-line rounded-xl text-sm text-ink-soft">
                       {pMembersData?.length === 0
                         ? (isId ? "Tidak ada member terdaftar di periode ini." : "No period members found.")
                         : (isId ? "Semua member periode sudah terdaftar atau belum bayar komitmen." : "All eligible members have already registered or haven't paid commitment fee.")}
                     </div>
                   ) : (
                     <PlayerPopPicker
+                      id="register-member"
+                      ariaLabel={isId ? "Pilih Nama Member Anda" : "Select Your Member Name"}
                       value={selectedMemberId}
                       onChange={(id) => setSelectedMemberId(id)}
                       players={eligibleMembers}
@@ -1189,18 +1411,20 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
 
               {/* Form Input: Non-Member */}
               {participantType === "NON_MEMBER" && (
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink-faint">
+                <div className="space-y-2">
+                  <label htmlFor="register-non-member" className="block text-sm font-bold text-ink">
                     {isId ? "Pilih Nama Pemain:" : "Select Player Name:"}
                   </label>
                   {eligibleNonMembers.length === 0 ? (
-                    <div className="p-3 bg-bg border border-line rounded-xl text-xs text-ink-soft">
+                    <div className="p-3.5 bg-court/60 border border-line rounded-xl text-sm text-ink-soft">
                       {isId
                         ? "Belum ada pemain non-member yang tersedia di daftar. Hubungi admin untuk menambahkan nama baru."
                         : "No non-member players available in the list yet. Contact an admin to add a new player."}
                     </div>
                   ) : (
                     <PlayerPopPicker
+                      id="register-non-member"
+                      ariaLabel={isId ? "Pilih Nama Pemain" : "Select Player Name"}
                       value={selectedNonMemberId}
                       onChange={(id) => setSelectedNonMemberId(id)}
                       players={eligibleNonMembers}
@@ -1214,27 +1438,37 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 </div>
               )}
 
-              {/* Status Indicator before submitting */}
-              <div className="p-3 bg-bg rounded-xl border border-line/60 text-xs text-ink-soft space-y-1">
+              {/* Status indicator before submitting: icon plus words, so
+                  the state never relies on color alone. */}
+              <div className="rounded-xl border border-line bg-court/60 p-3.5 text-sm">
                 {isSelectedSlotFull ? (
                   isWaitingAvailable ? (
-                    <p className="text-amber-800 font-medium">
-                      {isId
-                        ? `ℹ️ Slot ${participantType === "MEMBER" ? "member" : "non-member"} sudah penuh (${participantType === "MEMBER" ? quot.max_members : effectiveMaxNonMembers} pemain). Pendaftaran Anda akan masuk ke Waiting List (Antrian #${quot.waiting_count + 1}).`
-                        : `ℹ️ ${participantType === "MEMBER" ? "Member" : "Non-member"} slots are full (${participantType === "MEMBER" ? quot.max_members : effectiveMaxNonMembers} players). You will be placed in the Waiting List (Queue #${quot.waiting_count + 1}).`}
+                    <p className="flex items-start gap-2 font-medium text-amber-900">
+                      <IconInfo className="mt-0.5 h-5 w-5 shrink-0" />
+                      <span>
+                        {isId
+                          ? `Slot ${participantType === "MEMBER" ? "member" : "non-member"} sudah penuh (${participantType === "MEMBER" ? quot.max_members : effectiveMaxNonMembers} pemain). Pendaftaran Anda akan masuk ke Waiting List (Antrian #${quot.waiting_count + 1}).`
+                          : `${participantType === "MEMBER" ? "Member" : "Non-member"} slots are full (${participantType === "MEMBER" ? quot.max_members : effectiveMaxNonMembers} players). You will be placed in the Waiting List (Queue #${quot.waiting_count + 1}).`}
+                      </span>
                     </p>
                   ) : (
-                    <p className="text-red-800 font-medium">
-                      {isId
-                        ? "⚠️ Semua slot utama dan antrian waiting list telah terisi penuh."
-                        : "⚠️ Both main slots and waiting list are completely full."}
+                    <p className="flex items-start gap-2 font-medium text-red-800">
+                      <IconAlert className="mt-0.5 h-5 w-5 shrink-0" />
+                      <span>
+                        {isId
+                          ? "Semua slot utama dan antrian waiting list telah terisi penuh."
+                          : "Both main slots and waiting list are completely full."}
+                      </span>
                     </p>
                   )
                 ) : (
-                  <p className="text-emerald-800 font-medium">
-                    {isId
-                      ? "✅ Slot pendaftaran utama tersedia. Anda akan langsung terdaftar sebagai peserta aktif."
-                      : "✅ Main slots available. You will be registered directly as an active player."}
+                  <p className="flex items-start gap-2 font-medium text-ink">
+                    <IconCheck className="mt-0.5 h-5 w-5 shrink-0 text-pine" />
+                    <span>
+                      {isId
+                        ? "Slot pendaftaran utama tersedia. Anda akan langsung terdaftar sebagai peserta aktif."
+                        : "Main slots available. You will be registered directly as an active player."}
+                    </span>
                   </p>
                 )}
               </div>
@@ -1252,7 +1486,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                   (participantType === "MEMBER" && (!selectedMemberId || eligibleMembers.length === 0)) ||
                   (participantType === "NON_MEMBER" && (!selectedNonMemberId || eligibleNonMembers.length === 0))
                 }
-                className="w-full py-3 px-4 rounded-xl bg-pine text-white text-sm font-bold hover:bg-pine-deep transition-colors disabled:opacity-50"
+                className="min-h-12 w-full rounded-xl bg-pine px-4 py-3 text-base font-black text-paper shadow-sm transition-colors hover:bg-pine-deep active:bg-pine-deep disabled:opacity-50 disabled:shadow-none"
               >
                 {isRegistering
                   ? isId ? "Memproses pendaftaran..." : "Registering..."
@@ -1263,10 +1497,10 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             </form>
           )}
 
-          {/* TAB 2: CANCELLATION */}
+          {/* Cancellation tab */}
           {activeTab === "cancel" && (
-            <form onSubmit={handleCancel} className="space-y-4">
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 space-y-1">
+            <form onSubmit={handleCancel} role="tabpanel" aria-label={isId ? "Pembatalan" : "Cancel"} className="space-y-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-sm leading-relaxed text-amber-900 space-y-1.5">
                 <p className="font-bold">
                   {isId ? "Aturan Pengajuan Pembatalan:" : "Cancellation Policy:"}
                 </p>
@@ -1275,7 +1509,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                     ? "Pengajuan pembatalan slot utama akan ditinjau oleh Admin. Setelah disetujui, pemain di waiting list berikutnya akan otomatis mengisi slot yang Anda tinggalkan."
                     : "Active slot cancellation requests are reviewed by an Admin. Once approved, the next waiting list player is automatically promoted to your slot."}
                 </p>
-                <p className="text-[11px] text-amber-800">
+                <p className="text-xs text-amber-900">
                   {isId
                     ? "Catatan: Pembatalan bagi pemain yang berada di status Waiting List akan langsung disetujui otomatis."
                     : "Note: Cancellations for players on the Waiting List are approved automatically."}
@@ -1283,11 +1517,11 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
               </div>
 
               <div>
-                <label htmlFor="cancel-player" className="block text-xs font-bold uppercase tracking-wider text-ink-faint mb-1">
+                <label htmlFor="cancel-player" className="block text-sm font-bold text-ink mb-2">
                   {isId ? "Pilih Nama Pemain Anda:" : "Select Your Player Name:"}
                 </label>
                 {allActiveParticipants.length === 0 ? (
-                  <p className="text-xs text-ink-soft bg-bg p-3 rounded-xl border border-line">
+                  <p className="text-sm text-ink-soft bg-court/60 p-3.5 rounded-xl border border-line">
                     {isId ? "Belum ada pemain terdaftar." : "No players registered yet."}
                   </p>
                 ) : (
@@ -1328,22 +1562,24 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-ink-faint mb-1">
+                <label htmlFor="cancel-reason" className="block text-sm font-bold text-ink mb-2">
                   {isId ? "Alasan Pembatalan *" : "Cancellation Reason *"}
                 </label>
                 <textarea
+                  id="cancel-reason"
                   rows={3}
+                  required
                   placeholder={isId ? "Contoh: Ada keperluan keluarga mendadak..." : "e.g. Urgent family matter..."}
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
-                  className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-pine focus:outline-hidden"
+                  className="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-base text-ink placeholder:text-ink-soft focus:border-pine sm:text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isCancelling || !cancelPlayerId || !cancelReason.trim()}
-                className="w-full py-3 px-4 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition-colors disabled:opacity-50"
+                className="min-h-12 w-full rounded-xl bg-red-700 px-4 py-3 text-base font-black text-white transition-colors hover:bg-red-800 active:bg-red-900 disabled:opacity-50"
               >
                 {isCancelling
                   ? isId ? "Mengirim pengajuan..." : "Submitting..."
@@ -1353,15 +1589,15 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           )}
 
           {activeTab === "absent" && (
-            <form onSubmit={handleMarkAbsent} className="space-y-4">
-              <p className="text-sm text-ink-soft">
+            <form onSubmit={handleMarkAbsent} role="tabpanel" aria-label={isId ? "Tidak Hadir" : "Mark Absent"} className="space-y-4">
+              <p className="text-sm leading-relaxed text-ink-soft">
                 {isId
                   ? "Hanya member yang belum join sesi ini yang bisa dipilih. Jika sudah terdaftar, ajukan pembatalan lewat tab Pembatalan. Slot member berkurang satu dan kuota non-member bertambah satu."
                   : "Only members who have not joined this session can be selected. If already registered, request cancellation from the Cancellation tab. The member quota decreases by one and the non-member quota increases by one."}
               </p>
 
               <div>
-                <label htmlFor="absent-member" className="block text-xs font-bold uppercase tracking-wider text-ink-faint mb-1">
+                <label htmlFor="absent-member" className="block text-sm font-bold text-ink mb-2">
                   {isId ? "Nama Member Anda" : "Your member name"}
                 </label>
                 <PlayerPopPicker
@@ -1393,7 +1629,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
               <button
                 type="submit"
                 disabled={!isRegistrationOpen || isMarkingAbsent || !absentPlayerId}
-                className="w-full min-h-11 px-4 rounded-xl bg-red-700 text-white text-sm font-bold hover:bg-red-800 active:bg-red-900 transition-colors disabled:opacity-50"
+                className="min-h-12 w-full rounded-xl bg-red-700 px-4 py-3 text-base font-black text-white transition-colors hover:bg-red-800 active:bg-red-900 disabled:opacity-50"
               >
                 {isMarkingAbsent
                   ? isId ? "Mencatat ketidakhadiran..." : "Recording absence..."
@@ -1403,64 +1639,103 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           )}
         </section>
 
+        {/* Admin note: calm surface, full text kept. It sits after the
+            form on mobile and in the reading column on desktop; the hero
+            links here when session time only exists in this note. */}
+        {sess.admin_note && (
+          <section
+            id="catatan-admin"
+            aria-label={isId ? "Catatan Admin" : "Admin Note"}
+            className="openplay-rise openplay-delay-3 scroll-mt-24 rounded-3xl border border-line bg-court/50 p-5 space-y-2 sm:p-6 lg:col-start-1 lg:row-start-2"
+          >
+            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+              <IconInfo className="h-5 w-5 shrink-0 text-pine" />
+              {isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}
+            </h2>
+            <RichTextContent html={sess.admin_note} className="max-w-prose text-sm leading-relaxed text-ink" />
+          </section>
+        )}
+
         {/* Live Roster of Participants */}
-        <section className="bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 border-b border-line pb-3">
+        <section
+          aria-label={isId ? "Daftar Peserta Terdaftar" : "Registered Players Roster"}
+          className={`openplay-rise openplay-delay-4 rounded-3xl border border-line bg-white p-5 shadow-card space-y-4 sm:p-6 lg:col-start-1 ${
+            sess.admin_note ? "lg:row-start-3" : "lg:row-start-2"
+          }`}
+        >
+          <div className="flex flex-col gap-3 border-b border-line pb-4">
             <div>
-              <h2 className="text-base font-bold text-ink">
+              <h2 className="text-lg font-black text-ink">
                 {isId ? "Daftar Peserta Terdaftar" : "Registered Players Roster"}
               </h2>
-              <p className="text-xs text-ink-soft">
+              <p className="mt-0.5 text-sm text-ink-soft">
                 {isId
                   ? `${totalActive} peserta aktif · ${quot.waiting_count} waiting list · ${partsData.absent_members?.length ?? 0} tidak hadir`
                   : `${totalActive} active players · ${quot.waiting_count} waiting list · ${partsData.absent_members?.length ?? 0} absent`}
               </p>
             </div>
 
-            {/* Filter buttons */}
-            <div className="flex flex-wrap items-center gap-1 bg-bg p-1 rounded-lg border border-line text-xs font-semibold">
+            {/* Filter pills: one swipeable row on mobile (48px targets,
+                no wrapping into a tall block), wrapping on larger
+                screens. Active state is a filled pill so it reads
+                without relying on text color alone. */}
+            <div className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-1 text-sm font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               <button
                 type="button"
+                aria-pressed={rosterFilter === "ALL"}
                 onClick={() => setRosterFilter("ALL")}
-                className={`min-h-11 px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-                  rosterFilter === "ALL" ? "bg-white text-ink shadow-xs" : "text-ink-soft hover:text-ink"
+                className={`min-h-12 shrink-0 rounded-full border px-4 py-2 transition-colors whitespace-nowrap ${
+                  rosterFilter === "ALL"
+                    ? "border-pine bg-pine text-paper"
+                    : "border-line bg-white text-ink-soft hover:border-ink-faint hover:text-ink active:bg-court"
                 }`}
               >
                 {isId ? "Semua" : "All"} ({allRosterItems.length})
               </button>
               <button
                 type="button"
+                aria-pressed={rosterFilter === "MEMBER"}
                 onClick={() => setRosterFilter("MEMBER")}
-                className={`min-h-11 px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-                  rosterFilter === "MEMBER" ? "bg-white text-indigo-700 shadow-xs" : "text-ink-soft hover:text-ink"
+                className={`min-h-12 shrink-0 rounded-full border px-4 py-2 transition-colors whitespace-nowrap ${
+                  rosterFilter === "MEMBER"
+                    ? "border-pine bg-pine text-paper"
+                    : "border-line bg-white text-ink-soft hover:border-ink-faint hover:text-ink active:bg-court"
                 }`}
               >
                 Member ({quot.member_count})
               </button>
               <button
                 type="button"
-                onClick={() => setRosterFilter("ABSENT")}
                 aria-pressed={rosterFilter === "ABSENT"}
-                className={`min-h-11 px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-                  rosterFilter === "ABSENT" ? "bg-white text-red-700 shadow-xs" : "text-ink-soft hover:text-ink"
+                onClick={() => setRosterFilter("ABSENT")}
+                className={`min-h-12 shrink-0 rounded-full border px-4 py-2 transition-colors whitespace-nowrap ${
+                  rosterFilter === "ABSENT"
+                    ? "border-pine bg-pine text-paper"
+                    : "border-line bg-white text-ink-soft hover:border-ink-faint hover:text-ink active:bg-court"
                 }`}
               >
                 {isId ? "Tidak Hadir Member" : "Absent Members"} ({partsData.absent_members?.length ?? 0})
               </button>
               <button
                 type="button"
+                aria-pressed={rosterFilter === "NON_MEMBER"}
                 onClick={() => setRosterFilter("NON_MEMBER")}
-                className={`min-h-11 px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-                  rosterFilter === "NON_MEMBER" ? "bg-white text-emerald-700 shadow-xs" : "text-ink-soft hover:text-ink"
+                className={`min-h-12 shrink-0 rounded-full border px-4 py-2 transition-colors whitespace-nowrap ${
+                  rosterFilter === "NON_MEMBER"
+                    ? "border-pine bg-pine text-paper"
+                    : "border-line bg-white text-ink-soft hover:border-ink-faint hover:text-ink active:bg-court"
                 }`}
               >
                 Non-Member ({quot.non_member_count})
               </button>
               <button
                 type="button"
+                aria-pressed={rosterFilter === "WAITING"}
                 onClick={() => setRosterFilter("WAITING")}
-                className={`min-h-11 px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-                  rosterFilter === "WAITING" ? "bg-white text-amber-700 shadow-xs" : "text-ink-soft hover:text-ink"
+                className={`min-h-12 shrink-0 rounded-full border px-4 py-2 transition-colors whitespace-nowrap ${
+                  rosterFilter === "WAITING"
+                    ? "border-pine bg-pine text-paper"
+                    : "border-line bg-white text-ink-soft hover:border-ink-faint hover:text-ink active:bg-court"
                 }`}
               >
                 Waiting ({quot.waiting_count})
@@ -1469,50 +1744,91 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           </div>
 
           {rosterItems.length === 0 ? (
-            <div className="py-8 text-center text-xs text-ink-soft">
-              {isId ? "Belum ada pemain dalam daftar ini." : "No players in this list yet."}
+            <div className="flex flex-col items-center gap-2 py-10 text-center">
+              <IconShuttle className="h-8 w-8 text-ink-faint" />
+              <p className="text-sm text-ink-soft">
+                {isId ? "Belum ada pemain dalam daftar ini." : "No players in this list yet."}
+              </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead className="border-b border-line bg-bg/50 text-ink-faint">
+            <>
+            {/* Mobile roster: readable rows, never a sideways table. */}
+            <ul className="divide-y divide-line/70 sm:hidden">
+              {rosterItems.map((item, idx) => (
+                <li key={item.id} className="flex items-start gap-3 py-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-court text-sm font-black tabular-nums text-pine-deep">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-base font-bold text-ink">{item.name}</p>
+                    <p className="mt-0.5 text-xs tabular-nums text-ink-soft">
+                      {formatGmt7DateTime(item.time, lang)}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {item.isMember ? (
+                        <span className="inline-flex rounded-full bg-court px-2.5 py-1 text-xs font-bold text-pine-deep">
+                          Member
+                        </span>
+                      ) : (
+                        <span className="inline-flex rounded-full bg-lime/30 px-2.5 py-1 text-xs font-bold text-ink">
+                          Non-Member
+                        </span>
+                      )}
+                      {item.isWaiting ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true" />
+                          Waiting List #{item.waitingPos ?? idx + 1}
+                        </span>
+                      ) : (
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${statusClass(item.status)}`}>
+                          {statusLabel(item.status, lang)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:-mx-6 sm:block sm:px-6">
+              <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
+                <thead className="border-b border-line bg-court/60 text-ink-soft">
                   <tr>
-                    <th className="py-2.5 px-3 font-bold w-12 text-center">#</th>
-                    <th className="py-2.5 px-3 font-bold">{isId ? "Nama Pemain" : "Player Name"}</th>
-                    <th className="py-2.5 px-3 font-bold">{isId ? "Tipe" : "Type"}</th>
-                    <th className="py-2.5 px-3 font-bold">{isId ? "Status" : "Status"}</th>
-                    <th className="py-2.5 px-3 font-bold text-right">{isId ? "Waktu Daftar" : "Joined"}</th>
+                    <th scope="col" className="w-12 px-3 py-3 text-center text-xs font-bold uppercase tracking-wide">#</th>
+                    <th scope="col" className="px-3 py-3 text-xs font-bold uppercase tracking-wide">{isId ? "Nama Pemain" : "Player Name"}</th>
+                    <th scope="col" className="px-3 py-3 text-xs font-bold uppercase tracking-wide">{isId ? "Tipe" : "Type"}</th>
+                    <th scope="col" className="px-3 py-3 text-xs font-bold uppercase tracking-wide">{isId ? "Status" : "Status"}</th>
+                    <th scope="col" className="px-3 py-3 text-right text-xs font-bold uppercase tracking-wide">{isId ? "Waktu Daftar" : "Joined"}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line/60">
+                <tbody className="divide-y divide-line/70">
                   {rosterItems.map((item, idx) => (
-                    <tr key={item.id} className="hover:bg-bg/40 transition-colors">
-                      <td className="py-2 px-3 text-center font-mono text-ink-soft">{idx + 1}</td>
-                      <td className="py-2 px-3 font-semibold text-ink">{item.name}</td>
-                      <td className="py-2 px-3">
+                    <tr key={item.id} className="transition-colors hover:bg-court/50">
+                      <td className="px-3 py-3 text-center tabular-nums text-ink-soft">{idx + 1}</td>
+                      <td className="px-3 py-3 font-bold text-ink">{item.name}</td>
+                      <td className="px-3 py-3">
                         {item.isMember ? (
-                          <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800">
+                          <span className="inline-flex rounded-full bg-court px-2.5 py-1 text-xs font-bold text-pine-deep">
                             Member
                           </span>
                         ) : (
-                          <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                          <span className="inline-flex rounded-full bg-lime/30 px-2.5 py-1 text-xs font-bold text-ink">
                             Non-Member
                           </span>
                         )}
                       </td>
-                      <td className="py-2 px-3">
+                      <td className="px-3 py-3">
                         {item.isWaiting ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">
+                            <span className="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true" />
                             Waiting List #{item.waitingPos ?? idx + 1}
                           </span>
                         ) : (
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${statusClass(item.status)}`}>
+                          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${statusClass(item.status)}`}>
                             {statusLabel(item.status, lang)}
                           </span>
                         )}
                       </td>
-                      <td className="py-2 px-3 text-right text-ink-soft font-mono text-[11px]">
+                      <td className="px-3 py-3 text-right text-xs tabular-nums text-ink-soft">
                         {formatGmt7DateTime(item.time, lang)}
                       </td>
                     </tr>
@@ -1520,17 +1836,23 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </section>
 
         {/* Shareable WhatsApp / Text List Template */}
-        <section className="bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-line pb-3">
+        <section
+          aria-label={isId ? "Template Salin Daftar Peserta (WhatsApp)" : "Shareable Participant List Template"}
+          className={`openplay-rise openplay-delay-5 rounded-3xl border border-line bg-white p-5 shadow-card space-y-4 sm:p-6 lg:col-start-1 ${
+            sess.admin_note ? "lg:row-start-4" : "lg:row-start-3"
+          }`}
+        >
+          <div className="flex flex-col gap-3 border-b border-line pb-4">
             <div>
-              <h2 className="text-base font-bold text-ink">
+              <h2 className="text-lg font-black text-ink">
                 {isId ? "Template Salin Daftar Peserta (WhatsApp)" : "Shareable Participant List Template"}
               </h2>
-              <p className="text-xs text-ink-soft">
+              <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
                 {isId
                   ? "Otomatis mengikuti tanggal sesi & peserta terdaftar. Salin teks di bawah untuk dikirim ke grup WhatsApp."
                   : "Automatically updates with session date & joined participants. Copy from the text area to share on WhatsApp or other platforms."}
@@ -1538,21 +1860,27 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center rounded-lg border border-line bg-bg p-0.5 text-xs font-semibold">
+              <div
+                role="group"
+                aria-label={isId ? "Bahasa template" : "Template language"}
+                className="inline-flex items-center gap-1 rounded-xl border border-line bg-court p-1 text-sm font-bold"
+              >
                 <button
                   type="button"
+                  aria-pressed={templateLang === "id"}
                   onClick={() => setTemplateLang("id")}
-                  className={`px-2 py-1 rounded-md transition-colors ${
-                    templateLang === "id" ? "bg-white text-ink shadow-xs" : "text-ink-soft hover:text-ink"
+                  className={`min-h-12 min-w-12 rounded-lg px-3 py-2 transition-colors ${
+                    templateLang === "id" ? "bg-pine text-paper" : "text-ink-soft hover:text-ink active:bg-white/70"
                   }`}
                 >
                   ID
                 </button>
                 <button
                   type="button"
+                  aria-pressed={templateLang === "en"}
                   onClick={() => setTemplateLang("en")}
-                  className={`px-2 py-1 rounded-md transition-colors ${
-                    templateLang === "en" ? "bg-white text-ink shadow-xs" : "text-ink-soft hover:text-ink"
+                  className={`min-h-12 min-w-12 rounded-lg px-3 py-2 transition-colors ${
+                    templateLang === "en" ? "bg-pine text-paper" : "text-ink-soft hover:text-ink active:bg-white/70"
                   }`}
                 >
                   EN
@@ -1573,16 +1901,16 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                   setCopiedTemplate(true);
                   setTimeout(() => setCopiedTemplate(false), 2000);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-white text-xs font-semibold text-ink hover:bg-bg transition-colors"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-sm font-bold text-ink transition-colors hover:border-ink-faint hover:bg-court/60 active:bg-court sm:flex-none"
               >
                 {copiedTemplate ? (
                   <>
-                    <IconCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">{isId ? "Tersalin!" : "Copied!"}</span>
+                    <IconCheck className="h-4 w-4 text-emerald-700" />
+                    <span className="text-emerald-800">{isId ? "Tersalin!" : "Copied!"}</span>
                   </>
                 ) : (
                   <>
-                    <IconCopy className="w-3.5 h-3.5 text-ink-soft" />
+                    <IconCopy className="h-4 w-4 text-ink-soft" />
                     <span>{isId ? "Salin Teks" : "Copy Text"}</span>
                   </>
                 )}
@@ -1592,7 +1920,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 href={`https://wa.me/?text=${encodeURIComponent(shareTemplateText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+                className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-800 active:bg-emerald-900 sm:flex-none"
               >
                 <span>{isId ? "Kirim ke WhatsApp" : "Send via WhatsApp"}</span>
               </a>
@@ -1606,16 +1934,48 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             rows={Math.max(8, shareTemplateText.split("\n").length + 1)}
             value={shareTemplateText}
             onFocus={(e) => e.currentTarget.select()}
-            className="w-full rounded-xl border border-line bg-bg/60 p-3.5 font-mono text-xs leading-relaxed text-ink focus:border-pine focus:outline-hidden resize-y"
+            className="max-h-60 w-full resize-y overflow-auto rounded-xl border border-line bg-court/50 p-4 font-mono text-sm leading-relaxed text-ink focus:border-pine sm:max-h-none"
           />
         </section>
+        </div>
 
-        <footer className="flex items-center justify-center gap-1.5 pt-1 text-xs font-medium text-ink-soft">
-          <IconEye className="w-4 h-4" />
+        <footer className="flex items-center justify-center gap-1.5 pt-1 text-sm font-medium text-ink-soft">
+          <IconEye className="h-4 w-4" />
           <span className="tabular-nums">{sess.view_count ?? 0}</span>
           <span>{isId ? "dilihat" : "views"}</span>
         </footer>
       </main>
+
+      {/* Mobile sticky bar: slot state plus one jump to the form, so the
+          primary action is never three screens away. Bottom padding on
+          the page keeps the footer reachable above it. */}
+      <div
+        aria-hidden={isActionPanelVisible}
+        className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur transition-[transform,opacity] duration-300 ease-out lg:hidden ${
+          isActionPanelVisible
+            ? "pointer-events-none translate-y-[110%] opacity-0"
+            : "openplay-sticky-bar translate-y-0 opacity-100"
+        }`}
+      >
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="min-w-0 shrink-0">
+            <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
+              {isId ? "Total Terisi" : "Total Active"}
+            </span>
+            <span className="block text-lg font-black leading-tight tabular-nums text-ink">
+              {totalActive}
+              <span className="text-sm font-semibold text-ink-soft"> / {maxActive}</span>
+            </span>
+          </div>
+          <a
+            href="#open-play-action"
+            tabIndex={isActionPanelVisible ? -1 : undefined}
+            className="openplay-cta flex min-h-12 flex-1 items-center justify-center rounded-xl bg-pine px-4 py-3 text-center text-base font-black text-paper shadow-sm transition-colors hover:bg-pine-deep active:bg-pine-deep"
+          >
+            {t("openPlay.goToRegistrationForm")}
+          </a>
+        </div>
+      </div>
       {isAbsentConfirmOpen && selectedAbsentMember && (
         <ConfirmModal
           title={isId ? "Konfirmasi Tidak Hadir" : "Confirm absence"}
@@ -1650,19 +2010,21 @@ function OpenPlayList() {
   const openSessions = sessions?.filter((s) => s.type === "OPEN" || s.status === "OPEN") ?? sessions ?? [];
 
   return (
-    <div className="min-h-screen bg-bg text-ink pb-16">
-      <header className="border-b border-line bg-white sticky top-0 z-20">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-pine">PB Kecebong</span>
-            <span className="text-line">/</span>
-            <span className="text-xs font-bold text-ink">{isId ? "Jadwal Open Play" : "Open Play Schedule"}</span>
+    <div className="openplay-detail min-h-screen bg-paper text-ink pb-16">
+      <header className="border-b border-line bg-white/95 backdrop-blur sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-black uppercase tracking-wider text-pine">PB Kecebong</span>
+            <span className="text-line" aria-hidden="true">/</span>
+            <span className="truncate text-sm font-bold text-ink">{isId ? "Jadwal Open Play" : "Open Play Schedule"}</span>
           </div>
-          <LanguageSwitcher />
+          <div className="openplay-lang shrink-0">
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         <div className="text-center max-w-lg mx-auto space-y-2">
           <h1 className="text-2xl font-black text-ink tracking-tight">
             {isId ? "Pendaftaran Open Play PB Kecebong" : "PB Kecebong Open Play Registration"}
@@ -1677,14 +2039,14 @@ function OpenPlayList() {
         {isLoading ? (
           <div className="py-12 text-center space-y-3">
             <div className="w-8 h-8 border-3 border-pine border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-ink-soft">{isId ? "Memuat sesi..." : "Loading sessions..."}</p>
+            <p className="text-sm text-ink-soft">{isId ? "Memuat sesi..." : "Loading sessions..."}</p>
           </div>
         ) : isError || openSessions.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-line p-8 text-center space-y-2">
-            <p className="text-sm font-semibold text-ink">
+          <div className="bg-white rounded-3xl border border-line p-8 text-center space-y-2 shadow-card">
+            <p className="text-base font-bold text-ink">
               {isId ? "Belum ada sesi open play yang dibuka." : "No open play sessions available at the moment."}
             </p>
-            <p className="text-xs text-ink-soft">
+            <p className="text-sm text-ink-soft">
               {isId
                 ? "Silakan pantau kembali nanti atau hubungi admin di grup WhatsApp."
                 : "Please check back later or contact admin via the WhatsApp group."}
@@ -1695,35 +2057,39 @@ function OpenPlayList() {
             {openSessions.map((s: MabarSession) => (
               <div
                 key={s.id}
-                className="bg-white rounded-2xl border border-line p-5 shadow-sm hover:border-pine/60 transition-all flex flex-col justify-between space-y-4"
+                className="flex flex-col justify-between space-y-4 rounded-3xl border border-line bg-white p-5 shadow-card transition-colors hover:border-pine/60"
               >
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-pine">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-black uppercase tracking-wider text-pine">
                       {s.period_name || "Mabar Open Play"}
                     </span>
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${statusClass(s.status)}`}>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusClass(s.status)}`}>
                       {s.status}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-ink">{s.venue_name || "GOR Badminton"}</h3>
-                  <div className="text-xs text-ink-soft space-y-1">
-                    <p className="flex items-center gap-1.5">
-                      <IconCalendar className="w-3.5 h-3.5 text-pine" />
+                  <h3 className="text-lg font-black text-ink">{s.venue_name || "GOR Badminton"}</h3>
+                  <div className="space-y-1.5 text-sm text-ink-soft">
+                    <p className="flex items-center gap-2">
+                      <IconCalendar className="h-4 w-4 shrink-0 text-pine" />
                       <span>{formatGmt7DateTime(s.date, lang).split(",")[0]}</span>
                     </p>
-                    <p className="flex items-center gap-1.5">
-                      <IconClock className="w-3.5 h-3.5 text-pine" />
-                      <span>
-                        {s.start_time?.slice(0, 5) || "—"} - {s.end_time?.slice(0, 5) || "—"} WIB
-                      </span>
-                    </p>
+                    {(s.start_time || s.end_time) && (
+                      <p className="flex items-center gap-2 tabular-nums">
+                        <IconClock className="h-4 w-4 shrink-0 text-pine" />
+                        <span>
+                          {s.start_time && s.end_time
+                            ? `${s.start_time.slice(0, 5)} - ${s.end_time.slice(0, 5)} WIB`
+                            : `${(s.start_time || s.end_time || "").slice(0, 5)} WIB`}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
                 <Link
                   to={`/open-play/${s.id}`}
-                  className="w-full text-center py-2.5 px-4 rounded-xl bg-pine text-white text-xs font-bold hover:bg-pine-deep transition-colors block"
+                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-pine px-4 py-2.5 text-center text-sm font-black text-paper transition-colors hover:bg-pine-deep active:bg-pine-deep"
                 >
                   {isId ? "Lihat Detail & Daftar" : "View Details & Register"}
                 </Link>
