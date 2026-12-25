@@ -289,7 +289,28 @@ table.data td.text-center {
    in so switching action reads as a change of mode, choice cards lift
    and their check pops to confirm selection, CTAs lift on hover and
    press down on tap, and the mobile sticky bar rises in last.
-   The global reduced-motion block below still wins over all of it. */
+   The global reduced-motion block below still wins over all of it.
+
+   Mobile fit guard (iPhone Safari): grid/flex children default to
+   min-width:auto, so one wide row (filter pills, table, long note)
+   could stretch the whole column past the viewport and cut cards off
+   on the right. Clip horizontal overflow at the page root and cap
+   embedded media; animations are untouched. */
+.openplay-detail {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+.openplay-detail img,
+.openplay-detail table,
+.openplay-detail pre {
+  max-width: 100%;
+}
+.openplay-detail input,
+.openplay-detail select,
+.openplay-detail textarea,
+.openplay-detail button {
+  min-width: 0;
+}
 @keyframes openplay-rise {
   from {
     opacity: 0;

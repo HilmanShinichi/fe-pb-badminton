@@ -271,7 +271,7 @@ function PlayerPopPicker({
   }, [open]);
 
   return (
-    <div ref={popRef} className="relative w-full">
+    <div ref={popRef} className="relative w-full min-w-0 max-w-full">
       <div className="flex items-center gap-2">
         <button
           id={id}
@@ -288,7 +288,7 @@ function PlayerPopPicker({
               setQuery("");
             }
           }}
-          className={`flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition-colors ${
+          className={`flex min-h-12 w-full min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition-colors ${
             open
               ? "border-pine ring-2 ring-pine/25"
               : "border-line hover:border-ink-faint active:bg-court"
@@ -857,7 +857,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <div className="openplay-detail min-h-screen bg-paper text-ink pb-32 lg:pb-16">
+    <div className="openplay-detail min-h-screen w-full min-w-0 overflow-x-clip bg-paper text-ink pb-32 lg:pb-16">
       {/* Top Navbar */}
       <header className="border-b border-line bg-white/95 backdrop-blur sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
@@ -878,7 +878,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-5">
+      <main className="mx-auto w-full min-w-0 max-w-6xl px-4 py-5 space-y-5 sm:px-6 sm:py-8">
         {/* Session hero: pine court surface with court lines, because the
             session itself is the focal point and the form must be findable
             from here in one glance. */}
@@ -891,7 +891,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 <span className="block text-xs font-black uppercase tracking-[0.16em] text-lime">
                   {sess.period_name || (isId ? "Sesi Open Play" : "Open Play Session")}
                 </span>
-                <h1 className="mt-1.5 text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+                <h1 className="mt-1.5 break-words text-3xl font-black leading-tight tracking-tight sm:text-4xl">
                   {sess.venue_name || "GOR Badminton"}
                 </h1>
               </div>
@@ -947,7 +947,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 <span className="text-base font-semibold tabular-nums text-ink-soft">/ {maxActive}</span>
               </div>
             </div>
-            <dl className="grid w-full grid-cols-3 gap-x-4 gap-y-2 sm:w-auto sm:gap-x-8 sm:text-right">
+            <dl className="grid w-full min-w-0 grid-cols-[repeat(3,minmax(0,1fr))] gap-x-3 gap-y-2 sm:w-auto sm:gap-x-8 sm:text-right">
               <div>
                 <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
                   {isId ? "Slot Member" : "Member Slots"}
@@ -995,7 +995,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
               style={{ width: `${slotPercent(totalActive, maxActive)}%` }}
             />
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-3" aria-hidden="true">
+          <div className="mt-3 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-3" aria-hidden="true">
             <div className="h-1.5 overflow-hidden rounded-full bg-court">
               <div
                 className="openplay-bar h-full rounded-full bg-pine transition-[width] duration-700 ease-out"
@@ -1044,19 +1044,19 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             the FigCraft reference), then timeline, note, roster, template.
             The timeline has no interactive elements, so keyboard order
             still reaches the form controls in visual order. */}
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
 
           {/* Registration timeline: three real points, one countdown.
               Points without a date in the data are left out entirely. */}
           <section
             aria-label={isId ? "Jadwal Pendaftaran (Waktu Indonesia Barat / WIB)" : "Registration Schedule (WIB)"}
-            className="openplay-rise openplay-delay-2 rounded-3xl border border-line bg-white p-5 shadow-card sm:p-6 lg:col-start-1 lg:row-start-1"
+            className="openplay-rise openplay-delay-2 min-w-0 max-w-full rounded-3xl border border-line bg-white p-5 shadow-card sm:p-6 lg:col-start-1 lg:row-start-1"
           >
             <h2 className="flex items-center gap-2 text-base font-bold text-ink">
               <IconClock className="h-5 w-5 text-pine" />
               {isId ? "Jadwal Pendaftaran (Waktu Indonesia Barat / WIB)" : "Registration Schedule (WIB)"}
             </h2>
-            <ol className="relative mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4">
+            <ol className="relative mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4">
               <span
                 className="absolute left-[7px] top-2 bottom-2 w-px bg-line sm:left-2 sm:right-2 sm:top-[7px] sm:bottom-auto sm:h-px sm:w-auto"
                 aria-hidden="true"
@@ -1179,12 +1179,12 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         <section
           id="open-play-action"
           aria-label={isId ? "Pendaftaran" : "Register"}
-          className="openplay-rise openplay-delay-2 order-first scroll-mt-24 rounded-3xl border border-line bg-white p-5 shadow-card space-y-5 sm:p-6 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:sticky lg:top-24"
+          className="openplay-rise openplay-delay-2 order-first min-w-0 max-w-full scroll-mt-24 rounded-3xl border border-line bg-white p-5 shadow-card space-y-5 sm:p-6 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:sticky lg:top-24"
         >
           <div
             role="tablist"
             aria-label={isId ? "Pendaftaran" : "Register"}
-            className="grid grid-cols-3 gap-1 rounded-2xl bg-court p-1"
+            className="grid min-w-0 grid-cols-[repeat(3,minmax(0,1fr))] gap-1 rounded-2xl bg-court p-1"
           >
             <button
               type="button"
@@ -1194,7 +1194,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 setActiveTab("register");
                 setMessage(null);
               }}
-              className={`min-h-12 rounded-xl px-2 text-center text-sm font-bold transition-colors ${
+              className={`min-h-12 min-w-0 rounded-xl px-1.5 text-center text-[13px] font-bold leading-tight transition-colors sm:px-2 sm:text-sm ${
                 activeTab === "register"
                   ? "bg-pine text-paper shadow-sm"
                   : "text-ink-soft hover:text-ink active:bg-white/70"
@@ -1210,7 +1210,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 setActiveTab("cancel");
                 setMessage(null);
               }}
-              className={`min-h-12 rounded-xl px-2 text-center text-sm font-bold transition-colors ${
+              className={`min-h-12 min-w-0 rounded-xl px-1.5 text-center text-[13px] font-bold leading-tight transition-colors sm:px-2 sm:text-sm ${
                 activeTab === "cancel"
                   ? "bg-pine text-paper shadow-sm"
                   : "text-ink-soft hover:text-ink active:bg-white/70"
@@ -1226,7 +1226,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 setActiveTab("absent");
                 setMessage(null);
               }}
-              className={`min-h-12 rounded-xl px-2 text-center text-sm font-bold transition-colors ${
+              className={`min-h-12 min-w-0 rounded-xl px-1.5 text-center text-[13px] font-bold leading-tight transition-colors sm:px-2 sm:text-sm ${
                 activeTab === "absent"
                   ? "bg-pine text-paper shadow-sm"
                   : "text-ink-soft hover:text-ink active:bg-white/70"
@@ -1285,7 +1285,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 <span className="block text-sm font-bold text-ink mb-2">
                   {isId ? "Daftar Sebagai:" : "Register As:"}
                 </span>
-                <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2">
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 min-[480px]:grid-cols-[repeat(2,minmax(0,1fr))]">
                   <button
                     type="button"
                     aria-pressed={participantType === "MEMBER"}
@@ -1646,20 +1646,20 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           <section
             id="catatan-admin"
             aria-label={isId ? "Catatan Admin" : "Admin Note"}
-            className="openplay-rise openplay-delay-3 scroll-mt-24 rounded-3xl border border-line bg-court/50 p-5 space-y-2 sm:p-6 lg:col-start-1 lg:row-start-2"
+            className="openplay-rise openplay-delay-3 min-w-0 max-w-full scroll-mt-24 rounded-3xl border border-line bg-court/50 p-5 space-y-2 sm:p-6 lg:col-start-1 lg:row-start-2"
           >
             <h2 className="flex items-center gap-2 text-base font-bold text-ink">
               <IconInfo className="h-5 w-5 shrink-0 text-pine" />
               {isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}
             </h2>
-            <RichTextContent html={sess.admin_note} className="max-w-prose text-sm leading-relaxed text-ink" />
+            <RichTextContent html={sess.admin_note} className="max-w-prose break-words text-sm leading-relaxed text-ink [overflow-wrap:anywhere]" />
           </section>
         )}
 
         {/* Live Roster of Participants */}
         <section
           aria-label={isId ? "Daftar Peserta Terdaftar" : "Registered Players Roster"}
-          className={`openplay-rise openplay-delay-4 rounded-3xl border border-line bg-white p-5 shadow-card space-y-4 sm:p-6 lg:col-start-1 ${
+          className={`openplay-rise openplay-delay-4 min-w-0 max-w-full rounded-3xl border border-line bg-white p-5 shadow-card space-y-4 sm:p-6 lg:col-start-1 ${
             sess.admin_note ? "lg:row-start-3" : "lg:row-start-2"
           }`}
         >
@@ -1679,7 +1679,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                 no wrapping into a tall block), wrapping on larger
                 screens. Active state is a filled pill so it reads
                 without relying on text color alone. */}
-            <div className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-1 text-sm font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+            <div className="-mx-5 flex max-w-[calc(100%+2.5rem)] items-center gap-2 overflow-x-auto px-5 pb-1 text-sm font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               <button
                 type="button"
                 aria-pressed={rosterFilter === "ALL"}
@@ -1843,7 +1843,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         {/* Shareable WhatsApp / Text List Template */}
         <section
           aria-label={isId ? "Template Salin Daftar Peserta (WhatsApp)" : "Shareable Participant List Template"}
-          className={`openplay-rise openplay-delay-5 rounded-3xl border border-line bg-white p-5 shadow-card space-y-4 sm:p-6 lg:col-start-1 ${
+          className={`openplay-rise openplay-delay-5 min-w-0 max-w-full rounded-3xl border border-line bg-white p-5 shadow-card space-y-4 sm:p-6 lg:col-start-1 ${
             sess.admin_note ? "lg:row-start-4" : "lg:row-start-3"
           }`}
         >
@@ -1934,7 +1934,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             rows={Math.max(8, shareTemplateText.split("\n").length + 1)}
             value={shareTemplateText}
             onFocus={(e) => e.currentTarget.select()}
-            className="max-h-60 w-full resize-y overflow-auto rounded-xl border border-line bg-court/50 p-4 font-mono text-sm leading-relaxed text-ink focus:border-pine sm:max-h-none"
+            className="max-h-60 w-full min-w-0 max-w-full resize-y overflow-auto rounded-xl border border-line bg-court/50 p-4 font-mono text-sm leading-relaxed text-ink focus:border-pine sm:max-h-none"
           />
         </section>
         </div>
@@ -1957,7 +1957,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
             : "openplay-sticky-bar translate-y-0 opacity-100"
         }`}
       >
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="min-w-0 shrink-0">
             <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
               {isId ? "Total Terisi" : "Total Active"}
