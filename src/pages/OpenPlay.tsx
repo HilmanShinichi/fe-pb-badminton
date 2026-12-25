@@ -317,7 +317,7 @@ function PlayerPopPicker({
               setQuery("");
               triggerRef.current?.focus();
             }}
-            className="min-h-12 min-w-11 rounded-xl border border-line text-ink-soft transition-colors hover:border-red-700 hover:text-red-700 active:bg-court"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-court/70 text-2xl font-bold leading-none text-ink transition-colors hover:border-red-700 hover:bg-red-50 hover:text-red-700 active:bg-court"
             aria-label={isId ? "Hapus pilihan" : "Clear selection"}
             title={isId ? "Hapus pilihan" : "Clear selection"}
           >

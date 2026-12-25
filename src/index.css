@@ -307,8 +307,7 @@ table.data td.text-center {
 }
 .openplay-detail input,
 .openplay-detail select,
-.openplay-detail textarea,
-.openplay-detail button {
+.openplay-detail textarea {
   min-width: 0;
 }
 @keyframes openplay-rise {
