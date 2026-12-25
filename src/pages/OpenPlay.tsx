@@ -526,6 +526,16 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   }, [pMembersData]);
   const selectedAbsentMember = eligibleAbsentMembers.find((member) => member.id === absentPlayerId);
 
+  // Participants payload has no gender; period members and non-member
+  // players in the same response do, so cancel picker can show the
+  // same gender chip as register/absent.
+  const genderByPlayerId = useMemo(() => {
+    const map = new Map<string, string | null>();
+    (pMembersData || []).forEach((pm: any) => map.set(pm.id, pm.gender ?? null));
+    (nonMemberPlayersData || []).forEach((nm) => map.set(nm.id, nm.gender ?? null));
+    return map;
+  }, [pMembersData, nonMemberPlayersData]);
+
   // Memoized roster items — before early returns
   const allRosterItems = useMemo(() => {
     const list: Array<{
@@ -1179,7 +1189,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         <section
           id="open-play-action"
           aria-label={isId ? "Pendaftaran" : "Register"}
-          className="openplay-rise openplay-delay-2 order-first min-w-0 max-w-full scroll-mt-24 rounded-3xl border border-line bg-white p-5 shadow-card space-y-5 sm:p-6 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:sticky lg:top-24"
+          className="openplay-rise openplay-delay-2 order-first relative z-10 min-w-0 max-w-full scroll-mt-24 rounded-3xl border border-line bg-white p-5 shadow-card space-y-5 sm:p-6 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-4 lg:sticky lg:top-24"
         >
           <div
             role="tablist"
@@ -1532,6 +1542,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                     players={allActiveParticipants.map((p) => ({
                       id: p.player_id,
                       name: p.player_name,
+                      gender: p.gender ?? genderByPlayerId.get(p.player_id) ?? null,
                       suffix:
                         p.type === "WAITING"
                           ? "Waiting List"
