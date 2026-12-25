@@ -462,6 +462,29 @@ table.data td.text-center {
   min-width: 44px;
 }
 
+
+/* Scroll smash mascot: JS sets the custom properties from scroll
+   position; transforms only, so it stays on the compositor. */
+.openplay-mascot-body {
+  transform: translateY(var(--mascot-lift, 0px)) rotate(var(--mascot-tilt, 0deg));
+  transform-origin: 66px 84px;
+  transform-box: view-box;
+}
+.openplay-mascot-arm {
+  transform: rotate(var(--mascot-arm, 0deg));
+  transform-origin: 60px 44px;
+  transform-box: view-box;
+}
+.openplay-mascot-shuttle {
+  transform: translate(var(--shuttle-x, 0px), var(--shuttle-y, 0px));
+  opacity: var(--shuttle-o, 0);
+}
+.openplay-mascot-shadow {
+  transform: scaleX(var(--mascot-shadow, 1));
+  transform-origin: 66px 124px;
+  transform-box: view-box;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
