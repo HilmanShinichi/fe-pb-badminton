@@ -14,6 +14,7 @@ import { toApiError } from "../store/baseApi";
 import { buildMabarShareListTemplate, formatGmt7DateTime, statusClass, statusLabel, calculateCountdown } from "../format";
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageSwitcher";
 import { ConfirmModal, GenderChip, RichTextContent } from "../components";
+import { smashMascot } from "../assets/smashMascot";
 
 // ─── Semantic SVG Icons ───────────────────────────────────────────────────────
 
@@ -394,11 +395,12 @@ function PlayerPopPicker({
 
 
 // ─── Scroll Smash Mascot (mobile) ───────────────────────────────────────────
-// Vector player pinned to the right edge on mobile. Scrolling drives the
-// jump: the body rises and falls with scroll distance, the racket arm
-// winds up and smashes at the top of each jump, and the shuttle flies off
-// on the hit. Scrolling back up plays it in reverse. Pure decoration:
-// pointer-events-none, aria-hidden, static under reduced motion.
+// User-supplied character (transparent WebP data URI, src/assets/smashMascot.ts)
+// pinned to the right edge on mobile. Scrolling drives the jump: the body
+// rises and falls with scroll distance, leans into the smash at the peak,
+// squashes on landing, and the ground shadow shrinks mid-air. Scrolling
+// back up plays it in reverse. Pure decoration: pointer-events-none,
+// aria-hidden, static under reduced motion.
 function ScrollSmashMascot() {
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -413,21 +415,16 @@ function ScrollSmashMascot() {
       // One jump cycle per ~420px of scroll.
       const phase = (y % 420) / 420;
       const jump = Math.sin(phase * Math.PI); // 0 -> 1 -> 0
-      const lift = jump * 34;
-      // Arm winds back while rising, smashes forward near the peak.
-      const arm = phase < 0.5 ? -38 * (phase / 0.5) : -38 + 96 * ((phase - 0.5) / 0.5);
-      // Shuttle launches after contact (phase 0.55), arcs down-left.
-      const hit = Math.max(0, (phase - 0.55) / 0.45);
-      const sx = -hit * 46;
-      const sy = hit * hit * 52 - hit * 10;
-      const tilt = -6 + jump * 8;
+      const lift = jump * 40;
+      // Lean back while rising, whip forward into the smash past the peak.
+      const tilt = phase < 0.5 ? -7 * (phase / 0.5) : -7 + 16 * ((phase - 0.5) / 0.5);
+      // Stretch at the peak, squash on landing.
+      const squash = 0.94 + jump * 0.09;
       el.style.setProperty("--mascot-lift", `${-lift}px`);
-      el.style.setProperty("--mascot-arm", `${arm}deg`);
       el.style.setProperty("--mascot-tilt", `${tilt}deg`);
-      el.style.setProperty("--shuttle-x", `${sx}px`);
-      el.style.setProperty("--shuttle-y", `${sy}px`);
-      el.style.setProperty("--shuttle-o", hit > 0 && hit < 1 ? "1" : "0");
+      el.style.setProperty("--mascot-squash", `${squash}`);
       el.style.setProperty("--mascot-shadow", `${1 - jump * 0.45}`);
+      el.style.setProperty("--mascot-shadow-o", `${0.28 - jump * 0.14}`);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -439,43 +436,17 @@ function ScrollSmashMascot() {
     <div
       ref={wrapRef}
       aria-hidden="true"
-      className="openplay-mascot pointer-events-none fixed bottom-28 right-1 z-20 w-[92px] lg:hidden"
+      className="pointer-events-none fixed bottom-24 right-0 z-20 w-[104px] lg:hidden"
     >
-      <svg viewBox="0 0 120 132" className="w-full drop-shadow-[0_10px_16px_rgba(20,55,40,0.25)]">
-        <ellipse className="openplay-mascot-shadow" cx="66" cy="124" rx="26" ry="5" fill="rgba(20,55,40,0.28)" />
-        <g className="openplay-mascot-body">
-          {/* back leg, tucked */}
-          <path d="M70 84 L86 96 L80 112" fill="none" stroke="#e8a97e" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M76 112 h14 a4 4 0 0 1 4 4 v2 H76 z" fill="#143728" />
-          {/* front leg, extended down */}
-          <path d="M62 84 L54 102 L58 118" fill="none" stroke="#f2b98c" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M52 118 h16 a4 4 0 0 1 4 4 v2 H52 z" fill="#1d4d3b" />
-          {/* shorts */}
-          <path d="M54 70 h26 l4 16 -12 2 -4-8 -6 8 -12-2 z" fill="#143728" />
-          {/* torso jersey, arched back */}
-          <path d="M56 38 q16-6 24 4 l4 30 q-16 6-30 0 z" fill="#b8d94a" />
-          <path d="M56 38 q16-6 24 4 l1 8 q-14-8-27-4 z" fill="#1d4d3b" />
-          {/* non-racket arm, counterbalance */}
-          <path d="M78 46 L94 58 L90 72" fill="none" stroke="#e8a97e" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-          {/* head */}
-          <circle cx="62" cy="26" r="13" fill="#f2b98c" />
-          <path d="M49 24 q2-14 15-13 q12 1 11 12 q-6-7-14-7 q-8 0-12 8z" fill="#26302a" />
-          <circle cx="57" cy="27" r="1.8" fill="#26302a" />
-          <path d="M52 33 q4 3 8 1" fill="none" stroke="#26302a" strokeWidth="1.8" strokeLinecap="round" />
-          {/* racket arm: rotates around the shoulder on scroll */}
-          <g className="openplay-mascot-arm">
-            <path d="M60 44 L42 30" stroke="#f2b98c" strokeWidth="8" strokeLinecap="round" />
-            <path d="M42 30 L30 16" stroke="#8a5a33" strokeWidth="4" strokeLinecap="round" />
-            <ellipse cx="22" cy="10" rx="13" ry="10" transform="rotate(-38 22 10)" fill="rgba(255,255,255,0.35)" stroke="#1d4d3b" strokeWidth="3" />
-            <path d="M14 4 l16 12 M12 10 l18 4 M20 1 l4 18" stroke="rgba(29,77,59,0.45)" strokeWidth="1.2" />
-          </g>
-          {/* shuttle, launches on the smash */}
-          <g className="openplay-mascot-shuttle">
-            <path d="M18 22 l-7-9 M22 24 l-2-11 M26 24 l3-11" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-            <circle cx="22" cy="26" r="4" fill="#ffffff" stroke="#d8d2c2" />
-          </g>
-        </g>
-      </svg>
+      <div className="openplay-mascot-body">
+        <img
+          src={smashMascot}
+          alt=""
+          draggable={false}
+          className="w-full select-none drop-shadow-[0_12px_18px_rgba(20,55,40,0.28)]"
+        />
+      </div>
+      <div className="openplay-mascot-shadow mx-auto -mt-1 h-2 w-16 rounded-full bg-pine-deep" />
     </div>
   );
 }
