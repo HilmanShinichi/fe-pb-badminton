@@ -257,6 +257,15 @@ export interface DashboardTranslations {
   pageSubtitle: string;
   cashFlowMonth: string;
   cashFlowDesc: string;
+  heroEyebrow: string;
+  heroSub: string;
+  filterHint: string;
+  manageHint: string;
+  resultProfit: string;
+  resultLoss: string;
+  resultBreakEven: string;
+  billsDash: string;
+  courtFundTitle: string;
   daily: string;
   period: string;
   general: string;

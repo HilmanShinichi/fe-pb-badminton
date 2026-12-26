@@ -13,6 +13,7 @@ export default {
           deep: "rgb(var(--rgb-pine-deep) / <alpha-value>)",
         },
         court: "rgb(var(--rgb-court) / <alpha-value>)",
+        track: "rgb(var(--rgb-track) / <alpha-value>)",
         lime: {
           DEFAULT: "rgb(var(--rgb-lime) / <alpha-value>)",
           deep: "rgb(var(--rgb-lime-deep) / <alpha-value>)",
