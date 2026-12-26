@@ -25,6 +25,7 @@ export function PlayersPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
+  const [perPageOpen, setPerPageOpen] = useState(false);
   const listTopRef = useRef<HTMLDivElement>(null);
   const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined });
   const [create, createState] = useCreatePlayerMutation();
@@ -124,18 +125,46 @@ export function PlayersPage() {
             {Math.min(playersList.length, safePage * pageSize + pageSize)} · {playersList.length}
           </div>
         </div>
-        <select
-          aria-label={t("mabar.pageSizeLabel")}
-          value={pageSize}
-          onChange={(e) => setPageSize(Number(e.target.value))}
-          className="h-11 shrink-0 rounded-full border-0 bg-white/10 px-2 text-sm font-bold text-paper"
-        >
-          {[10, 20, 50, 100].map((n) => (
-            <option key={n} value={n} className="text-ink">
-              {n}/page
-            </option>
-          ))}
-        </select>
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            aria-label={t("mabar.pageSizeLabel")}
+            aria-expanded={perPageOpen}
+            onClick={() => setPerPageOpen((v) => !v)}
+            className="flex h-11 items-center gap-1 rounded-full bg-white/10 px-3 text-sm font-bold text-paper transition active:scale-95"
+          >
+            {pageSize}/page
+            <span aria-hidden className={`text-[10px] transition-transform ${perPageOpen ? "rotate-180" : ""}`}>▾</span>
+          </button>
+          <AnimatePresence>
+            {perPageOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                transition={{ type: "spring", stiffness: 380, damping: 26 }}
+                className="absolute bottom-full left-1/2 z-30 mb-2 w-32 -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-card"
+              >
+                {[10, 20, 50, 100].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => {
+                      setPageSize(n);
+                      setPerPageOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold transition ${
+                      n === pageSize ? "bg-pine text-lime" : "text-ink hover:bg-court/60"
+                    }`}
+                  >
+                    {n}/page
+                    {n === pageSize && <span aria-hidden>✓</span>}
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
         <form
           className="flex shrink-0 items-center gap-1"
           onSubmit={(e) => {
