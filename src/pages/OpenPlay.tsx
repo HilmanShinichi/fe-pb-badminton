@@ -398,9 +398,9 @@ function PlayerPopPicker({
 // User-supplied 9-frame smash sequence (sprite sheet, src/assets/
 // smashMascot.ts) pinned to the right edge on mobile. Scrolling scrubs
 // the frames: ready, wind-up, crouch, jump, contact, follow-through,
-// landing. Two stacked layers crossfade between neighbouring frames so
-// slow scrolling blends instead of stepping, and the whole body still
-// rises and falls with the jump arc. Scrolling back up plays it in
+// landing. Frames switch cleanly with no crossfade (blending two poses
+// reads as ghosting), and the body rises and falls slightly with the
+// jump arc. Scrolling back up plays it in
 // reverse. Pure decoration: pointer-events-none, aria-hidden, first
 // frame static under reduced motion.
 const MASCOT_FRAMES = 9;
@@ -425,14 +425,11 @@ function ScrollSmashMascot() {
       const y = window.scrollY;
       // One full smash cycle per ~720px of scroll.
       const phase = (y % 720) / 720;
-      const exact = phase * (MASCOT_FRAMES - 1);
-      const frame = Math.min(MASCOT_FRAMES - 2, Math.floor(exact));
-      const blend = exact - frame;
+      const frame = Math.round(phase * (MASCOT_FRAMES - 1));
       a.style.backgroundPosition = pos(frame);
-      b.style.backgroundPosition = pos(frame + 1);
-      b.style.opacity = `${blend}`;
+      b.style.opacity = "0";
       const jump = Math.sin(phase * Math.PI);
-      el.style.setProperty("--mascot-lift", `${-jump * 26}px`);
+      el.style.setProperty("--mascot-lift", `${-jump * 14}px`);
       el.style.setProperty("--mascot-shadow", `${1 - jump * 0.45}`);
       el.style.setProperty("--mascot-shadow-o", `${0.28 - jump * 0.14}`);
     };
