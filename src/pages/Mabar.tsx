@@ -32,6 +32,7 @@ export function MabarListPage() {
   });
   const [error, setError] = useState("");
   const [pdfSession, setPdfSession] = useState<MabarSession | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
 
   // Paging and filters run on the API so each page is a bounded query.
   const list = useMabarListPageQuery({
@@ -145,6 +146,20 @@ export function MabarListPage() {
           </h1>
           <p className="mt-1.5 max-w-xl text-sm text-ink-soft">{t("mabar.pageSubtitle")}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowCreate((v) => !v)}
+            aria-expanded={showCreate}
+            className={`min-h-[48px] rounded-full px-5 text-[15px] font-bold shadow-card transition-all duration-200 active:scale-[0.98] ${
+              showCreate
+                ? "bg-pine-deep text-paper hover:brightness-110"
+                : "bg-lime text-pine-deep hover:brightness-105"
+            }`}
+          >
+            {showCreate ? "✕ " : "+ "}
+            {t("mabar.btnCreateSession")}
+          </button>
         {nextSession && (
           <div className="rounded-2xl bg-pine-deep px-4 py-2.5 text-paper shadow-card">
             <div className="text-xs font-bold uppercase tracking-widest text-lime">
@@ -156,13 +171,19 @@ export function MabarListPage() {
             </div>
           </div>
         )}
+        </div>
       </header>
 
-      <div className="grid w-full min-w-0 items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-        {/* Schedule form: dark pine panel */}
+      <div
+        className={`grid w-full min-w-0 items-start gap-5 transition-all duration-500 ${
+          showCreate ? "lg:grid-cols-[340px_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]"
+        }`}
+      >
+        {/* Schedule form: dark pine panel, hidden until Create is clicked */}
+        {showCreate && (
         <section
           aria-label="New session"
-          className="mabar-rise mabar-delay-1 mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-5 text-paper shadow-card lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+          className="mabar-create-in mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-5 text-paper shadow-card lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
         >
           <div className="text-xs font-bold uppercase tracking-widest text-lime">
             {t("mabar.newSession")}
@@ -283,6 +304,7 @@ export function MabarListPage() {
             )}
           </div>
         </section>
+        )}
 
         {/* Sessions list */}
         <section aria-label="Session list" className="mabar-rise mabar-delay-2 min-w-0">

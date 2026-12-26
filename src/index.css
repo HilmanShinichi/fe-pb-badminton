@@ -545,3 +545,15 @@ table.data td.text-center {
     animation: none;
   }
 }
+
+@keyframes mabar-create-in {
+  from { opacity: 0; transform: translateX(-24px) scale(0.98); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+.mabar-list .mabar-create-in {
+  animation: mabar-create-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: left top;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mabar-list .mabar-create-in { animation: none; }
+}
