@@ -15,7 +15,6 @@ import type {
   Period,
   PeriodAttendanceMatrixResponse,
   Player,
-  PlayersPaginatedResponse,
   PlayerCount,
   Product,
   SimpleStatRow,
@@ -360,34 +359,21 @@ export const api = baseApi.injectEndpoints({
       providesTags: ["Dashboard"],
     }),
 
-    players: build.query<PlayersPaginatedResponse, { q?: string; status?: string; grade?: string; gender?: string; limit?: number; offset?: number }>({
+    players: build.query<Player[], { q?: string; status?: string; grade?: string; gender?: string }>({
       query: (args) => {
         const qs = new URLSearchParams();
+        // Backend paginates with a default limit of 50 and returns
+        // meta.total; the roster page paginates client-side, so ask for
+        // the full roster (same limit playersAll uses).
+        qs.set("limit", "200");
         if (args.q) qs.set("q", args.q);
         if (args.status) qs.set("status", args.status);
         if (args.grade) qs.set("grade", args.grade);
         if (args.gender) qs.set("gender", args.gender);
-        if (args.limit) qs.set("limit", String(args.limit));
-        if (args.offset !== undefined) qs.set("offset", String(args.offset));
         const s = qs.toString();
         return `/api/v1/players${s ? `?${s}` : ""}`;
       },
       providesTags: ["Players"],
-      transformResponse: (baseQueryReturnValue: Player[], meta: any) => {
-        // The baseApi unwraps { data, meta } envelope
-        // So meta here is the meta object from baseQuery result
-        console.log('Transform - baseQueryReturnValue:', baseQueryReturnValue);
-        console.log('Transform - meta:', meta);
-        
-        // Meta is passed through baseApi's return value
-        const metaData = meta || {};
-        return {
-          items: baseQueryReturnValue,
-          total: metaData.total ?? baseQueryReturnValue.length,
-          limit: metaData.limit ?? 50,
-          offset: metaData.offset ?? 0,
-        };
-      },
     }),
     playersAll: build.query<Player[], void>({
       query: () => "/api/v1/players?limit=200",

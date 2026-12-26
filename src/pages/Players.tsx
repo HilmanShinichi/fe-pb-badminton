@@ -58,7 +58,7 @@ export function PlayersPage() {
     }
   }
 
-  const playersList = list.data ?? [];
+  const playersList = Array.isArray(list.data) ? list.data : [];
   const valid = !!form.name.trim();
   const pages = Math.max(1, Math.ceil(playersList.length / pageSize));
   const safePage = Math.min(page, pages - 1);
