@@ -359,13 +359,15 @@ export const api = baseApi.injectEndpoints({
       providesTags: ["Dashboard"],
     }),
 
-    players: build.query<Player[], { q?: string; status?: string; grade?: string; gender?: string }>({
+    players: build.query<Player[], { q?: string; status?: string; grade?: string; gender?: string; limit?: number; offset?: number }>({
       query: (args) => {
         const qs = new URLSearchParams();
         if (args.q) qs.set("q", args.q);
         if (args.status) qs.set("status", args.status);
         if (args.grade) qs.set("grade", args.grade);
         if (args.gender) qs.set("gender", args.gender);
+        if (args.limit) qs.set("limit", String(args.limit));
+        if (args.offset !== undefined) qs.set("offset", String(args.offset));
         const s = qs.toString();
         return `/api/v1/players${s ? `?${s}` : ""}`;
       },

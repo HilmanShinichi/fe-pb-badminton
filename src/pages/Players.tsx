@@ -23,7 +23,9 @@ export function PlayersPage() {
   const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
   const [actionError, setActionError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined });
+  const [offset, setOffset] = useState(0);
+  const limit = 50;
+  const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined, limit, offset });
   const [create, createState] = useCreatePlayerMutation();
   const [removePlayer, removeState] = useDeletePlayerMutation();
 
@@ -242,16 +244,42 @@ export function PlayersPage() {
             ) : playersList.length === 0 ? (
               <Empty text={q ? t("players.emptyMatching") : t("players.emptyNone")} />
             ) : (
-              <div key={`${q}-${fStatus}-${fGrade}-${fGender}`} className="space-y-2.5">
-                {playersList.map((p, i) => (
-                  <PlayerCard
-                    key={p.id}
-                    index={i + 1}
-                    player={p}
-                    onDelete={() => setPendingDelete(p)}
-                  />
-                ))}
-              </div>
+              <>
+                <div key={`${q}-${fStatus}-${fGrade}-${fGender}`} className="space-y-2.5">
+                  {playersList.map((p, i) => (
+                    <PlayerCard
+                      key={p.id}
+                      index={offset + i + 1}
+                      player={p}
+                      onDelete={() => setPendingDelete(p)}
+                    />
+                  ))}
+                </div>
+                
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                  <div className="text-sm text-ink-soft">
+                    {t("players.pagination", { from: offset + 1, to: offset + playersList.length, limit })}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOffset(Math.max(0, offset - limit))}
+                      disabled={offset === 0}
+                      className="min-h-[44px] rounded-full border border-line bg-white px-5 text-sm font-bold text-ink transition-all hover:bg-court active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      ← {t("players.prevPage")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOffset(offset + limit)}
+                      disabled={playersList.length < limit}
+                      className="min-h-[44px] rounded-full border border-line bg-white px-5 text-sm font-bold text-ink transition-all hover:bg-court active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {t("players.nextPage")} →
+                    </button>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </section>

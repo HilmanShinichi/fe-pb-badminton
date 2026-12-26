@@ -404,6 +404,9 @@ export const id: TranslationSchema = {
     playersCount: "{count} pemain",
     waNone: "Belum ada WhatsApp",
     hintFillName: "Isi nama dulu untuk mengaktifkan tombol.",
+    pagination: "Menampilkan {from}–{to} dari {limit}",
+    prevPage: "Sebelumnya",
+    nextPage: "Selanjutnya",
   },
   matchmaker: {
     pageTitle: "Generator Pertandingan (Match Maker)",

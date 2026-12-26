@@ -404,6 +404,9 @@ export const en: TranslationSchema = {
     playersCount: "{count} players",
     waNone: "No WhatsApp yet",
     hintFillName: "Fill in the name to enable this button.",
+    pagination: "Showing {from}–{to} of {limit}",
+    prevPage: "Previous",
+    nextPage: "Next",
   },
   matchmaker: {
     pageTitle: "Match Maker",
