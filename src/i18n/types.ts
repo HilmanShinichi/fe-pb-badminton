@@ -373,12 +373,8 @@ export interface PlayersTranslations {
   playersCount: string;
   waNone: string;
   hintFillName: string;
-  pagination: string;
-  prevPage: string;
-  nextPage: string;
-  paginationSummary: string;
-  paginationNav: string;
-  pageAriaLabel: string;
+  pageOf: string;
+  pagesLabel: string;
 }
 
 export interface MatchMakerTranslations {

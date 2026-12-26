@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   useDeletePlayerMutation,
@@ -24,9 +24,9 @@ export function PlayersPage() {
   const [actionError, setActionError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [page, setPage] = useState(0);
-  const pageSize = 50;
-  const offset = page * pageSize;
-  const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined, limit: pageSize, offset });
+  const [pageSize, setPageSize] = useState(20);
+  const listTopRef = useRef<HTMLDivElement>(null);
+  const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined });
   const [create, createState] = useCreatePlayerMutation();
   const [removePlayer, removeState] = useDeletePlayerMutation();
 
@@ -58,12 +58,50 @@ export function PlayersPage() {
     }
   }
 
-  const playersList = list.data?.items ?? [];
-  const totalPlayers = list.data?.total ?? 0;
+  const playersList = list.data ?? [];
   const valid = !!form.name.trim();
+  const pages = Math.max(1, Math.ceil(playersList.length / pageSize));
+  const safePage = Math.min(page, pages - 1);
+  const pageRows = playersList.slice(safePage * pageSize, safePage * pageSize + pageSize);
 
-  // Debug pagination
-  console.log('Pagination debug:', { playersList: playersList.length, totalPlayers, pageSize, pages: Math.ceil(totalPlayers / pageSize), shouldShow: totalPlayers > pageSize });
+  useEffect(() => { setPage(0); }, [q, fStatus, fGrade, fGender, pageSize]);
+  useEffect(() => { setPage((p) => Math.min(p, pages - 1)); }, [pages]);
+
+  function goPage(next: number) {
+    setPage(next);
+    listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const paginationBar = (sticky: boolean) => (
+    <div
+      className={
+        sticky
+          ? "sticky bottom-4 z-20 mt-4 overflow-hidden rounded-3xl border border-line bg-white/95 shadow-card backdrop-blur"
+          : "mt-3 overflow-hidden rounded-2xl border border-line bg-white"
+      }
+    >
+      <Pagination
+        page={safePage}
+        pages={pages}
+        onPageChange={goPage}
+        summary={t("players.pageOf", {
+          from: playersList.length === 0 ? 0 : safePage * pageSize + 1,
+          to: Math.min(playersList.length, safePage * pageSize + pageSize),
+          total: playersList.length,
+        })}
+        prevLabel={t("mabar.prev")}
+        nextLabel={t("mabar.next")}
+        navLabel={t("players.pagesLabel")}
+        pageAriaLabel={(n) => t("mabar.pageAria", { n })}
+        pageSize={pageSize}
+        pageSizeOptions={[10, 20, 50, 100]}
+        onPageSizeChange={setPageSize}
+        pageSizeLabel={t("mabar.pageSizeLabel")}
+        jumpLabel={t("mabar.jumpToPage")}
+        goLabel={t("mabar.goToPage")}
+      />
+    </div>
+  );
 
   return (
     <div className="mabar-list w-full min-w-0 space-y-4 overflow-x-clip">
@@ -236,10 +274,11 @@ export function PlayersPage() {
             </select>
           </div>
 
-          <div className="mt-4 text-base font-bold text-ink">
+          <div ref={listTopRef} className="mt-4 scroll-mt-28 text-base font-bold text-ink">
             {t("players.playersCount", { count: playersList.length })}
           </div>
           {actionError && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{actionError}</p>}
+          {playersList.length > 0 && paginationBar(false)}
 
           <div className="mt-3 min-w-0">
             {list.isFetching && !list.data ? (
@@ -249,42 +288,21 @@ export function PlayersPage() {
             ) : playersList.length === 0 ? (
               <Empty text={q ? t("players.emptyMatching") : t("players.emptyNone")} />
             ) : (
-              <>
-                <div key={`${q}-${fStatus}-${fGrade}-${fGender}`} className="space-y-2.5">
-                  {playersList.map((p, i) => (
-                    <PlayerCard
-                      key={p.id}
-                      index={offset + i + 1}
-                      player={p}
-                      onDelete={() => setPendingDelete(p)}
-                    />
-                  ))}
-                </div>
-              </>
+              <div key={`${q}-${fStatus}-${fGrade}-${fGender}-${safePage}-${pageSize}`} className="space-y-2.5">
+                {pageRows.map((p, i) => (
+                  <PlayerCard
+                    key={p.id}
+                    index={safePage * pageSize + i + 1}
+                    player={p}
+                    onDelete={() => setPendingDelete(p)}
+                  />
+                ))}
+              </div>
             )}
+            {playersList.length > 0 && paginationBar(true)}
           </div>
         </section>
       </div>
-
-      {totalPlayers > pageSize && (
-        <Pagination
-          page={page}
-          pages={Math.ceil(totalPlayers / pageSize)}
-          onPageChange={(newPage) => {
-            setPage(newPage);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          summary={t("players.paginationSummary", {
-            from: offset + 1,
-            to: offset + playersList.length,
-            total: totalPlayers,
-          })}
-          prevLabel={t("players.prevPage")}
-          nextLabel={t("players.nextPage")}
-          navLabel={t("players.paginationNav")}
-          pageAriaLabel={(pageNum) => t("players.pageAriaLabel", { page: pageNum })}
-        />
-      )}
 
       {pendingDelete && (
         <ConfirmModal
