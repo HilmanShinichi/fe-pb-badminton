@@ -502,8 +502,8 @@ table.data td.text-center {
   animation: mabar-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes mabar-next-sweep {
-  from { clip-path: inset(0 100% 0 0 round 24px); }
-  to { clip-path: inset(0 0 0 0 round 24px); }
+  from { clip-path: inset(0 100% 0 0 round 16px); }
+  to { clip-path: inset(0 0 0 0 round 16px); }
 }
 .mabar-list .mabar-next {
   animation: mabar-next-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -523,8 +523,8 @@ table.data td.text-center {
 .mabar-list .mabar-dark-panel select {
   background: rgb(var(--rgb-paper));
   border-color: transparent;
-  min-height: 52px;
-  border-radius: 14px;
+  min-height: 46px;
+  border-radius: 12px;
   font-size: 16px;
 }
 .mabar-list .mabar-dark-panel p {

@@ -137,20 +137,20 @@ export function MabarListPage() {
   };
 
   return (
-    <div className="mabar-list w-full min-w-0 space-y-6 overflow-x-clip">
+    <div className="mabar-list w-full min-w-0 space-y-4 overflow-x-clip">
       <header className="mabar-rise flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             {t("mabar.pageTitle")}
           </h1>
-          <p className="mt-2 max-w-xl text-[15px] text-ink-soft">{t("mabar.pageSubtitle")}</p>
+          <p className="mt-1.5 max-w-xl text-sm text-ink-soft">{t("mabar.pageSubtitle")}</p>
         </div>
         {nextSession && (
-          <div className="rounded-2xl bg-pine-deep px-5 py-3.5 text-paper shadow-card">
+          <div className="rounded-2xl bg-pine-deep px-4 py-2.5 text-paper shadow-card">
             <div className="text-xs font-bold uppercase tracking-widest text-lime">
               {t("mabar.nextSession")}
             </div>
-            <div className="mt-0.5 text-lg font-bold">
+            <div className="mt-0.5 text-base font-bold">
               {dayParts(nextSession.date).weekday}, {dateId(nextSession.date, lang)}
               {nextSession.start_time ? ` · ${nextSession.start_time.slice(0, 5)}` : ""}
             </div>
@@ -158,19 +158,19 @@ export function MabarListPage() {
         )}
       </header>
 
-      <div className="grid w-full min-w-0 items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid w-full min-w-0 items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
         {/* Schedule form: dark pine panel */}
         <section
           aria-label="New session"
-          className="mabar-rise mabar-delay-1 mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-6 text-paper shadow-card lg:sticky lg:top-6"
+          className="mabar-rise mabar-delay-1 mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-5 text-paper shadow-card lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
         >
           <div className="text-xs font-bold uppercase tracking-widest text-lime">
             {t("mabar.newSession")}
           </div>
-          <h2 className="mt-1.5 text-2xl font-extrabold">{t("mabar.scheduleTitle")}</h2>
-          <div className="mt-3 h-1 w-14 rounded-full bg-lime" />
+          <h2 className="mt-1 text-xl font-extrabold">{t("mabar.scheduleTitle")}</h2>
+          <div className="mt-2.5 h-1 w-12 rounded-full bg-lime" />
 
-          <div className="mt-6 space-y-4">
+          <div className="mt-4 space-y-3.5">
             <div>
               <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-paper/70">
                 {t("mabar.fieldSessionType")}
@@ -188,14 +188,14 @@ export function MabarListPage() {
                       role="radio"
                       aria-checked={active}
                       onClick={() => setForm({ ...form, type: value })}
-                      className={`min-h-[62px] rounded-2xl px-4 py-3 text-left transition-all duration-200 active:scale-[0.98] ${
+                      className={`min-h-[54px] rounded-2xl px-3.5 py-2.5 text-left transition-all duration-200 active:scale-[0.98] ${
                         active
                           ? "bg-lime text-pine-deep shadow-card"
                           : "bg-white/10 text-paper hover:bg-white/15"
                       }`}
                     >
-                      <span className="block text-[17px] font-bold leading-tight">{label}</span>
-                      <span className={`mt-0.5 block text-[13px] ${active ? "text-pine" : "text-paper/70"}`}>
+                      <span className="block text-[15px] font-bold leading-tight">{label}</span>
+                      <span className={`mt-0.5 block text-xs ${active ? "text-pine" : "text-paper/70"}`}>
                         {sub}
                       </span>
                     </button>
@@ -204,7 +204,7 @@ export function MabarListPage() {
               </div>
             </div>
 
-            <div key={form.type} className="mabar-panel-in space-y-4">
+            <div key={form.type} className="mabar-panel-in space-y-3.5">
               {form.type === "PERIOD" ? (
                 <>
                   <Field
@@ -268,7 +268,7 @@ export function MabarListPage() {
               type="button"
               disabled={!valid || createState.isLoading}
               onClick={submit}
-              className={`min-h-[56px] w-full rounded-2xl text-[17px] font-bold transition-all duration-200 ${
+              className={`min-h-[50px] w-full rounded-2xl text-base font-bold transition-all duration-200 ${
                 valid && !createState.isLoading
                   ? "bg-lime text-pine-deep shadow-card hover:brightness-105 active:scale-[0.99]"
                   : "cursor-not-allowed bg-white/15 text-paper/60"
@@ -287,13 +287,13 @@ export function MabarListPage() {
         {/* Sessions list */}
         <section aria-label="Session list" className="mabar-rise mabar-delay-2 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-[17px] font-bold text-ink">
+            <div className="text-base font-bold text-ink">
               {t("mabar.sessionsCount", { total })}
             </div>
             <div className="flex flex-wrap gap-2.5">
               <select
                 aria-label={t("mabar.filterPeriodLabel")}
-                className="min-h-[48px] rounded-2xl border border-line bg-white px-4 text-[15px] font-semibold text-ink shadow-2xs focus:border-pine"
+                className="min-h-[44px] rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink shadow-2xs focus:border-pine"
                 value={periodFilter}
                 onChange={(e) => {
                   setPeriodFilter(e.target.value);
@@ -307,7 +307,7 @@ export function MabarListPage() {
               </select>
               <select
                 aria-label={t("mabar.filterTypeLabel")}
-                className="min-h-[48px] rounded-2xl border border-line bg-white px-4 text-[15px] font-semibold text-ink shadow-2xs focus:border-pine"
+                className="min-h-[44px] rounded-xl border border-line bg-white px-3.5 text-sm font-semibold text-ink shadow-2xs focus:border-pine"
                 value={typeFilter}
                 onChange={(e) => {
                   setTypeFilter(e.target.value);
@@ -321,7 +321,7 @@ export function MabarListPage() {
             </div>
           </div>
 
-          <div className="mt-4 min-w-0">
+          <div className="mt-3 min-w-0">
             {list.isFetching && !list.data ? (
               <Loading />
             ) : list.isError ? (
@@ -330,7 +330,7 @@ export function MabarListPage() {
               <Empty text={t("mabar.emptySessions")} />
             ) : (
               <>
-                <div key={`${safePage}-${typeFilter}-${periodFilter}`} className="space-y-3">
+                <div key={`${safePage}-${typeFilter}-${periodFilter}`} className="space-y-2.5">
                   {pageRows.map((s, i) => {
                     const parts = dayParts(s.date);
                     const isNext = nextSession?.id === s.id;
@@ -339,7 +339,7 @@ export function MabarListPage() {
                     return (
                       <div key={s.id}>
                         {showMonth && (
-                          <div className="mb-2 mt-5 flex items-center gap-4 first:mt-0">
+                          <div className="mb-2 mt-4 flex items-center gap-4 first:mt-0">
                             <span className="text-[13px] font-bold uppercase tracking-widest text-pine">
                               {monthLabel(s.date)}
                             </span>
@@ -349,19 +349,19 @@ export function MabarListPage() {
                           </div>
                         )}
                         <article
-                          className={`mabar-row flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card sm:flex-nowrap sm:p-5 ${
+                          className={`mabar-row flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2.5 rounded-2xl border p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card sm:flex-nowrap sm:p-4 ${
                             isNext
                               ? "mabar-next border-transparent bg-lime text-pine-deep"
                               : "border-line bg-white text-ink"
                           }`}
                           style={{ animationDelay: `${Math.min(i, 8) * 0.06}s` }}
                         >
-                          <div className="w-[76px] shrink-0">
-                            <div className="text-5xl font-extrabold leading-none tracking-tight">
+                          <div className="w-[62px] shrink-0">
+                            <div className="text-4xl font-extrabold leading-none tracking-tight">
                               {parts.day}
                             </div>
                             <div
-                              className={`mt-1.5 text-xs font-bold uppercase tracking-wide ${
+                              className={`mt-1 text-[11px] font-bold uppercase tracking-wide ${
                                 isNext ? "text-pine" : "text-ink-soft"
                               }`}
                             >
@@ -374,15 +374,15 @@ export function MabarListPage() {
                             }`}
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="truncate text-lg font-bold">
+                            <div className="truncate text-base font-bold">
                               {parts.weekday}
                               {s.start_time ? ` · ${s.start_time.slice(0, 5)}` : ""}
                             </div>
-                            <div className={`truncate text-[15px] ${isNext ? "text-pine" : "text-ink-soft"}`}>
+                            <div className={`truncate text-sm ${isNext ? "text-pine" : "text-ink-soft"}`}>
                               {s.period_name ?? s.venue_description ?? s.venue_name ?? "—"}
                             </div>
                             <div
-                              className={`mt-1 text-xs font-bold uppercase tracking-widest ${
+                              className={`mt-0.5 text-[11px] font-bold uppercase tracking-widest ${
                                 isNext ? "text-pine-deep" : "text-ink-soft"
                               }`}
                             >
@@ -395,7 +395,7 @@ export function MabarListPage() {
                               type="button"
                               onClick={() => setPdfSession(s)}
                               title={t("mabar.btnPreviewPdf")}
-                              className={`min-h-[48px] rounded-full px-5 text-[15px] font-bold transition-all active:scale-[0.98] ${
+                              className={`min-h-[44px] rounded-full px-4 text-sm font-bold transition-all active:scale-[0.98] ${
                                 isNext
                                   ? "bg-white text-pine hover:brightness-95"
                                   : "border border-line bg-paper text-pine hover:bg-court"
@@ -405,7 +405,7 @@ export function MabarListPage() {
                             </button>
                             <Link
                               to={`/mabar/${s.id}`}
-                              className={`flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full px-5 text-[15px] font-bold text-paper transition-all hover:brightness-110 active:scale-[0.98] sm:flex-none ${
+                              className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-bold text-paper transition-all hover:brightness-110 active:scale-[0.98] sm:flex-none ${
                                 isNext ? "bg-pine-deep" : "bg-pine"
                               }`}
                             >
