@@ -79,7 +79,9 @@
 body {
   background-color: var(--theme-surface);
   color: var(--theme-text);
-  @apply antialiased overflow-x-hidden;
+  @apply antialiased;
+  /* clip, not hidden: overflow-x-hidden on body breaks position:sticky */
+  overflow-x: clip;
 }
 
 /* Hide scrollbar for Chrome, Safari, Opera, Edge, and Firefox */
