@@ -162,7 +162,7 @@ export function MabarListPage() {
         {/* Schedule form: dark pine panel */}
         <section
           aria-label="New session"
-          className="mabar-rise mabar-delay-1 mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-5 text-paper shadow-card lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
+          className="mabar-rise mabar-delay-1 mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-5 text-paper shadow-card lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
         >
           <div className="text-xs font-bold uppercase tracking-widest text-lime">
             {t("mabar.newSession")}
