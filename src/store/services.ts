@@ -373,18 +373,15 @@ export const api = baseApi.injectEndpoints({
         return `/api/v1/players${s ? `?${s}` : ""}`;
       },
       providesTags: ["Players"],
-      transformResponse: (response: Player[], _meta, _arg) => {
-        // Handle both old array response and new paginated response
-        const isArray = Array.isArray(response);
-        if (isArray) {
-          return {
-            items: response,
-            total: response.length,
-            limit: 50,
-            offset: 0,
-          };
-        }
-        return response as PlayersPaginatedResponse;
+      transformResponse: (baseQueryReturnValue: Player[], meta: any) => {
+        // Backend returns { data: Player[], meta: { limit, offset, total } }
+        const metaData = meta?.response?.meta || {};
+        return {
+          items: baseQueryReturnValue,
+          total: metaData.total ?? baseQueryReturnValue.length,
+          limit: metaData.limit ?? 50,
+          offset: metaData.offset ?? 0,
+        };
       },
     }),
     playersAll: build.query<Player[], void>({

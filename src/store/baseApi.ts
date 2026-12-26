@@ -147,8 +147,8 @@ const envelopeBaseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiErrorShape>
       },
     };
   }
-  const body = result.data as { data?: unknown };
-  return { data: (body?.data ?? body) as unknown };
+  const body = result.data as { data?: unknown; meta?: unknown };
+  return { data: body?.data ?? body, meta: body?.meta as {} | undefined };
 };
 
 export const baseApi = createApi({

@@ -62,6 +62,9 @@ export function PlayersPage() {
   const totalPlayers = list.data?.total ?? 0;
   const valid = !!form.name.trim();
 
+  // Debug pagination
+  console.log('Pagination debug:', { playersList: playersList.length, totalPlayers, pageSize, pages: Math.ceil(totalPlayers / pageSize), shouldShow: totalPlayers > pageSize });
+
   return (
     <div className="mabar-list w-full min-w-0 space-y-4 overflow-x-clip">
       <header className="mabar-rise flex flex-wrap items-end justify-between gap-4">
@@ -263,7 +266,7 @@ export function PlayersPage() {
         </section>
       </div>
 
-      {playersList.length > 0 && (
+      {totalPlayers > pageSize && (
         <Pagination
           page={page}
           pages={Math.ceil(totalPlayers / pageSize)}
