@@ -534,7 +534,7 @@ export function Layout({ children }: { children: ReactNode }) {
         )}
       </aside>
 
-      <div className="min-w-0 flex-1 overflow-x-hidden">
+      <div className="min-w-0 flex-1 overflow-x-clip">
         <header className="sticky top-0 z-20 h-16 border-b border-line/80 bg-paper/90 backdrop-blur-md">
           <div className="flex h-full items-center gap-2.5 px-3.5 sm:gap-3 sm:px-5 lg:px-8">
             <button
@@ -565,7 +565,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-5 sm:py-5 lg:px-8 overflow-x-hidden">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-5 sm:py-5 lg:px-8 overflow-x-clip">{children}</main>
       </div>
 
       <LogoUploadModal open={logoModalOpen} onClose={() => setLogoModalOpen(false)} />
@@ -909,7 +909,7 @@ function ModernShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8 overflow-x-hidden">
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8 overflow-x-clip">
         {children}
       </main>
     </div>
