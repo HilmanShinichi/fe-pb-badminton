@@ -257,15 +257,6 @@ export interface DashboardTranslations {
   pageSubtitle: string;
   cashFlowMonth: string;
   cashFlowDesc: string;
-  heroEyebrow: string;
-  heroSub: string;
-  filterHint: string;
-  manageHint: string;
-  resultProfit: string;
-  resultLoss: string;
-  resultBreakEven: string;
-  billsDash: string;
-  courtFundTitle: string;
   daily: string;
   period: string;
   general: string;
@@ -542,6 +533,13 @@ export interface MatchMakerTranslations {
 }
 
 export interface MabarTranslations {
+  nextSession: string;
+  sessionsCount: string;
+  newSession: string;
+  typePeriodSub: string;
+  typeDailySub: string;
+  hintSelectPeriod: string;
+  hintFillVenue: string;
   pageTitle: string;
   pageSubtitle: string;
   filterAll: string;

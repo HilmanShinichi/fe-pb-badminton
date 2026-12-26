@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ApiError } from "../store/baseApi";
 import { useCreateMabarMutation, useMabarListPageQuery, usePeriodsQuery } from "../store/services";
 import { dateId } from "../format";
-import { Badge, Btn, Empty, ErrorBox, Field, Loading, MoneyInput, OpenLink, OpenPlayPdfModal, PageHead, Pagination } from "../ui";
+import { Empty, ErrorBox, Field, Loading, MoneyInput, OpenPlayPdfModal, Pagination } from "../ui";
 import type { MabarSession } from "../types";
 import { useI18n } from "../i18n";
 
@@ -116,251 +116,335 @@ export function MabarListPage() {
     }
   }
 
+  const todayIso = today();
+  const nextSession = pageRows
+    .filter((s) => s.date >= todayIso)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const monthLabel = (iso: string) =>
+    new Date(iso + "T00:00:00").toLocaleDateString(lang === "en" ? "en-US" : "id-ID", {
+      month: "long",
+      year: "numeric",
+    });
+  const dayParts = (iso: string) => {
+    const d = new Date(iso + "T00:00:00");
+    return {
+      day: d.getDate(),
+      monthYear: d
+        .toLocaleDateString(lang === "en" ? "en-US" : "id-ID", { month: "short", year: "numeric" })
+        .toUpperCase(),
+      weekday: d.toLocaleDateString(lang === "en" ? "en-US" : "id-ID", { weekday: "long" }),
+    };
+  };
+
   return (
-    <div className="w-full min-w-0 space-y-5">
-      <PageHead
-        title={t("mabar.pageTitle")}
-        sub={t("mabar.pageSubtitle")}
-        right={
-          <>
-            <select
-              aria-label={t("mabar.filterPeriodLabel")}
-              className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs focus:border-pine"
-              value={periodFilter}
-              onChange={(e) => {
-                setPeriodFilter(e.target.value);
-                setPage(0);
-              }}
-            >
-              <option value="">{t("mabar.filterAllPeriods")}</option>
-              {(periods.data ?? []).map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            <select
-              aria-label={t("mabar.filterTypeLabel")}
-              className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-2xs focus:border-pine"
-              value={typeFilter}
-              onChange={(e) => {
-                setTypeFilter(e.target.value);
-                setPage(0);
-              }}
-            >
-              <option value="">{t("mabar.filterAll")}</option>
-              <option value="PERIOD">{t("mabar.filterPeriod")}</option>
-              <option value="DAILY_EVENT">{t("mabar.filterDaily")}</option>
-            </select>
-          </>
-        }
-      />
-      <div className="grid gap-5 lg:grid-cols-[340px_1fr] w-full min-w-0 items-start">
-        {/* Schedule Form */}
-        <section aria-label="New session" className="h-fit rounded-xl border border-line bg-white shadow-card p-4 min-w-0 w-full">
-          <div className="flex items-center gap-2 mb-3.5 pb-2.5 border-b border-line/60">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-court text-pine">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                <line x1="16" y1="2" x2="16" y2="6" />
-                <line x1="8" y1="2" x2="8" y2="6" />
-                <line x1="3" y1="10" x2="21" y2="10" />
-              </svg>
+    <div className="mabar-list w-full min-w-0 space-y-6 overflow-x-clip">
+      <header className="mabar-rise flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+            {t("mabar.pageTitle")}
+          </h1>
+          <p className="mt-2 max-w-xl text-[15px] text-ink-soft">{t("mabar.pageSubtitle")}</p>
+        </div>
+        {nextSession && (
+          <div className="rounded-2xl bg-pine-deep px-5 py-3.5 text-paper shadow-card">
+            <div className="text-xs font-bold uppercase tracking-widest text-lime">
+              {t("mabar.nextSession")}
             </div>
-            <h2 className="text-sm font-bold text-ink">{t("mabar.scheduleTitle")}</h2>
+            <div className="mt-0.5 text-lg font-bold">
+              {dayParts(nextSession.date).weekday}, {dateId(nextSession.date, lang)}
+              {nextSession.start_time ? ` · ${nextSession.start_time.slice(0, 5)}` : ""}
+            </div>
           </div>
+        )}
+      </header>
 
-          <div className="space-y-3.5">
-            <Field label={t("mabar.fieldSessionType")}>
-              <select id="type" className="w-full" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-                <option value="PERIOD">{t("mabar.filterPeriod")}</option>
-                <option value="DAILY_EVENT">{t("mabar.filterDaily")}</option>
-              </select>
-            </Field>
+      <div className="grid w-full min-w-0 items-start gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+        {/* Schedule form: dark pine panel */}
+        <section
+          aria-label="New session"
+          className="mabar-rise mabar-delay-1 mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-6 text-paper shadow-card lg:sticky lg:top-6"
+        >
+          <div className="text-xs font-bold uppercase tracking-widest text-lime">
+            {t("mabar.newSession")}
+          </div>
+          <h2 className="mt-1.5 text-2xl font-extrabold">{t("mabar.scheduleTitle")}</h2>
+          <div className="mt-3 h-1 w-14 rounded-full bg-lime" />
 
-            {form.type === "PERIOD" ? (
-              <>
-                <Field
-                  label={t("mabar.fieldPeriod")}
-                  error={!form.period_id && error ? t("mabar.errorPeriodRequired") : undefined}
-                >
-                  <select id="period" className="w-full" value={form.period_id} onChange={(e) => pickPeriod(e.target.value)}>
-                    <option value="">{t("mabar.selectPeriodPlaceholder")}</option>
-                    {(periods.data ?? []).filter((p) => p.status !== "COMPLETED").map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label={t("mabar.fieldCourtCostPeriod")} hint={t("mabar.hintCourtCostPeriod")}>
-                  <MoneyInput id="court-cost-period" value={form.court_cost} onChange={(n) => setForm({ ...form, court_cost: n })} />
-                </Field>
-              </>
-            ) : (
-              <>
-                <Field
-                  label={t("mabar.fieldVenueDescription")}
-                  hint={t("mabar.hintVenueDescription")}
-                  error={!form.venue_description.trim() && error ? t("mabar.errorVenueRequired") : undefined}
-                >
-                  <input
-                    id="venue-description"
-                    className="w-full"
-                    value={form.venue_description}
-                    onChange={(e) => setForm({ ...form, venue_description: e.target.value })}
-                  />
-                </Field>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <Field label={t("mabar.fieldCourtCostDaily")} hint={t("mabar.hintCourtCostDaily")}>
-                    <MoneyInput id="court-cost" value={form.court_cost} onChange={(n) => setForm({ ...form, court_cost: n })} />
+          <div className="mt-6 space-y-4">
+            <div>
+              <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-paper/70">
+                {t("mabar.fieldSessionType")}
+              </div>
+              <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={t("mabar.fieldSessionType")}>
+                {([
+                  ["PERIOD", t("mabar.filterPeriod"), t("mabar.typePeriodSub")],
+                  ["DAILY_EVENT", t("mabar.filterDaily"), t("mabar.typeDailySub")],
+                ] as const).map(([value, label, sub]) => {
+                  const active = form.type === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setForm({ ...form, type: value })}
+                      className={`min-h-[62px] rounded-2xl px-4 py-3 text-left transition-all duration-200 active:scale-[0.98] ${
+                        active
+                          ? "bg-lime text-pine-deep shadow-card"
+                          : "bg-white/10 text-paper hover:bg-white/15"
+                      }`}
+                    >
+                      <span className="block text-[17px] font-bold leading-tight">{label}</span>
+                      <span className={`mt-0.5 block text-[13px] ${active ? "text-pine" : "text-paper/70"}`}>
+                        {sub}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div key={form.type} className="mabar-panel-in space-y-4">
+              {form.type === "PERIOD" ? (
+                <>
+                  <Field
+                    label={t("mabar.fieldPeriod")}
+                    error={!form.period_id && error ? t("mabar.errorPeriodRequired") : undefined}
+                  >
+                    <select id="period" className="w-full" value={form.period_id} onChange={(e) => pickPeriod(e.target.value)}>
+                      <option value="">{t("mabar.selectPeriodPlaceholder")}</option>
+                      {(periods.data ?? []).filter((p) => p.status !== "COMPLETED").map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
                   </Field>
-                  <Field label={t("mabar.fieldUnitsPack")} hint={t("mabar.hintUnitsPack")}>
-                    <input id="units-pack" type="number" min={1} className="w-full" value={form.shuttle_units_per_pack} onChange={(e) => setUnits(Number(e.target.value))} />
+                  <Field label={t("mabar.fieldCourtCostPeriod")} hint={t("mabar.hintCourtCostPeriod")}>
+                    <MoneyInput id="court-cost-period" value={form.court_cost} onChange={(n) => setForm({ ...form, court_cost: n })} />
                   </Field>
-                </div>
-                <Field label={t("mabar.fieldShuttlePackPrice")} hint={t("mabar.hintShuttlePackPrice")}>
-                  <MoneyInput id="pack-price" value={form.shuttle_pack_price} onChange={(n) => setPack(n)} />
-                </Field>
-                <Field
-                  label={t("mabar.fieldShuttlePrice")}
-                  hint={`${t("mabar.hintShuttlePriceCalc")} ${Math.round(form.shuttle_pack_price / Math.max(1, form.shuttle_units_per_pack)).toLocaleString("id-ID")}.`}
-                >
-                  <MoneyInput id="kok-price" value={form.shuttlecock_price} onChange={(n) => setForm({ ...form, shuttlecock_price: n })} />
-                </Field>
-                <p className="text-xs text-ink-faint leading-relaxed">{t("mabar.courtCostSplitNote")}</p>
-              </>
-            )}
+                </>
+              ) : (
+                <>
+                  <Field
+                    label={t("mabar.fieldVenueDescription")}
+                    hint={t("mabar.hintVenueDescription")}
+                    error={!form.venue_description.trim() && error ? t("mabar.errorVenueRequired") : undefined}
+                  >
+                    <input
+                      id="venue-description"
+                      className="w-full"
+                      value={form.venue_description}
+                      onChange={(e) => setForm({ ...form, venue_description: e.target.value })}
+                    />
+                  </Field>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label={t("mabar.fieldCourtCostDaily")} hint={t("mabar.hintCourtCostDaily")}>
+                      <MoneyInput id="court-cost" value={form.court_cost} onChange={(n) => setForm({ ...form, court_cost: n })} />
+                    </Field>
+                    <Field label={t("mabar.fieldUnitsPack")} hint={t("mabar.hintUnitsPack")}>
+                      <input id="units-pack" type="number" min={1} className="w-full" value={form.shuttle_units_per_pack} onChange={(e) => setUnits(Number(e.target.value))} />
+                    </Field>
+                  </div>
+                  <Field label={t("mabar.fieldShuttlePackPrice")} hint={t("mabar.hintShuttlePackPrice")}>
+                    <MoneyInput id="pack-price" value={form.shuttle_pack_price} onChange={(n) => setPack(n)} />
+                  </Field>
+                  <Field
+                    label={t("mabar.fieldShuttlePrice")}
+                    hint={`${t("mabar.hintShuttlePriceCalc")} ${Math.round(form.shuttle_pack_price / Math.max(1, form.shuttle_units_per_pack)).toLocaleString("id-ID")}.`}
+                  >
+                    <MoneyInput id="kok-price" value={form.shuttlecock_price} onChange={(n) => setForm({ ...form, shuttlecock_price: n })} />
+                  </Field>
+                  <p className="text-xs leading-relaxed text-paper/70">{t("mabar.courtCostSplitNote")}</p>
+                </>
+              )}
 
-            <Field label={t("mabar.fieldDate")}>
-              <input id="date" type="date" className="w-full" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-            </Field>
+              <Field label={t("mabar.fieldDate")}>
+                <input id="date" type="date" className="w-full" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+              </Field>
+            </div>
 
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+            {error && <p role="alert" className="text-sm font-semibold text-red-300">{error}</p>}
 
-            <Btn className="w-full justify-center" disabled={!valid || createState.isLoading} onClick={submit}>
+            <button
+              type="button"
+              disabled={!valid || createState.isLoading}
+              onClick={submit}
+              className={`min-h-[56px] w-full rounded-2xl text-[17px] font-bold transition-all duration-200 ${
+                valid && !createState.isLoading
+                  ? "bg-lime text-pine-deep shadow-card hover:brightness-105 active:scale-[0.99]"
+                  : "cursor-not-allowed bg-white/15 text-paper/60"
+              }`}
+            >
               {createState.isLoading ? t("mabar.btnCreating") : t("mabar.btnCreateSession")}
-            </Btn>
+            </button>
+            {!valid && (
+              <p className="text-center text-[13px] text-paper/70">
+                {form.type === "PERIOD" ? t("mabar.hintSelectPeriod") : t("mabar.hintFillVenue")}
+              </p>
+            )}
           </div>
         </section>
 
-        {/* Sessions List */}
-        <section aria-label="Session list" className="h-fit rounded-xl border border-line bg-white shadow-card min-w-0 w-full overflow-hidden">
-          {list.isFetching && !list.data ? (
-            <Loading />
-          ) : list.isError ? (
-            <div className="p-3"><ErrorBox message={t("mabar.errorLoadSessions")} onRetry={() => list.refetch()} /></div>
-          ) : total === 0 ? (
-            <div className="p-3"><Empty text={t("mabar.emptySessions")} /></div>
-          ) : (
-            <>
-              {/* Mobile Card View (sm:hidden) - 100% width, zero horizontal scroll */}
-              <div className="divide-y divide-line/70 sm:hidden">
-                {pageRows.map((s) => (
-                  <div key={s.id} className="p-3.5 space-y-3 transition-colors hover:bg-court/25">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-court text-pine shrink-0">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" />
-                            <line x1="8" y1="2" x2="8" y2="6" />
-                            <line x1="3" y1="10" x2="21" y2="10" />
-                          </svg>
-                        </span>
-                        <span className="text-xs font-bold text-ink truncate">
-                          {dateId(s.date, lang)}{s.start_time ? ` · ${s.start_time.slice(0, 5)}` : ""}
-                        </span>
-                      </div>
-                      <Badge status={s.type} />
-                    </div>
-
-                    <div className="rounded-lg bg-court/40 border border-line/60 p-2.5 text-xs">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">
-                        {s.type === "PERIOD" ? t("mabar.filterPeriod") : t("mabar.filterDaily")}
-                      </div>
-                      <div className="text-xs font-semibold text-ink break-words mt-0.5">
-                        {s.period_name ?? s.venue_description ?? s.venue_name ?? "—"}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Btn
-                        variant="plain"
-                        onClick={() => setPdfSession(s)}
-                        className="shrink-0"
-                        title={t("mabar.btnPreviewPdf")}
-                      >
-                        {t("mabar.btnPdfShort")}
-                      </Btn>
-                      <Link
-                        to={`/mabar/${s.id}`}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-pine to-pine-deep px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:brightness-110 active:scale-[0.99] transition-all"
-                      >
-                        <span>{t("mabar.btnOpenSession")}</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
-                          <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
-                      </Link>
-                    </div>
-                  </div>
+        {/* Sessions list */}
+        <section aria-label="Session list" className="mabar-rise mabar-delay-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-[17px] font-bold text-ink">
+              {t("mabar.sessionsCount", { total })}
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <select
+                aria-label={t("mabar.filterPeriodLabel")}
+                className="min-h-[48px] rounded-2xl border border-line bg-white px-4 text-[15px] font-semibold text-ink shadow-2xs focus:border-pine"
+                value={periodFilter}
+                onChange={(e) => {
+                  setPeriodFilter(e.target.value);
+                  setPage(0);
+                }}
+              >
+                <option value="">{t("mabar.filterAllPeriods")}</option>
+                {(periods.data ?? []).map((p) => (
+                  <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </div>
+              </select>
+              <select
+                aria-label={t("mabar.filterTypeLabel")}
+                className="min-h-[48px] rounded-2xl border border-line bg-white px-4 text-[15px] font-semibold text-ink shadow-2xs focus:border-pine"
+                value={typeFilter}
+                onChange={(e) => {
+                  setTypeFilter(e.target.value);
+                  setPage(0);
+                }}
+              >
+                <option value="">{t("mabar.filterAll")}</option>
+                <option value="PERIOD">{t("mabar.filterPeriod")}</option>
+                <option value="DAILY_EVENT">{t("mabar.filterDaily")}</option>
+              </select>
+            </div>
+          </div>
 
-              {/* Desktop & Tablet Table View (hidden sm:block) */}
-              <div className="overflow-x-auto w-full hidden sm:block">
-                <table className="data">
-                  <thead>
-                    <tr>
-                      <th>{t("mabar.colDate")}</th>
-                      <th>{t("mabar.colType")}</th>
-                      <th>{t("mabar.colVenuePeriod")}</th>
-                      <th className="text-right"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pageRows.map((s) => (
-                      <tr key={s.id}>
-                        <td className="whitespace-nowrap font-medium text-ink">
-                          {dateId(s.date, lang)}{s.start_time ? ` · ${s.start_time.slice(0, 5)}` : ""}
-                        </td>
-                        <td><Badge status={s.type} /></td>
-                        <td className="font-normal text-ink-soft">{s.period_name ?? s.venue_description ?? s.venue_name ?? "—"}</td>
-                        <td className="text-right whitespace-nowrap">
-                          <span className="inline-flex items-center gap-2">
-                            <Btn
-                              variant="plain"
+          <div className="mt-4 min-w-0">
+            {list.isFetching && !list.data ? (
+              <Loading />
+            ) : list.isError ? (
+              <ErrorBox message={t("mabar.errorLoadSessions")} onRetry={() => list.refetch()} />
+            ) : total === 0 ? (
+              <Empty text={t("mabar.emptySessions")} />
+            ) : (
+              <>
+                <div key={`${safePage}-${typeFilter}-${periodFilter}`} className="space-y-3">
+                  {pageRows.map((s, i) => {
+                    const parts = dayParts(s.date);
+                    const isNext = nextSession?.id === s.id;
+                    const showMonth =
+                      i === 0 || monthLabel(pageRows[i - 1].date) !== monthLabel(s.date);
+                    return (
+                      <div key={s.id}>
+                        {showMonth && (
+                          <div className="mb-2 mt-5 flex items-center gap-4 first:mt-0">
+                            <span className="text-[13px] font-bold uppercase tracking-widest text-pine">
+                              {monthLabel(s.date)}
+                            </span>
+                            <span className="relative h-0.5 flex-1 rounded bg-lime">
+                              <span className="absolute left-1/2 top-1/2 h-4 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded bg-lime" />
+                            </span>
+                          </div>
+                        )}
+                        <article
+                          className={`mabar-row flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 rounded-3xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card sm:flex-nowrap sm:p-5 ${
+                            isNext
+                              ? "mabar-next border-transparent bg-lime text-pine-deep"
+                              : "border-line bg-white text-ink"
+                          }`}
+                          style={{ animationDelay: `${Math.min(i, 8) * 0.06}s` }}
+                        >
+                          <div className="w-[76px] shrink-0">
+                            <div className="text-5xl font-extrabold leading-none tracking-tight">
+                              {parts.day}
+                            </div>
+                            <div
+                              className={`mt-1.5 text-xs font-bold uppercase tracking-wide ${
+                                isNext ? "text-pine" : "text-ink-soft"
+                              }`}
+                            >
+                              {parts.monthYear}
+                            </div>
+                          </div>
+                          <div
+                            className={`hidden w-0.5 self-stretch rounded sm:block ${
+                              isNext ? "bg-pine/40" : "bg-line"
+                            }`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-lg font-bold">
+                              {parts.weekday}
+                              {s.start_time ? ` · ${s.start_time.slice(0, 5)}` : ""}
+                            </div>
+                            <div className={`truncate text-[15px] ${isNext ? "text-pine" : "text-ink-soft"}`}>
+                              {s.period_name ?? s.venue_description ?? s.venue_name ?? "—"}
+                            </div>
+                            <div
+                              className={`mt-1 text-xs font-bold uppercase tracking-widest ${
+                                isNext ? "text-pine-deep" : "text-ink-soft"
+                              }`}
+                            >
+                              {s.type === "PERIOD" ? t("mabar.filterPeriod") : t("mabar.filterDaily")}
+                              {isNext ? ` · ${t("mabar.nextSession")}` : ""}
+                            </div>
+                          </div>
+                          <div className="flex w-full shrink-0 items-center gap-2.5 sm:w-auto">
+                            <button
+                              type="button"
                               onClick={() => setPdfSession(s)}
                               title={t("mabar.btnPreviewPdf")}
+                              className={`min-h-[48px] rounded-full px-5 text-[15px] font-bold transition-all active:scale-[0.98] ${
+                                isNext
+                                  ? "bg-white text-pine hover:brightness-95"
+                                  : "border border-line bg-paper text-pine hover:bg-court"
+                              }`}
                             >
                               {t("mabar.btnPdfShort")}
-                            </Btn>
-                            <OpenLink to={`/mabar/${s.id}`} label={t("mabar.btnOpenSession")} />
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                            </button>
+                            <Link
+                              to={`/mabar/${s.id}`}
+                              className={`flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full px-5 text-[15px] font-bold text-paper transition-all hover:brightness-110 active:scale-[0.98] sm:flex-none ${
+                                isNext ? "bg-pine-deep" : "bg-pine"
+                              }`}
+                            >
+                              <span>{t("mabar.btnOpenSession")}</span>
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                              </svg>
+                            </Link>
+                          </div>
+                        </article>
+                      </div>
+                    );
+                  })}
+                </div>
 
-              {total > 0 && (
-                <Pagination
-                  page={safePage}
-                  pages={pages}
-                  onPageChange={setPage}
-                  disabled={list.isFetching}
-                  summary={t("mabar.pageOf", { page: safePage + 1, pages, total })}
-                  prevLabel={t("mabar.prev")}
-                  nextLabel={t("mabar.next")}
-                  navLabel={t("mabar.pagesLabel")}
-                  pageAriaLabel={(n) => t("mabar.pageAria", { n })}
-                  pageSize={pageSize}
-                  pageSizeOptions={PAGE_SIZE_OPTIONS}
-                  onPageSizeChange={changePageSize}
-                  pageSizeLabel={t("mabar.pageSizeLabel")}
-                  jumpLabel={t("mabar.jumpToPage")}
-                  goLabel={t("mabar.goToPage")}
-                />
-              )}
-            </>
-          )}
+                {total > 0 && (
+                  <div className="mt-5 overflow-hidden rounded-2xl border border-line bg-white">
+                    <Pagination
+                      page={safePage}
+                      pages={pages}
+                      onPageChange={setPage}
+                      disabled={list.isFetching}
+                      summary={t("mabar.pageOf", { page: safePage + 1, pages, total })}
+                      prevLabel={t("mabar.prev")}
+                      nextLabel={t("mabar.next")}
+                      navLabel={t("mabar.pagesLabel")}
+                      pageAriaLabel={(n) => t("mabar.pageAria", { n })}
+                      pageSize={pageSize}
+                      pageSizeOptions={PAGE_SIZE_OPTIONS}
+                      onPageSizeChange={changePageSize}
+                      pageSizeLabel={t("mabar.pageSizeLabel")}
+                      jumpLabel={t("mabar.jumpToPage")}
+                      goLabel={t("mabar.goToPage")}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </section>
       </div>
       <OpenPlayPdfModal

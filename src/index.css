@@ -476,73 +476,70 @@ table.data td.text-center {
   opacity: var(--mascot-shadow-o, 0.28);
 }
 
-/* Dashboard (FigCraft redesign): staged entrance + growing progress bars.
-   The global prefers-reduced-motion rule below shortens every animation to
-   0.01ms, so these degrade to a plain (instant) render automatically. */
-@keyframes dash-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.dash-rise {
-  animation: dash-rise 0.5s ease-out both;
-}
-
-@keyframes dash-pop {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.dash-pop {
-  animation: dash-pop 0.45s ease-out both;
-}
-
-@keyframes dash-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.dash-grow {
-  transform-origin: left center;
-  animation: dash-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes dash-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.dash-fade {
-  animation: dash-fade 0.3s ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Open Play list (V3 modern) ──────────────────────────────────────────
+   Editorial sports list: oversized date numerals, dark pine schedule
+   panel, lime next-session row. Rows rise in sequence; the lime row
+   sweeps in once. All motion off under reduced motion. */
+@keyframes mabar-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mabar-list .mabar-rise {
+  animation: mabar-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mabar-list .mabar-delay-1 { animation-delay: 0.08s; }
+.mabar-list .mabar-delay-2 { animation-delay: 0.16s; }
+.mabar-list .mabar-row {
+  animation: mabar-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mabar-next-sweep {
+  from { clip-path: inset(0 100% 0 0 round 24px); }
+  to { clip-path: inset(0 0 0 0 round 24px); }
+}
+.mabar-list .mabar-next {
+  animation: mabar-next-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes mabar-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mabar-list .mabar-panel-in {
+  animation: mabar-panel-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Dark schedule panel: cream labels/hints, cream inputs. */
+.mabar-list .mabar-dark-panel label {
+  color: rgb(var(--rgb-paper) / 0.72);
+}
+.mabar-list .mabar-dark-panel input,
+.mabar-list .mabar-dark-panel select {
+  background: rgb(var(--rgb-paper));
+  border-color: transparent;
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.mabar-list .mabar-dark-panel p {
+  color: rgb(var(--rgb-paper) / 0.72);
+}
+.mabar-list input,
+.mabar-list select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mabar-list .mabar-rise,
+  .mabar-list .mabar-row,
+  .mabar-list .mabar-next,
+  .mabar-list .mabar-panel-in {
+    animation: none;
   }
 }
