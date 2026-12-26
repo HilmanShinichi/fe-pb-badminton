@@ -374,9 +374,12 @@ export const api = baseApi.injectEndpoints({
       },
       providesTags: ["Players"],
       transformResponse: (baseQueryReturnValue: Player[], meta: any) => {
-        // Backend returns { data: Player[], meta: { limit, offset, total } }
-        // The meta comes through as meta itself (not nested in response)
-        console.log('Transform meta:', meta);
+        // The baseApi unwraps { data, meta } envelope
+        // So meta here is the meta object from baseQuery result
+        console.log('Transform - baseQueryReturnValue:', baseQueryReturnValue);
+        console.log('Transform - meta:', meta);
+        
+        // Meta is passed through baseApi's return value
         const metaData = meta || {};
         return {
           items: baseQueryReturnValue,
