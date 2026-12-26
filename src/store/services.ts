@@ -375,7 +375,9 @@ export const api = baseApi.injectEndpoints({
       providesTags: ["Players"],
       transformResponse: (baseQueryReturnValue: Player[], meta: any) => {
         // Backend returns { data: Player[], meta: { limit, offset, total } }
-        const metaData = meta?.response?.meta || {};
+        // The meta comes through as meta itself (not nested in response)
+        console.log('Transform meta:', meta);
+        const metaData = meta || {};
         return {
           items: baseQueryReturnValue,
           total: metaData.total ?? baseQueryReturnValue.length,
