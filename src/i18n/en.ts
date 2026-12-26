@@ -407,6 +407,9 @@ export const en: TranslationSchema = {
     pagination: "Showing {from}–{to} of {limit}",
     prevPage: "Previous",
     nextPage: "Next",
+    paginationSummary: "Pages {from}–{to} of {total} players",
+    paginationNav: "Player pagination",
+    pageAriaLabel: "Page {page}",
   },
   matchmaker: {
     pageTitle: "Match Maker",

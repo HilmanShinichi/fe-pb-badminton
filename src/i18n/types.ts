@@ -376,6 +376,9 @@ export interface PlayersTranslations {
   pagination: string;
   prevPage: string;
   nextPage: string;
+  paginationSummary: string;
+  paginationNav: string;
+  pageAriaLabel: string;
 }
 
 export interface MatchMakerTranslations {

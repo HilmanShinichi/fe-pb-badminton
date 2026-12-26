@@ -9,6 +9,13 @@ export interface Player {
   created_at: string;
 }
 
+export interface PlayersPaginatedResponse {
+  items: Player[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export const GRADES = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"] as const;
 
 export interface GenReferee {

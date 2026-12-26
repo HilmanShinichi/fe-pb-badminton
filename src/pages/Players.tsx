@@ -8,7 +8,7 @@ import {
 } from "../store/services";
 import { ApiError } from "../store/baseApi";
 import { useI18n } from "../i18n";
-import { Badge, ConfirmModal, Empty, ErrorBox, Field, GenderChip, GradeChip, Loading } from "../ui";
+import { Badge, ConfirmModal, Empty, ErrorBox, Field, GenderChip, GradeChip, Loading, Pagination } from "../ui";
 import type { Player } from "../types";
 import { GRADES } from "../types";
 
@@ -23,9 +23,10 @@ export function PlayersPage() {
   const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
   const [actionError, setActionError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const limit = 50;
-  const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined, limit, offset });
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
+  const offset = page * pageSize;
+  const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined, limit: pageSize, offset });
   const [create, createState] = useCreatePlayerMutation();
   const [removePlayer, removeState] = useDeletePlayerMutation();
 
@@ -57,7 +58,8 @@ export function PlayersPage() {
     }
   }
 
-  const playersList = list.data ?? [];
+  const playersList = list.data?.items ?? [];
+  const totalPlayers = list.data?.total ?? 0;
   const valid = !!form.name.trim();
 
   return (
@@ -255,35 +257,31 @@ export function PlayersPage() {
                     />
                   ))}
                 </div>
-                
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <div className="text-sm text-ink-soft">
-                    {t("players.pagination", { from: offset + 1, to: offset + playersList.length, limit })}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setOffset(Math.max(0, offset - limit))}
-                      disabled={offset === 0}
-                      className="min-h-[44px] rounded-full border border-line bg-white px-5 text-sm font-bold text-ink transition-all hover:bg-court active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      ← {t("players.prevPage")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOffset(offset + limit)}
-                      disabled={playersList.length < limit}
-                      className="min-h-[44px] rounded-full border border-line bg-white px-5 text-sm font-bold text-ink transition-all hover:bg-court active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {t("players.nextPage")} →
-                    </button>
-                  </div>
-                </div>
               </>
             )}
           </div>
         </section>
       </div>
+
+      {playersList.length > 0 && (
+        <Pagination
+          page={page}
+          pages={Math.ceil(totalPlayers / pageSize)}
+          onPageChange={(newPage) => {
+            setPage(newPage);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          summary={t("players.paginationSummary", {
+            from: offset + 1,
+            to: offset + playersList.length,
+            total: totalPlayers,
+          })}
+          prevLabel={t("players.prevPage")}
+          nextLabel={t("players.nextPage")}
+          navLabel={t("players.paginationNav")}
+          pageAriaLabel={(pageNum) => t("players.pageAriaLabel", { page: pageNum })}
+        />
+      )}
 
       {pendingDelete && (
         <ConfirmModal

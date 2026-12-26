@@ -15,6 +15,7 @@ import type {
   Period,
   PeriodAttendanceMatrixResponse,
   Player,
+  PlayersPaginatedResponse,
   PlayerCount,
   Product,
   SimpleStatRow,
@@ -359,7 +360,7 @@ export const api = baseApi.injectEndpoints({
       providesTags: ["Dashboard"],
     }),
 
-    players: build.query<Player[], { q?: string; status?: string; grade?: string; gender?: string; limit?: number; offset?: number }>({
+    players: build.query<PlayersPaginatedResponse, { q?: string; status?: string; grade?: string; gender?: string; limit?: number; offset?: number }>({
       query: (args) => {
         const qs = new URLSearchParams();
         if (args.q) qs.set("q", args.q);
@@ -372,6 +373,19 @@ export const api = baseApi.injectEndpoints({
         return `/api/v1/players${s ? `?${s}` : ""}`;
       },
       providesTags: ["Players"],
+      transformResponse: (response: Player[], _meta, _arg) => {
+        // Handle both old array response and new paginated response
+        const isArray = Array.isArray(response);
+        if (isArray) {
+          return {
+            items: response,
+            total: response.length,
+            limit: 50,
+            offset: 0,
+          };
+        }
+        return response as PlayersPaginatedResponse;
+      },
     }),
     playersAll: build.query<Player[], void>({
       query: () => "/api/v1/players?limit=200",

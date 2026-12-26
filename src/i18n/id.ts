@@ -407,6 +407,9 @@ export const id: TranslationSchema = {
     pagination: "Menampilkan {from}–{to} dari {limit}",
     prevPage: "Sebelumnya",
     nextPage: "Selanjutnya",
+    paginationSummary: "Halaman {from}–{to} dari {total} pemain",
+    paginationNav: "Navigasi halaman pemain",
+    pageAriaLabel: "Halaman {page}",
   },
   matchmaker: {
     pageTitle: "Generator Pertandingan (Match Maker)",
