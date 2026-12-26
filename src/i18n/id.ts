@@ -401,6 +401,9 @@ export const id: TranslationSchema = {
     btnEdit: "Ubah",
     btnDelete: "Hapus",
     btnCancel: "Batal",
+    playersCount: "{count} pemain",
+    waNone: "Belum ada WhatsApp",
+    hintFillName: "Isi nama dulu untuk mengaktifkan tombol.",
   },
   matchmaker: {
     pageTitle: "Generator Pertandingan (Match Maker)",

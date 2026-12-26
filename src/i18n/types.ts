@@ -370,6 +370,9 @@ export interface PlayersTranslations {
   btnEdit: string;
   btnDelete: string;
   btnCancel: string;
+  playersCount: string;
+  waNone: string;
+  hintFillName: string;
 }
 
 export interface MatchMakerTranslations {

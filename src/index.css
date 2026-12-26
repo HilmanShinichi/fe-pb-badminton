@@ -557,3 +557,30 @@ table.data td.text-center {
 @media (prefers-reduced-motion: reduce) {
   .mabar-list .mabar-create-in { animation: none; }
 }
+
+/* Player row hover: lift, lime edge sweeps in, avatar pops. */
+.mabar-list .player-card::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: rgb(var(--rgb-lime));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mabar-list .player-card:hover::before { transform: scaleY(1); }
+.mabar-list .player-avatar {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.28s;
+}
+.mabar-list .player-card:hover .player-avatar {
+  transform: scale(1.14) rotate(-6deg);
+  background: rgb(var(--rgb-lime));
+  color: rgb(var(--rgb-pine-deep));
+}
+.mabar-list .player-card:hover .player-name { color: rgb(var(--rgb-pine)); }
+@media (prefers-reduced-motion: reduce) {
+  .mabar-list .player-card::before,
+  .mabar-list .player-avatar { transition: none; }
+  .mabar-list .player-card:hover .player-avatar { transform: none; }
+}

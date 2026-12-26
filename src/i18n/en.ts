@@ -401,6 +401,9 @@ export const en: TranslationSchema = {
     btnEdit: "Edit",
     btnDelete: "Delete",
     btnCancel: "Cancel",
+    playersCount: "{count} players",
+    waNone: "No WhatsApp yet",
+    hintFillName: "Fill in the name to enable this button.",
   },
   matchmaker: {
     pageTitle: "Match Maker",

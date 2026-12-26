@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   useDeletePlayerMutation,
   useCreatePlayerMutation,
@@ -7,7 +8,7 @@ import {
 } from "../store/services";
 import { ApiError } from "../store/baseApi";
 import { useI18n } from "../i18n";
-import { Badge, Btn, ConfirmModal, Empty, ErrorBox, Field, GenderChip, GradeChip, Loading, PageHead } from "../ui";
+import { Badge, ConfirmModal, Empty, ErrorBox, Field, GenderChip, GradeChip, Loading } from "../ui";
 import type { Player } from "../types";
 import { GRADES } from "../types";
 
@@ -21,6 +22,7 @@ export function PlayersPage() {
   const [formError, setFormError] = useState("");
   const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
   const [actionError, setActionError] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
   const list = usePlayersQuery({ q, status: fStatus || undefined, grade: fGrade || undefined, gender: fGender || undefined });
   const [create, createState] = useCreatePlayerMutation();
   const [removePlayer, removeState] = useDeletePlayerMutation();
@@ -54,192 +56,211 @@ export function PlayersPage() {
   }
 
   const playersList = list.data ?? [];
+  const valid = !!form.name.trim();
 
   return (
-    <div className="space-y-6">
-      <PageHead
-        title={t("players.pageTitle")}
-        sub={t("players.pageSubtitle", { count: playersList.length })}
-      />
-      <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
-        {/* ADD PLAYER CARD */}
-        <section aria-label={t("players.newPlayer")} className="h-fit rounded-2xl border border-line bg-white shadow-card p-4">
-          <div className="flex items-center gap-2 mb-3.5 pb-2.5 border-b border-line">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-paper text-pine font-black">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="h-4 w-4">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </span>
-            <h2 className="text-sm font-bold text-ink">{t("players.newPlayer")}</h2>
-          </div>
-          <div className="space-y-3">
-            <Field label={t("players.nameLabel")} error={!form.name.trim() && formError ? t("players.nameRequired") : undefined}>
-              <input
-                id="nama"
-                className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-pine focus:outline-hidden"
-                placeholder={t("players.nameLabel")}
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-            </Field>
-            <Field label={t("players.phoneLabel")} hint={t("players.phoneHint")}>
-              <input
-                id="whatsapp"
-                className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-pine focus:outline-hidden"
-                placeholder="0812..."
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-            </Field>
-            <Field label={t("players.notesLabel")} hint={t("players.notesHint")}>
-              <input
-                id="catatan"
-                className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-pine focus:outline-hidden"
-                placeholder={t("players.notesHint")}
-                value={form.notes}
-                onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              />
-            </Field>
-            <Field label={t("players.colGrade")} hint="A1–C3.">
-              <select
-                id="grade"
-                className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-pine focus:outline-hidden bg-white"
-                value={form.grade}
-                onChange={(e) => setForm({ ...form, grade: e.target.value })}
-              >
-                <option value="">—</option>
-                {GRADES.map((g) => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label={t("players.colGender")}>
-              <select
-                id="gender"
-                className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-pine focus:outline-hidden bg-white"
-                value={form.gender}
-                onChange={(e) => setForm({ ...form, gender: e.target.value })}
-              >
-                <option value="">—</option>
-                <option value="L">♂ {t("players.genderMale")}</option>
-                <option value="P">♀ {t("players.genderFemale")}</option>
-              </select>
-            </Field>
-            {formError && form.name.trim() && (
-              <p role="alert" className="text-xs text-red-700 font-medium">{formError}</p>
-            )}
-            <Btn disabled={createState.isLoading || !form.name.trim()} onClick={submit} className="w-full justify-center">
-              {createState.isLoading ? t("players.btnSaving") : t("players.btnAddPlayer")}
-            </Btn>
-          </div>
-        </section>
+    <div className="mabar-list w-full min-w-0 space-y-4 overflow-x-clip">
+      <header className="mabar-rise flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            {t("players.pageTitle")}
+          </h1>
+          <p className="mt-1.5 max-w-xl text-sm text-ink-soft">
+            {t("players.pageSubtitle", { count: playersList.length })}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreate((v) => !v)}
+          aria-expanded={showCreate}
+          className={`min-h-[48px] rounded-full px-5 text-[15px] font-bold shadow-card transition-all duration-200 active:scale-[0.98] ${
+            showCreate
+              ? "bg-pine-deep text-paper hover:brightness-110"
+              : "bg-lime text-pine-deep hover:brightness-105"
+          }`}
+        >
+          {showCreate ? "✕ " : "+ "}
+          {t("players.newPlayer")}
+        </button>
+      </header>
 
-        {/* PLAYER LIST CARD */}
-        <section aria-label={t("players.pageTitle")} className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3.5 bg-gradient-to-r from-court/40 via-white to-court/20">
-            <div className="relative w-full max-w-xs">
+      <div
+        className={`grid w-full min-w-0 items-start gap-5 transition-all duration-500 ${
+          showCreate ? "lg:grid-cols-[340px_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)]"
+        }`}
+      >
+        <AnimatePresence initial={false}>
+        {showCreate && (
+          <motion.section
+            initial={{ opacity: 0, x: -28, scale: 0.98 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -20, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 260, damping: 26 }}
+            aria-label={t("players.newPlayer")}
+            className="mabar-dark-panel min-w-0 rounded-3xl bg-pine-deep p-5 text-paper shadow-card lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+          >
+            <div className="text-xs font-bold uppercase tracking-widest text-lime">
+              {t("players.newPlayer")}
+            </div>
+            <h2 className="mt-1 text-xl font-extrabold">{t("players.newPlayer")}</h2>
+            <div className="mt-2.5 h-1 w-12 rounded-full bg-lime" />
+            <div className="mt-4 space-y-3.5">
+              <Field label={t("players.nameLabel")} error={!form.name.trim() && formError ? t("players.nameRequired") : undefined}>
+                <input
+                  id="nama"
+                  className="w-full"
+                  placeholder={t("players.nameLabel")}
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+              </Field>
+              <Field label={t("players.phoneLabel")} hint={t("players.phoneHint")}>
+                <input
+                  id="whatsapp"
+                  className="w-full"
+                  placeholder="0812..."
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                />
+              </Field>
+              <Field label={t("players.notesLabel")} hint={t("players.notesHint")}>
+                <input
+                  id="catatan"
+                  className="w-full"
+                  placeholder={t("players.notesHint")}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                />
+              </Field>
+              <Field label={t("players.colGrade")} hint="A1–C3.">
+                <select
+                  id="grade"
+                  className="w-full"
+                  value={form.grade}
+                  onChange={(e) => setForm({ ...form, grade: e.target.value })}
+                >
+                  <option value="">—</option>
+                  {GRADES.map((g) => (
+                    <option key={g} value={g}>{g}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={t("players.colGender")}>
+                <select
+                  id="gender"
+                  className="w-full"
+                  value={form.gender}
+                  onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                >
+                  <option value="">—</option>
+                  <option value="L">♂ {t("players.genderMale")}</option>
+                  <option value="P">♀ {t("players.genderFemale")}</option>
+                </select>
+              </Field>
+              {formError && form.name.trim() && (
+                <p role="alert" className="text-sm font-semibold text-red-300">{formError}</p>
+              )}
+              <button
+                type="button"
+                disabled={createState.isLoading || !valid}
+                onClick={submit}
+                className={`min-h-[50px] w-full rounded-2xl text-base font-bold transition-all duration-200 ${
+                  valid && !createState.isLoading
+                    ? "bg-lime text-pine-deep shadow-card hover:brightness-105 active:scale-[0.99]"
+                    : "cursor-not-allowed bg-white/15 text-paper/60"
+                }`}
+              >
+                {createState.isLoading ? t("players.btnSaving") : t("players.btnAddPlayer")}
+              </button>
+              {!valid && (
+                <p className="text-center text-[13px] text-paper/70">{t("players.hintFillName")}</p>
+              )}
+            </div>
+          </motion.section>
+        )}
+        </AnimatePresence>
+
+        <section aria-label={t("players.pageTitle")} className="mabar-rise mabar-delay-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
               <label htmlFor="cari" className="sr-only">{t("players.searchPlaceholder")}</label>
               <input
                 id="cari"
-                className="w-full rounded-lg border border-line pl-8 pr-3 py-1.5 text-xs sm:text-sm focus:border-pine focus:outline-hidden bg-white"
+                className="min-h-[48px] w-full rounded-full border border-line bg-white pl-5 pr-4 text-[15px] shadow-2xs focus:border-pine"
                 placeholder={t("players.searchPlaceholder")}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
-              <span className="pointer-events-none absolute left-2.5 top-2 sm:top-2.5 text-xs text-ink-faint">🔍</span>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <label className="sr-only" htmlFor="filter-status">{t("players.colStatus")}</label>
-              <select
-                id="filter-status"
-                className="rounded-lg border border-line px-2 py-1.5 text-xs font-semibold bg-white"
-                value={fStatus}
-                onChange={(e) => setFStatus(e.target.value)}
-              >
-                <option value="">{t("players.colStatus")}: {t("players.filterAll")}</option>
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
-              </select>
-              <label className="sr-only" htmlFor="filter-grade">{t("players.colGrade")}</label>
-              <select
-                id="filter-grade"
-                className="rounded-lg border border-line px-2 py-1.5 text-xs font-semibold bg-white"
-                value={fGrade}
-                onChange={(e) => setFGrade(e.target.value)}
-              >
-                <option value="">{t("players.colGrade")}: {t("players.filterAll")}</option>
-                <option value="none">{t("players.filterNoGrade")}</option>
-                {GRADES.map((g) => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
-              <label className="sr-only" htmlFor="filter-gender">{t("players.colGender")}</label>
-              <select
-                id="filter-gender"
-                className="rounded-lg border border-line px-2 py-1.5 text-xs font-semibold bg-white"
-                value={fGender}
-                onChange={(e) => setFGender(e.target.value)}
-              >
-                <option value="">{t("players.colGender")}: {t("players.filterAll")}</option>
-                <option value="L">♂ {t("players.genderMale")}</option>
-                <option value="P">♀ {t("players.genderFemale")}</option>
-              </select>
-            </div>
-            <span className="text-xs font-bold text-ink-soft">
-              {playersList.length} {t("players.colPlayer").toLowerCase()}
-            </span>
-            {actionError && <p role="alert" className="w-full text-xs text-red-700 font-semibold">{actionError}</p>}
+            <label className="sr-only" htmlFor="filter-status">{t("players.colStatus")}</label>
+            <select
+              id="filter-status"
+              className="min-h-[46px] rounded-full border border-line bg-white px-4 text-sm font-semibold shadow-2xs focus:border-pine"
+              value={fStatus}
+              onChange={(e) => setFStatus(e.target.value)}
+            >
+              <option value="">{t("players.colStatus")}: {t("players.filterAll")}</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+            <label className="sr-only" htmlFor="filter-grade">{t("players.colGrade")}</label>
+            <select
+              id="filter-grade"
+              className="min-h-[46px] rounded-full border border-line bg-white px-4 text-sm font-semibold shadow-2xs focus:border-pine"
+              value={fGrade}
+              onChange={(e) => setFGrade(e.target.value)}
+            >
+              <option value="">{t("players.colGrade")}: {t("players.filterAll")}</option>
+              <option value="none">{t("players.filterNoGrade")}</option>
+              {GRADES.map((g) => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+            <label className="sr-only" htmlFor="filter-gender">{t("players.colGender")}</label>
+            <select
+              id="filter-gender"
+              className="min-h-[46px] rounded-full border border-line bg-white px-4 text-sm font-semibold shadow-2xs focus:border-pine"
+              value={fGender}
+              onChange={(e) => setFGender(e.target.value)}
+            >
+              <option value="">{t("players.colGender")}: {t("players.filterAll")}</option>
+              <option value="L">♂ {t("players.genderMale")}</option>
+              <option value="P">♀ {t("players.genderFemale")}</option>
+            </select>
           </div>
 
-          {list.isFetching && !list.data ? (
-            <Loading />
-          ) : list.isError ? (
-            <div className="p-4"><ErrorBox message={t("players.errorLoad")} onRetry={() => list.refetch()} /></div>
-          ) : playersList.length === 0 ? (
-            <div className="p-8 text-center"><Empty text={q ? t("players.emptyMatching") : t("players.emptyNone")} /></div>
-          ) : (
-            <>
-              {/* MOBILE RESPONSIVE CARDS (FITS SCREEN 100%, NO HORIZONTAL SCROLL) */}
-              <div className="divide-y divide-line/70 block sm:hidden">
+          <div className="mt-4 text-base font-bold text-ink">
+            {t("players.playersCount", { count: playersList.length })}
+          </div>
+          {actionError && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{actionError}</p>}
+
+          <div className="mt-3 min-w-0">
+            {list.isFetching && !list.data ? (
+              <Loading />
+            ) : list.isError ? (
+              <ErrorBox message={t("players.errorLoad")} onRetry={() => list.refetch()} />
+            ) : playersList.length === 0 ? (
+              <Empty text={q ? t("players.emptyMatching") : t("players.emptyNone")} />
+            ) : (
+              <div key={`${q}-${fStatus}-${fGrade}-${fGender}`} className="space-y-2.5">
                 {playersList.map((p, i) => (
-                  <PlayerMobileCard key={p.id} index={i + 1} player={p} onDelete={() => setPendingDelete(p)} />
+                  <PlayerCard
+                    key={p.id}
+                    index={i + 1}
+                    player={p}
+                    onDelete={() => setPendingDelete(p)}
+                  />
                 ))}
               </div>
-
-              {/* TABLE VIEW FOR TABLET & DESKTOP (WITH REAL STYLED BUTTONS) */}
-              <div className="overflow-x-auto hidden sm:block">
-                <table className="data">
-                  <thead>
-                    <tr>
-                      <th>{t("players.colNo")}</th>
-                      <th>{t("players.colName")}</th>
-                      <th>{t("players.colPhone")}</th>
-                      <th>{t("players.colGrade")}</th>
-                      <th>{t("players.colGender")}</th>
-                      <th>{t("players.colStatus")}</th>
-                      <th className="text-right"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {playersList.map((p, i) => (
-                      <PlayerRow key={p.id} index={i + 1} player={p} onDelete={() => setPendingDelete(p)} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
+            )}
+          </div>
         </section>
       </div>
 
       {pendingDelete && (
         <ConfirmModal
           title={t("players.deleteModalTitle", { name: pendingDelete.name })}
-          body={
-            <p>
-              {t("players.deleteModalBody", { name: pendingDelete.name })}
-            </p>
-          }
+          body={<p>{t("players.deleteModalBody", { name: pendingDelete.name })}</p>}
           confirmLabel={t("players.btnConfirmDelete")}
           busy={removeState.isLoading}
           onConfirm={confirmDelete}
@@ -250,11 +271,7 @@ export function PlayersPage() {
   );
 }
 
-/**
- * Mobile-optimized player card that takes 100% of the screen width
- * and avoids any horizontal scrolling on small phone viewports.
- */
-function PlayerMobileCard({ index, player, onDelete }: { index: number; player: Player; onDelete: () => void }) {
+function PlayerCard({ index, player, onDelete }: { index: number; player: Player; onDelete: () => void }) {
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(player.name);
@@ -283,311 +300,118 @@ function PlayerMobileCard({ index, player, onDelete }: { index: number; player: 
 
   const initial = player.name.trim().slice(0, 1).toUpperCase();
 
-  if (editing) {
-    return (
-      <div className="p-3 bg-paper/30 space-y-2.5">
-        <div className="space-y-1">
-          <label className="text-[11px] font-bold text-ink">{t("players.colName")}</label>
-          <input
-            className="w-full rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold bg-white"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-ink">{t("players.colPhone")}</label>
-            <input
-              className="w-full rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold bg-white"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="08..."
-            />
-          </div>
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-ink">{t("players.colGrade")}</label>
-            <select
-              className="w-full rounded-lg border border-line px-2 py-1.5 text-xs font-semibold bg-white"
-              value={grade}
-              onChange={(e) => setGrade(e.target.value)}
-            >
-              <option value="">—</option>
-              {GRADES.map((g) => (
-                <option key={g} value={g}>{g}</option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1">
-            <label className="text-[11px] font-bold text-ink">{t("players.colGender")}</label>
-            <select
-              className="w-full rounded-lg border border-line px-2 py-1.5 text-xs font-semibold bg-white"
-              value={gender}
-              onChange={(e) => setGender(e.target.value)}
-            >
-              <option value="">—</option>
-              <option value="L">♂ {t("players.genderMale")}</option>
-              <option value="P">♀ {t("players.genderFemale")}</option>
-            </select>
-          </div>
-        </div>
-
-        {error && <p role="alert" className="text-xs text-red-700 font-semibold">{error}</p>}
-
-        <div className="flex items-center gap-2 pt-1">
-          <button
-            type="button"
-            className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-pine py-1.5 text-xs font-bold text-white shadow-2xs hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
-            disabled={updateState.isLoading || !name.trim()}
-            onClick={save}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="h-3.5 w-3.5">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            {t("players.btnSave")}
-          </button>
-          <button
-            type="button"
-            className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg border border-line bg-white py-1.5 text-xs font-bold text-ink hover:bg-court/60 active:scale-95 transition-all"
-            onClick={() => {
-              setEditing(false);
-              setName(player.name);
-              setPhone(player.phone ?? "");
-              setGrade(player.grade ?? "");
-              setGender(player.gender ?? "");
-            }}
-          >
-            {t("players.btnCancel")}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
+  const reduceMotion = useReducedMotion();
   return (
-    <div className="flex items-center justify-between gap-2.5 p-3 hover:bg-court/30 transition-colors">
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-        <span className="w-6 shrink-0 text-center text-[11px] font-black tabular-nums text-ink-faint">
+    <motion.article
+      layout={!reduceMotion}
+      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        delay: Math.min(index - 1, 8) * 0.05,
+        type: "spring",
+        stiffness: 320,
+        damping: 28,
+      }}
+      whileHover={reduceMotion ? undefined : { y: -4, scale: 1.008 }}
+      whileTap={reduceMotion ? undefined : { scale: 0.995 }}
+      className="player-card group relative min-w-0 overflow-hidden rounded-2xl border border-line bg-white p-3.5 shadow-2xs hover:shadow-card sm:p-4"
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3">
+        <span className="w-7 shrink-0 text-center text-sm font-bold tabular-nums text-ink-soft">
           {index}
         </span>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pine to-pine-deep text-xs font-black text-lime shadow-2xs">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center player-avatar rounded-full bg-pine text-base font-extrabold text-lime">
           {initial}
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-bold text-xs sm:text-sm text-ink truncate max-w-[130px]">{player.name}</span>
-            {player.grade && <GradeChip grade={player.grade} />}
-            {player.gender && <GenderChip gender={player.gender} />}
-            <Badge status={player.status} />
-          </div>
+        <div className="min-w-[140px] flex-1">
+          <div className="player-name truncate text-base font-bold text-ink transition-colors duration-200">{player.name}</div>
           {player.phone ? (
             <a
               href={`https://wa.me/${player.phone.replace(/^0/, "62").replace(/[^0-9]/g, "")}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-ink-soft hover:text-pine tabular-nums"
+              className="text-sm tabular-nums text-ink-soft hover:text-pine hover:underline"
             >
-              <span>📱</span> {player.phone}
+              {player.phone}
             </a>
           ) : (
-            <span className="text-[11px] text-ink-faint">—</span>
+            <span className="text-sm text-ink-soft">{t("players.waNone")}</span>
           )}
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {player.grade && <GradeChip grade={player.grade} />}
+          {player.gender && <GenderChip gender={player.gender} />}
+          <Badge status={player.status} />
+        </div>
+        <div className="flex w-full shrink-0 items-center gap-2.5 sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            className="min-h-[44px] flex-1 rounded-full border border-line bg-paper px-4 text-sm font-bold text-pine transition-all hover:bg-court active:scale-[0.98] sm:flex-none"
+          >
+            {t("players.btnEdit")}
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            className="min-h-[44px] flex-1 rounded-full bg-rose-50 px-4 text-sm font-bold text-rose-700 transition-all hover:bg-rose-100 active:scale-[0.98] sm:flex-none"
+          >
+            {t("players.btnDelete")}
+          </button>
         </div>
       </div>
 
-      {/* REAL STYLED BUTTONS ON MOBILE */}
-      <div className="flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-xs font-bold text-ink shadow-2xs hover:bg-court/60 active:scale-95 transition-all"
-          title={t("players.btnEdit")}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3 text-ink-soft">
-            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-          </svg>
-          <span>{t("players.btnEdit")}</span>
-        </button>
-        <button
-          type="button"
-          onClick={onDelete}
-          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-bold text-rose-700 shadow-2xs hover:bg-paper active:scale-95 transition-all"
-          title={t("players.btnDelete")}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3 text-rose-600">
-            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-          </svg>
-          <span>{t("players.btnDelete")}</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Tablet and Desktop table row with real styled buttons.
- */
-function PlayerRow({ index, player, onDelete }: { index: number; player: Player; onDelete: () => void }) {
-  const { t } = useI18n();
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState(player.name);
-  const [phone, setPhone] = useState(player.phone ?? "");
-  const [grade, setGrade] = useState(player.grade ?? "");
-  const [gender, setGender] = useState(player.gender ?? "");
-  const [error, setError] = useState("");
-  const [update, updateState] = useUpdatePlayerMutation();
-
-  async function save() {
-    try {
-      await update({
-        id: player.id,
-        name: name.trim(),
-        phone: phone.trim() || null,
-        notes: player.notes,
-        grade: grade === (player.grade ?? "") ? undefined : grade || null,
-        gender: gender === (player.gender ?? "") ? undefined : gender || null,
-      }).unwrap();
-      setEditing(false);
-      setError("");
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : t("players.errorSave"));
-    }
-  }
-
-  const initial = player.name.trim().slice(0, 1).toUpperCase();
-
-  return (
-    <tr className="hover:bg-court/40 transition-colors">
-      <td className="tabular-nums text-ink-soft">{index}</td>
-      <td>
-        {editing ? (
-          <span>
-            <input
-              aria-label={`Name ${player.name}`}
-              className="w-full max-w-[180px] rounded-md border border-line px-2 py-1 text-xs font-semibold bg-white"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            {error && <span role="alert" className="block text-xs text-red-700 font-semibold mt-1">{error}</span>}
-          </span>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pine to-pine-deep text-[10px] font-black text-lime">
-              {initial}
-            </span>
-            <span className="font-bold text-ink">{player.name}</span>
+      {editing && (
+        <div className="mabar-panel-in mt-4 space-y-3 border-t border-line pt-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label={t("players.colName")}>
+              <input className="w-full" value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field label={t("players.colPhone")}>
+              <input className="w-full" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08..." />
+            </Field>
+            <Field label={t("players.colGrade")}>
+              <select className="w-full" value={grade} onChange={(e) => setGrade(e.target.value)}>
+                <option value="">—</option>
+                {GRADES.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("players.colGender")}>
+              <select className="w-full" value={gender} onChange={(e) => setGender(e.target.value)}>
+                <option value="">—</option>
+                <option value="L">♂ {t("players.genderMale")}</option>
+                <option value="P">♀ {t("players.genderFemale")}</option>
+              </select>
+            </Field>
           </div>
-        )}
-      </td>
-      <td className="tabular-nums">
-        {editing ? (
-          <input
-            aria-label={`Phone ${player.name}`}
-            className="w-full max-w-[140px] rounded-md border border-line px-2 py-1 text-xs font-semibold bg-white"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="08..."
-          />
-        ) : (
-          player.phone ? (
-            <a
-              href={`https://wa.me/${player.phone.replace(/^0/, "62").replace(/[^0-9]/g, "")}`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-ink-soft hover:text-pine hover:underline inline-flex items-center gap-1"
-            >
-              <span>📱</span> {player.phone}
-            </a>
-          ) : (
-            <span className="text-ink-faint">—</span>
-          )
-        )}
-      </td>
-      <td>
-        {editing ? (
-          <select
-            aria-label={`Grade ${player.name}`}
-            className="max-w-[90px] rounded-md border border-line px-2 py-1 text-xs font-semibold bg-white"
-            value={grade}
-            onChange={(e) => setGrade(e.target.value)}
-          >
-            <option value="">—</option>
-            {GRADES.map((g) => (
-              <option key={g} value={g}>{g}</option>
-            ))}
-          </select>
-        ) : (
-          player.grade ? <GradeChip grade={player.grade} /> : <span className="text-ink-faint">—</span>
-        )}
-      </td>
-      <td>
-        {editing ? (
-          <select
-            aria-label={`Gender ${player.name}`}
-            className="max-w-[130px] rounded-md border border-line px-2 py-1 text-xs font-semibold bg-white"
-            value={gender}
-            onChange={(e) => setGender(e.target.value)}
-          >
-            <option value="">—</option>
-            <option value="L">♂ {t("players.genderMale")}</option>
-            <option value="P">♀ {t("players.genderFemale")}</option>
-          </select>
-        ) : (
-          player.gender ? <GenderChip gender={player.gender} /> : <span className="text-ink-faint">—</span>
-        )}
-      </td>
-      <td><Badge status={player.status} /></td>
-      <td className="whitespace-nowrap text-right">
-        {editing ? (
-          <span className="inline-flex items-center gap-1.5">
+          {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+          <div className="flex gap-2.5">
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-lg bg-pine text-white px-2.5 py-1 text-xs font-bold shadow-2xs hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
               disabled={updateState.isLoading || !name.trim()}
               onClick={save}
+              className="min-h-[44px] rounded-full bg-pine px-5 text-sm font-bold text-paper transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="h-3 w-3">
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
               {t("players.btnSave")}
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-bold text-ink hover:bg-court/60 active:scale-95 transition-all"
               onClick={() => {
                 setEditing(false);
                 setName(player.name);
                 setPhone(player.phone ?? "");
                 setGrade(player.grade ?? "");
+                setGender(player.gender ?? "");
               }}
+              className="min-h-[44px] rounded-full border border-line bg-white px-5 text-sm font-bold text-ink transition-all hover:bg-court active:scale-[0.98]"
             >
               {t("players.btnCancel")}
             </button>
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-2xs hover:bg-court/60 active:scale-95 transition-all"
-              onClick={() => setEditing(true)}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3 text-ink-soft">
-                <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
-              {t("players.btnEdit")}
-            </button>
-            <button
-              type="button"
-              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 shadow-2xs hover:bg-paper active:scale-95 transition-all"
-              onClick={onDelete}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3 text-rose-600">
-                <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-              </svg>
-              {t("players.btnDelete")}
-            </button>
-          </span>
-        )}
-      </td>
-    </tr>
+          </div>
+        </div>
+      )}
+    </motion.article>
   );
 }
