@@ -14,7 +14,7 @@ import { toApiError } from "../store/baseApi";
 import { buildMabarShareListTemplate, formatGmt7DateTime, statusClass, statusLabel, calculateCountdown } from "../format";
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageSwitcher";
 import { ConfirmModal, GenderChip, RichTextContent } from "../components";
-import { smashMascot } from "../assets/smashMascot";
+import { smashSprite } from "../assets/smashMascot";
 
 // ─── Semantic SVG Icons ───────────────────────────────────────────────────────
 
@@ -395,34 +395,44 @@ function PlayerPopPicker({
 
 
 // ─── Scroll Smash Mascot (mobile) ───────────────────────────────────────────
-// User-supplied character (transparent WebP data URI, src/assets/smashMascot.ts)
-// pinned to the right edge on mobile. Scrolling drives the jump: the body
-// rises and falls with scroll distance, leans into the smash at the peak,
-// squashes on landing, and the ground shadow shrinks mid-air. Scrolling
-// back up plays it in reverse. Pure decoration: pointer-events-none,
-// aria-hidden, static under reduced motion.
+// User-supplied 9-frame smash sequence (sprite sheet, src/assets/
+// smashMascot.ts) pinned to the right edge on mobile. Scrolling scrubs
+// the frames: ready, wind-up, crouch, jump, contact, follow-through,
+// landing. Two stacked layers crossfade between neighbouring frames so
+// slow scrolling blends instead of stepping, and the whole body still
+// rises and falls with the jump arc. Scrolling back up plays it in
+// reverse. Pure decoration: pointer-events-none, aria-hidden, first
+// frame static under reduced motion.
+const MASCOT_FRAMES = 9;
 function ScrollSmashMascot() {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const layerARef = useRef<HTMLDivElement>(null);
+  const layerBRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el) return;
+    const a = layerARef.current;
+    const b = layerBRef.current;
+    if (!el || !a || !b) return;
+    const pos = (frame: number) =>
+      `${(frame % 3) * 50}% ${Math.floor(frame / 3) * 50}%`;
+    a.style.backgroundPosition = pos(0);
+    b.style.opacity = "0";
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     const update = () => {
       raf = 0;
       const y = window.scrollY;
-      // One jump cycle per ~420px of scroll.
-      const phase = (y % 420) / 420;
-      const jump = Math.sin(phase * Math.PI); // 0 -> 1 -> 0
-      const lift = jump * 40;
-      // Lean back while rising, whip forward into the smash past the peak.
-      const tilt = phase < 0.5 ? -7 * (phase / 0.5) : -7 + 16 * ((phase - 0.5) / 0.5);
-      // Stretch at the peak, squash on landing.
-      const squash = 0.94 + jump * 0.09;
-      el.style.setProperty("--mascot-lift", `${-lift}px`);
-      el.style.setProperty("--mascot-tilt", `${tilt}deg`);
-      el.style.setProperty("--mascot-squash", `${squash}`);
+      // One full smash cycle per ~720px of scroll.
+      const phase = (y % 720) / 720;
+      const exact = phase * (MASCOT_FRAMES - 1);
+      const frame = Math.min(MASCOT_FRAMES - 2, Math.floor(exact));
+      const blend = exact - frame;
+      a.style.backgroundPosition = pos(frame);
+      b.style.backgroundPosition = pos(frame + 1);
+      b.style.opacity = `${blend}`;
+      const jump = Math.sin(phase * Math.PI);
+      el.style.setProperty("--mascot-lift", `${-jump * 26}px`);
       el.style.setProperty("--mascot-shadow", `${1 - jump * 0.45}`);
       el.style.setProperty("--mascot-shadow-o", `${0.28 - jump * 0.14}`);
     };
@@ -432,19 +442,19 @@ function ScrollSmashMascot() {
     return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
+  const layerStyle = {
+    backgroundImage: `url(${smashSprite})`,
+    backgroundSize: "300% 300%",
+  } as const;
   return (
     <div
       ref={wrapRef}
       aria-hidden="true"
       className="pointer-events-none fixed bottom-24 right-0 z-20 w-[104px] lg:hidden"
     >
-      <div className="openplay-mascot-body">
-        <img
-          src={smashMascot}
-          alt=""
-          draggable={false}
-          className="w-full select-none drop-shadow-[0_12px_18px_rgba(20,55,40,0.28)]"
-        />
+      <div className="openplay-mascot-body relative aspect-[220/307] w-full drop-shadow-[0_12px_18px_rgba(20,55,40,0.28)]">
+        <div ref={layerARef} className="absolute inset-0" style={layerStyle} />
+        <div ref={layerBRef} className="absolute inset-0" style={layerStyle} />
       </div>
       <div className="openplay-mascot-shadow mx-auto -mt-1 h-2 w-16 rounded-full bg-pine-deep" />
     </div>
