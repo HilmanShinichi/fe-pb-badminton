@@ -76,8 +76,8 @@ export function PlayersPage() {
     <div
       className={
         sticky
-          ? "sticky bottom-4 z-20 mt-4 overflow-hidden rounded-3xl border border-line bg-white/95 shadow-card backdrop-blur"
-          : "mt-3 overflow-hidden rounded-2xl border border-line bg-white"
+          ? "sticky bottom-3 z-20 mt-4 hidden overflow-hidden rounded-3xl border border-line bg-white/95 shadow-card backdrop-blur sm:block"
+          : "mt-3 hidden overflow-hidden rounded-2xl border border-line bg-white sm:block"
       }
     >
       <Pagination
@@ -100,6 +100,70 @@ export function PlayersPage() {
         jumpLabel={t("mabar.jumpToPage")}
         goLabel={t("mabar.goToPage")}
       />
+    </div>
+  );
+
+  const mobilePagination = (
+    <div className="sticky bottom-3 z-20 mt-4 rounded-full border border-line bg-pine-deep/95 px-2 py-2 text-paper shadow-card backdrop-blur sm:hidden">
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          disabled={safePage === 0}
+          onClick={() => goPage(Math.max(0, safePage - 1))}
+          aria-label={t("mabar.prev")}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg font-bold transition active:scale-95 disabled:opacity-35"
+        >
+          ‹
+        </button>
+        <div className="min-w-0 flex-1 text-center">
+          <div className="text-sm font-extrabold leading-tight">
+            {safePage + 1} / {pages}
+          </div>
+          <div className="truncate text-[11px] leading-tight text-paper/70">
+            {playersList.length === 0 ? 0 : safePage * pageSize + 1}–
+            {Math.min(playersList.length, safePage * pageSize + pageSize)} · {playersList.length}
+          </div>
+        </div>
+        <select
+          aria-label={t("mabar.pageSizeLabel")}
+          value={pageSize}
+          onChange={(e) => setPageSize(Number(e.target.value))}
+          className="h-11 shrink-0 rounded-full border-0 bg-white/10 px-2 text-sm font-bold text-paper"
+        >
+          {[10, 20, 50, 100].map((n) => (
+            <option key={n} value={n} className="text-ink">
+              {n}/page
+            </option>
+          ))}
+        </select>
+        <form
+          className="flex shrink-0 items-center gap-1"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const input = e.currentTarget.elements.namedItem("jump") as HTMLInputElement;
+            const n = Number(input.value);
+            if (Number.isInteger(n) && n >= 1 && n <= pages) goPage(n - 1);
+            input.value = "";
+          }}
+        >
+          <input
+            name="jump"
+            aria-label={t("mabar.jumpToPage")}
+            inputMode="numeric"
+            placeholder="Go"
+            className="h-11 w-14 rounded-full border-0 bg-white/10 px-2 text-center text-sm font-bold text-paper placeholder:text-paper/60"
+          />
+        </form>
+        <button
+          type="button"
+          disabled={safePage + 1 >= pages}
+          onClick={() => goPage(safePage + 1)}
+          aria-label={t("mabar.next")}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime text-lg font-bold text-pine-deep transition active:scale-95 disabled:opacity-35"
+        >
+          ›
+        </button>
+      </div>
     </div>
   );
 
@@ -300,6 +364,7 @@ export function PlayersPage() {
               </div>
             )}
             {playersList.length > 0 && paginationBar(true)}
+            {playersList.length > 0 && mobilePagination}
           </div>
         </section>
       </div>
