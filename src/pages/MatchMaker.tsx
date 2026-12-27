@@ -1704,10 +1704,10 @@ export function MatchMakerDetailPage() {
                   {t("matchmaker.matchesCount", { count: filteredMatches.length })}
                 </h2>
                 <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
-                  <Btn className="!min-h-[44px] !rounded-full !px-4 !py-2 !text-sm" disabled={genState.isLoading} onClick={runTopUp}>
+                  <Btn className="!min-h-[40px] !rounded-full !px-4 !py-1.5 !text-[13px]" disabled={genState.isLoading} onClick={runTopUp}>
                     {t("matchmaker.btnTopUpRound")}
                   </Btn>
-                  <Btn className="!min-h-[44px] !rounded-full !px-4 !py-2 !text-sm" disabled={genState.isLoading} onClick={() => openManualCard()}>
+                  <Btn className="!min-h-[40px] !rounded-full !px-4 !py-1.5 !text-[13px]" disabled={genState.isLoading} onClick={() => openManualCard()}>
                     {t("matchmaker.manualCardBtn")}
                   </Btn>
                 </div>
@@ -2521,7 +2521,7 @@ function MatchCard({
 
       {/* REFEREE BAR */}
       {useReferee && (
-      <div className="flex items-center gap-2 border-t border-line/60 px-4 py-2.5 sm:px-5">
+      <div className="flex items-center gap-2 border-t border-line/60 px-3 py-1.5">
         <span className="inline-flex items-center gap-1 text-xs font-extrabold text-ink-soft shrink-0">
           <IconWhistle className="h-3.5 w-3.5 text-amber-700 shrink-0" />
           <span>{t("matchmaker.refereeLabel")}</span>
@@ -2555,14 +2555,14 @@ function MatchCard({
       )}
 
       {/* CARD ACTION FOOTER */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 sm:px-5 bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-line px-3 py-2 bg-white">
         <div className="flex items-center gap-1.5">
           {next && (
             <button
               type="button"
               disabled={updateState.isLoading}
               onClick={() => advance(next)}
-              className={`min-h-[44px] rounded-full px-4 py-2 text-sm font-extrabold transition-all shadow-2xs active:scale-95 ${
+              className={`h-9 whitespace-nowrap rounded-full px-3.5 text-xs font-extrabold transition-all shadow-2xs active:scale-95 ${
                 next === "PLAYING"
                   ? "bg-lime hover:brightness-105 text-pine-deep"
                   : "bg-pine hover:bg-pine-deep text-paper"
@@ -2574,7 +2574,7 @@ function MatchCard({
           {m.status === "ENDED" && (
             <button
               type="button"
-              className="min-h-[44px] rounded-full border border-line px-4 py-2 text-sm font-bold text-ink-soft hover:bg-court/60 transition-colors"
+              className="h-9 whitespace-nowrap rounded-full border border-line px-3.5 text-xs font-bold text-ink-soft hover:bg-court/60 transition-colors"
               disabled={updateState.isLoading}
               onClick={() => advance("UPCOMING")}
             >
@@ -2595,7 +2595,7 @@ function MatchCard({
                   aria-label="One fewer shuttlecock"
                   disabled={updateState.isLoading || (cocks ?? 0) <= 0}
                   onClick={() => stepCocks(-1)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
                 >
                   −
                 </button>
@@ -2605,7 +2605,7 @@ function MatchCard({
                   aria-label="One more shuttlecock"
                   disabled={updateState.isLoading}
                   onClick={() => stepCocks(1)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
                 >
                   +
                 </button>
@@ -2617,7 +2617,7 @@ function MatchCard({
 
           <button
             type="button"
-            className="min-h-[44px] rounded-full border border-line px-4 py-2 text-sm font-bold text-ink hover:bg-court/60 transition-colors"
+            className="h-9 whitespace-nowrap rounded-full border border-line px-3.5 text-xs font-bold text-ink hover:bg-court/60 transition-colors"
             onClick={() => setEditing(true)}
           >
             {t("matchmaker.btnEditTeams")}
@@ -2625,7 +2625,7 @@ function MatchCard({
           <button
             type="button"
             aria-label={t("matchmaker.btnDeleteCard")}
-            className="min-h-[44px] rounded-full border border-red-200 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40"
+            className="h-9 whitespace-nowrap rounded-full border border-red-200 px-3.5 text-xs font-bold text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40"
             disabled={removeCardState.isLoading}
             onClick={() => setConfirmingDelete(true)}
           >
