@@ -584,3 +584,33 @@ table.data td.text-center {
   .mabar-list .player-avatar { transition: none; }
   .mabar-list .player-card:hover .player-avatar { transform: none; }
 }
+
+/* Match Maker V3: big title + dark generator panel fields */
+.match-maker > div:first-child h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1.05;
+  font-weight: 800;
+}
+.match-maker .mm-generator label {
+  color: rgb(var(--rgb-lime));
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+.match-maker .mm-generator label svg { color: rgb(var(--rgb-lime)); }
+.match-maker .mm-generator select,
+.match-maker .mm-generator input[type="number"] {
+  min-height: 52px;
+  border-radius: 14px;
+  border-color: transparent;
+  background: #fff;
+  color: rgb(var(--rgb-ink));
+  font-size: 17px;
+  font-weight: 700;
+  padding-left: 16px;
+}
+.match-maker .mm-generator input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: rgb(var(--rgb-lime));
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { usePublicMatchEventQuery, usePublicMatchEventsQuery } from "../store/services";
 import {
@@ -20,8 +21,8 @@ import { LanguageSwitcher, ThemeSwitcher } from "../ui";
 import type { GenMatch } from "../types";
 
 function livePill(status: string) {
-  if (status === "PLAYING") return "bg-lime text-white";
-  if (status === "ENDED") return "bg-slate-200 text-slate-700";
+  if (status === "PLAYING") return "bg-lime text-pine-deep";
+  if (status === "ENDED") return "bg-court text-ink-soft";
   return "bg-amber-100 text-amber-900";
 }
 
@@ -35,8 +36,9 @@ function useTicker(active: boolean) {
   return now;
 }
 
-function LiveCard({ m, nowMs, useReferee = true }: { m: GenMatch; nowMs: number; useReferee?: boolean }) {
+function LiveCard({ m, index = 0, nowMs, useReferee = true }: { m: GenMatch; index?: number; nowMs: number; useReferee?: boolean }) {
   const { t } = useI18n();
+  const reduceMotion = useReducedMotion();
   const startMs = Date.parse(m.started_at ?? m.updated_at ?? m.created_at);
   const elapsed =
     m.status === "PLAYING"
@@ -45,45 +47,58 @@ function LiveCard({ m, nowMs, useReferee = true }: { m: GenMatch; nowMs: number;
         ? (Date.parse(m.ended_at) - startMs) / 1000
         : 0;
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-      <div className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1.5 border-b border-line bg-court/30 px-3.5 py-2">
-        <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-2">
-          {m.status !== "UPCOMING" && (
-            <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-md bg-white border border-line px-2 py-0.5 text-[11px] font-black tabular-nums">
-              <IconStopwatch className="h-3 w-3 text-ink-soft shrink-0" />
-              {fmtClock(elapsed)}
+    <motion.article
+      layout={!reduceMotion}
+      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index, 8) * 0.05, type: "spring", stiffness: 320, damping: 28 }}
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      className={`overflow-hidden rounded-[20px] border bg-white shadow-card hover:shadow-md ${
+        m.status === "PLAYING" ? "border-lime" : "border-line"
+      }`}
+    >
+      <div aria-hidden className={`h-1.5 ${m.status === "PLAYING" ? "bg-lime" : "bg-line/70"}`} />
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-3.5 pb-1 sm:px-5">
+        <span className="flex items-end gap-3 shrink-0">
+          {m.court > 0 && (
+            <span className="shrink-0">
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-faint">Court</span>
+              <span className={`block text-[40px] leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
             </span>
           )}
-          {m.court > 0 && (
-            <span className="shrink-0 whitespace-nowrap text-xs font-extrabold text-ink-soft">Court {m.court}</span>
-          )}
-          <span className={`shrink-0 whitespace-nowrap inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ${livePill(m.status)}`}>
+          <span className={`mb-1 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-black ${livePill(m.status)}`}>
+            {m.status === "PLAYING" && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-pine-deep" />}
             {m.status === "PLAYING" ? "Playing" : m.status === "ENDED" ? "Ended" : "Upcoming"}
           </span>
         </span>
+        {m.status !== "UPCOMING" && (
+          <span className={`ml-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 pt-2 text-base font-extrabold tabular-nums text-ink ${m.status === "PLAYING" ? "animate-pulse" : ""}`}>
+            <IconStopwatch className="h-4 w-4 text-ink-soft shrink-0" />
+            {fmtClock(elapsed)}
+          </span>
+        )}
       </div>
-      <div className="flex items-stretch gap-2 p-3">
+      <div className="flex items-stretch gap-2 p-3 sm:p-4">
         <TeamPanel team={m.team1} align="left" />
-        <div className="flex shrink-0 items-center justify-center px-1">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pine text-[11px] font-black text-paper">VS</span>
+        <div className="flex shrink-0 items-center justify-center px-0.5">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pine-deep text-xs font-black text-lime shadow-md">VS</span>
         </div>
         <TeamPanel team={m.team2} align="right" />
       </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-line px-3.5 py-1.5 text-xs text-ink-faint">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-3 sm:px-5 text-[13px] text-ink-faint">
         <span className="inline-flex items-center gap-1.5">
           <IconShuttlecock className="h-3.5 w-3.5 text-lime" />
           <span>{m.shuttlecock_used ?? 0} shuttlecocks</span>
         </span>
         {m.referee && useReferee && (
-          <span className="inline-flex items-center gap-1.5 min-w-0" title={m.referee.name}>
-            <span>·</span>
+          <span className="ml-auto inline-flex items-center gap-1.5 min-w-0" title={m.referee.name}>
             <IconWhistle className="h-3.5 w-3.5 shrink-0 text-amber-700" />
             <span className="font-bold text-ink-soft">{t("matchmaker.refereeLabel")}:</span>
             <span className="truncate max-w-[140px] sm:max-w-[180px]">{m.referee.name}</span>
           </span>
         )}
       </div>
-    </article>
+    </motion.article>
   );
 }
 
@@ -160,14 +175,17 @@ export function LiveEventPage() {
   const checkedInCount = (detail.data?.counts ?? []).filter((c) => (c.arrival ?? 0) > 0).length;
 
   return (
-    <div className="mx-auto max-w-5xl p-4">
+    <div className="mx-auto w-full max-w-6xl overflow-x-clip p-4 sm:p-6">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="mb-1 text-xs uppercase tracking-wide text-ink-faint">
-            <Link className="underline" to="/live">Live</Link> · read-only
+          <p className="mb-3">
+            <span className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 text-xs font-black uppercase tracking-wide text-pine-deep">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-pine-deep" />
+              <Link className="underline-offset-2 hover:underline" to="/live">Live</Link> · read-only
+            </span>
           </p>
-          <h1 className="text-xl font-black text-ink">{detail.data?.event.name ?? "Match event"}</h1>
-          <p className="text-sm text-ink-soft">
+          <h1 className="text-4xl sm:text-5xl font-extrabold leading-[1.05] tracking-tight text-ink">{detail.data?.event.name ?? "Match event"}</h1>
+          <p className="mt-2 text-[15px] text-ink-soft">
             {detail.data ? `${detail.data.matches.length} matches · auto-refreshes` : "Loading…"}
           </p>
         </div>
@@ -180,16 +198,16 @@ export function LiveEventPage() {
         <div className="mb-4 flex flex-wrap gap-2">
           <Link
             to={`/live/${id}/played`}
-            className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-sm font-bold shadow-card hover:border-pine/40 transition-colors"
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-pine px-5 py-3 text-[15px] font-bold text-paper shadow-card hover:bg-pine-deep transition-colors"
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-paper text-lime">
+            <span className="flex h-5 w-5 items-center justify-center rounded-md bg-white/15 text-lime">
               <IconPlay className="h-2.5 w-2.5" />
             </span>
             <span>Played: {(detail.data.matches ?? []).filter((m) => m.status === "PLAYING" || m.status === "ENDED").length}</span>
           </Link>
           <Link
             to={`/live/${id}/refereed`}
-            className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-sm font-bold shadow-card hover:border-pine/40 transition-colors"
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-[15px] font-bold text-ink shadow-card hover:border-pine/40 transition-colors"
           >
             <span className="flex h-5 w-5 items-center justify-center rounded-md bg-amber-50 text-amber-700">
               <IconWhistle className="h-3 w-3" />
@@ -198,7 +216,7 @@ export function LiveEventPage() {
           </Link>
           <Link
             to={`/live/${id}/arrival`}
-            className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2 text-sm font-bold shadow-card hover:border-pine/40 transition-colors"
+            className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-[15px] font-bold text-ink shadow-card hover:border-pine/40 transition-colors"
           >
             <span className="flex h-5 w-5 items-center justify-center rounded-md bg-court/70 p-0.5">
               <img src="/favicon.svg" alt="" className="h-3.5 w-3.5 object-contain" />
@@ -229,12 +247,12 @@ export function LiveEventPage() {
               onClick={() => setStatusTab(s)}
               className={
                 isModern
-                  ? `shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  ? `flex min-h-[44px] shrink-0 items-center rounded-full px-4 py-2 text-sm font-semibold transition-all ${
                       statusTab === s ? "bg-white text-ink shadow-xs" : "text-ink-soft hover:text-ink"
                     }`
-                  : `shrink-0 rounded-full px-3.5 py-1 text-xs font-extrabold transition-colors ${
+                  : `flex min-h-[44px] shrink-0 items-center rounded-full px-4 py-2 text-sm font-extrabold transition-colors ${
                       statusTab === s
-                        ? "bg-pine text-white shadow-2xs"
+                        ? "bg-pine text-paper shadow-2xs"
                         : "border border-line bg-white text-ink-soft hover:bg-court/60"
                     }`
               }
@@ -251,9 +269,9 @@ export function LiveEventPage() {
       ) : list.length === 0 ? (
         <Empty text={statusTab === "ALL" ? "No matches yet." : `No ${statusTab.charAt(0) + statusTab.slice(1).toLowerCase()} matches.`} />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {list.map((m) => (
-            <LiveCard key={m.id} m={m} nowMs={nowMs} useReferee={detail.data?.event.use_referee ?? true} />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {list.map((m, i) => (
+            <LiveCard key={m.id} index={i} m={m} nowMs={nowMs} useReferee={detail.data?.event.use_referee ?? true} />
           ))}
         </div>
       )}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../store/baseApi";
 import {
@@ -49,17 +50,6 @@ import {
 import type { GenMatch, GenTeamPlayer, GenStrategy, GenerateAIMeta, GenerateMatchesResponse, PlayerCount } from "../types";
 
 const NEXT_STATUS: Record<string, string | null> = { UPCOMING: "PLAYING", PLAYING: "ENDED", ENDED: null };
-
-// Any card whose visible status is PLAYING counts as on court, regardless of
-// how old its timestamps are, so the picker matches what the match list shows.
-function playingPlayerIds(matches: GenMatch[]): Set<string> {
-  const ids = new Set<string>();
-  for (const m of matches) {
-    if (m.status !== "PLAYING") continue;
-    for (const p of [...m.team1, ...m.team2]) ids.add(p.player_id);
-  }
-  return ids;
-}
 
 // Minus and plus around a count. Every press asks for confirmation before the
 // number moves, so a mis-tap never changes a record.
@@ -823,14 +813,6 @@ export function MatchMakerDetailPage() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const detail = useMatchEventQuery(id ?? "", { skip: !id });
-  const playingIds = useMemo(
-    () => playingPlayerIds(detail.data?.matches ?? []),
-    [detail.data?.matches],
-  );
-  const manualCardPool = useMemo(
-    () => (detail.data?.counts ?? []).map((c) => ({ ...c, playing: playingIds.has(c.player_id) })),
-    [detail.data?.counts, playingIds],
-  );
   // Jumlah undian: how many batches one click draws (1-5).
   const [genCount, setGenCount] = useState(1);
   const [genMode, setGenMode] = useState<"all" | "level" | "catchup">("all");
@@ -1268,7 +1250,7 @@ export function MatchMakerDetailPage() {
   );
 
   return (
-    <div className="space-y-5 sm:space-y-6 w-full max-w-full overflow-x-hidden">
+    <div className="match-maker space-y-5 sm:space-y-6 w-full max-w-full overflow-x-clip">
       <PageHead
         title={detail.data?.event.name ?? t("matchmaker.pageTitle")}
         sub={
@@ -1296,25 +1278,28 @@ export function MatchMakerDetailPage() {
       ) : (
         <>
           {/* GENERATOR HERO CARD */}
-          <section
+          <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 240, damping: 26 }}
             aria-label={t("matchmaker.generatorTitle")}
-            className="overflow-hidden rounded-2xl border border-line/80 bg-gradient-to-br from-white via-lime-50/25 to-court/40 p-4 sm:p-5 shadow-card"
+            className="mm-generator overflow-hidden rounded-[26px] bg-pine-deep p-5 sm:p-7 shadow-card text-paper"
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line/60 pb-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-pine to-pine-deep text-lime shadow-sm">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lime text-pine-deep shadow-sm">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
                     <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
                   </svg>
                 </span>
                 <div>
-                  <h2 className="text-sm sm:text-base font-extrabold text-ink">{t("matchmaker.generatorTitle")}</h2>
-                  <p className="text-xs text-ink-soft max-w-xl">{t("matchmaker.generatorDesc")}</p>
+                  <h2 className="text-2xl sm:text-[34px] leading-tight font-extrabold text-white">{t("matchmaker.generatorTitle")}</h2>
+                  <p className="text-sm text-paper/75 max-w-xl">{t("matchmaker.generatorDesc")}</p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 items-end">
+            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 items-end">
               <div className="w-full">
                 <label htmlFor="detail-courts" className="flex items-center gap-1.5 text-xs font-bold text-ink mb-1 truncate">
                   <IconCourt className="h-3.5 w-3.5 text-pine shrink-0" />
@@ -1439,7 +1424,7 @@ export function MatchMakerDetailPage() {
                     <option value="rest">{t("matchmaker.strategyRest")}</option>
                   </select>
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-ink-faint">
+                <p className="mt-1.5 text-[11px] leading-snug text-paper/70">
                   {genStrategy === "rest" ? t("matchmaker.strategyRestHint") : t("matchmaker.strategyLevelingHint")}
                 </p>
               </div>
@@ -1458,14 +1443,14 @@ export function MatchMakerDetailPage() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-line/60 pt-3.5">
+            <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <button
                   type="button"
                   disabled={genState.isLoading || genModalOpen || (!canGenerateAll && genMode !== "catchup")}
                   onClick={runGenerate}
                   title={allAtCap ? t("matchmaker.limitReached", { count: maxMatches }) : undefined}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pine to-pine-deep py-2.5 px-5 text-sm font-extrabold text-lime shadow-md hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50"
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-lime py-3 px-7 text-base font-extrabold text-pine-deep shadow-md hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-50"
                 >
                   {genModalOpen ? (
                     <span className="flex items-center gap-2">
@@ -1487,7 +1472,7 @@ export function MatchMakerDetailPage() {
                   disabled={genState.isLoading || genModalOpen}
                   onClick={runTopUp}
                   title={t("matchmaker.btnTopUpRound")}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-pine/40 bg-white py-2.5 px-4 text-sm font-extrabold text-pine shadow-2xs hover:bg-court/60 active:scale-[0.99] transition-all disabled:opacity-50"
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/35 bg-transparent py-3 px-6 text-sm font-extrabold text-white hover:bg-white/10 active:scale-[0.99] transition-all disabled:opacity-50"
                 >
                   <IconUsers className="h-4 w-4" />
                   {t("matchmaker.btnTopUpRound")}
@@ -1498,7 +1483,7 @@ export function MatchMakerDetailPage() {
                 disabled={genState.isLoading || genModalOpen || webAiOpen || manualState.isLoading}
                 onClick={openWebAi}
                   title={t("matchmaker.webAiDesc")}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-pine/40 bg-white py-2.5 px-4 text-sm font-extrabold text-pine shadow-2xs hover:bg-court/60 active:scale-[0.99] transition-all disabled:opacity-50"
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/35 bg-transparent py-3 px-6 text-sm font-extrabold text-white hover:bg-white/10 active:scale-[0.99] transition-all disabled:opacity-50"
                 >
                   <IconSparkles className="h-4 w-4" />
                   {t("matchmaker.webAiBtn")}
@@ -1508,27 +1493,27 @@ export function MatchMakerDetailPage() {
             </div>
 
             {allAtCap && (
-              <p className="mt-3 text-xs font-semibold text-ink-soft">{t("matchmaker.limitReached", { count: maxMatches })}</p>
+              <p className="mt-3 text-xs font-semibold text-paper/75">{t("matchmaker.limitReached", { count: maxMatches })}</p>
             )}
             {saveNote && !genError && (
-              <p className="mt-3 text-xs font-semibold text-pine" aria-live="polite">{saveNote}</p>
+              <p className="mt-3 text-xs font-semibold text-lime" aria-live="polite">{saveNote}</p>
             )}
-            {genError && <p role="alert" className="mt-3 text-xs font-semibold text-red-700">{genError}</p>}
+            {genError && <p role="alert" className="mt-3 text-xs font-semibold text-red-300">{genError}</p>}
             {lastAi && !genError && (
               <>
-                <p className="mt-3 text-xs font-semibold text-pine" aria-live="polite">
+                <p className="mt-3 text-xs font-semibold text-lime" aria-live="polite">
                   {lastGeneratedText(lastAi)}
                   {lastAi.fallback && lastAi.provider !== "local" ? " · fallback" : ""}
                   {lastAi.local_fallback && lastAi.provider !== "local" ? " · +lokal" : ""}
                 </p>
                 {lastAi.error ? (
-                  <p className="mt-1 text-xs font-semibold text-red-700" aria-live="polite">
+                  <p className="mt-1 text-xs font-semibold text-red-300" aria-live="polite">
                     {t("matchmaker.aiFailureCause", { msg: lastAi.error })}
                   </p>
                 ) : null}
               </>
             )}
-          </section>
+          </motion.section>
 
           <GenerationProgressModal
             visible={genModalOpen}
@@ -1690,10 +1675,10 @@ export function MatchMakerDetailPage() {
                     role="tab"
                     aria-selected={matchStatusTab === s.key}
                     onClick={() => setMatchStatusTab(s.key)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold transition-colors ${
+                    className={`flex min-h-[44px] shrink-0 items-center rounded-full px-4 py-2 text-sm font-extrabold transition-colors ${
                       matchStatusTab === s.key
-                        ? "bg-pine text-white shadow-2xs"
-                        : "border border-line bg-white text-ink-soft hover:bg-court/60"
+                        ? "bg-pine text-paper shadow-2xs"
+                        : "border border-line bg-white text-ink hover:bg-court/60"
                     }`}
                   >
                     {s.label} ({count})
@@ -1714,15 +1699,15 @@ export function MatchMakerDetailPage() {
             </div>
           ) : (
             <section aria-label={t("matchmaker.cardMatches", { count: filteredMatches.length })} className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-2.5">
-                <h2 className="text-sm font-extrabold text-ink">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-ink">
                   {t("matchmaker.matchesCount", { count: filteredMatches.length })}
                 </h2>
                 <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
-                  <Btn className="!px-2.5 !py-1 !text-xs" disabled={genState.isLoading} onClick={runTopUp}>
+                  <Btn className="!min-h-[44px] !rounded-full !px-4 !py-2 !text-sm" disabled={genState.isLoading} onClick={runTopUp}>
                     {t("matchmaker.btnTopUpRound")}
                   </Btn>
-                  <Btn className="!px-2.5 !py-1 !text-xs" disabled={genState.isLoading} onClick={() => openManualCard()}>
+                  <Btn className="!min-h-[44px] !rounded-full !px-4 !py-2 !text-sm" disabled={genState.isLoading} onClick={() => openManualCard()}>
                     {t("matchmaker.manualCardBtn")}
                   </Btn>
                 </div>
@@ -1730,8 +1715,8 @@ export function MatchMakerDetailPage() {
 
               {/* RESPONSIVE MATCH CARDS GRID: 1 col on mobile, 2 cols on tablet, 3 cols on PC */}
               <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {filteredMatches.map((m) => (
-                  <MatchCard key={m.id} match={m} maxCourt={courtCap} pool={detail.data.counts ?? []} useReferee={detail.data.event.use_referee ?? true} />
+                {filteredMatches.map((m, i) => (
+                  <MatchCard key={m.id} index={i} match={m} maxCourt={courtCap} pool={detail.data.counts ?? []} useReferee={detail.data.event.use_referee ?? true} />
                 ))}
               </div>
             </section>
@@ -1749,7 +1734,7 @@ export function MatchMakerDetailPage() {
                     { key: "t2b", label: `${t("matchmaker.team2")} 2`, value: mT2[1], set: (v: string) => setMT2([mT2[0], v]) },
                   ] as const).map((f) => (
                     <Field key={f.key} label={f.label}>
-                      <PlayerPicker pool={manualCardPool} value={f.value} onChange={f.set} showPlayedFilter showNotPlayingFilter />
+                      <PlayerPicker pool={detail.data?.counts ?? []} value={f.value} onChange={f.set} showPlayedFilter />
                     </Field>
                   ))}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1767,12 +1752,11 @@ export function MatchMakerDetailPage() {
                     </Field>
                     <Field label={t("matchmaker.refereeLabel")}>
                       <PlayerPicker
-                        pool={manualCardPool}
+                        pool={detail.data?.counts ?? []}
                         value={mRef}
                         onChange={setMRef}
                         allowClear
                         clearLabel={t("matchmaker.manualCardNoReferee")}
-                        showNotPlayingFilter
                       />
                     </Field>
                     <Field label={t("matchmaker.manualCardStatus")}>
@@ -2114,14 +2098,14 @@ export function PublicLiveSection({ eventId, isPublic, showGrades }: { eventId: 
   }
 
   return (
-    <section aria-label="Public live view" className="mb-5 rounded-2xl border border-line bg-white shadow-card p-4">
-      <h2 className="text-sm font-extrabold flex items-center gap-1.5">
+    <section aria-label="Public live view" className="mb-5 rounded-[20px] border border-line bg-white shadow-card p-5">
+      <h2 className="text-base font-extrabold flex items-center gap-2">
         <IconGlobe className="h-4 w-4 text-pine" />
         <span>Public live view</span>
       </h2>
-      <p className="mb-3 text-xs text-ink-soft">Read-only page anyone with the link can open. No login, no editing.</p>
+      <p className="mb-3 mt-1 text-sm text-ink-soft">Read-only page anyone with the link can open. No login, no editing.</p>
       <div className="flex flex-wrap items-center gap-4">
-        <label className="flex items-center gap-2 text-sm font-semibold">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-bold">
           <input
             type="checkbox"
             checked={isPublic}
@@ -2130,7 +2114,7 @@ export function PublicLiveSection({ eventId, isPublic, showGrades }: { eventId: 
           />
           Show this event publicly
         </label>
-        <label className={`flex items-center gap-2 text-sm font-semibold ${!isPublic ? "opacity-40" : ""}`}>
+        <label className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm font-bold ${!isPublic ? "opacity-40" : ""}`}>
           <input
             type="checkbox"
             checked={showGrades}
@@ -2142,12 +2126,12 @@ export function PublicLiveSection({ eventId, isPublic, showGrades }: { eventId: 
       </div>
       {isPublic && (
         <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-lg border border-line bg-court/40 px-2.5 py-1.5 text-xs font-mono">{url}</code>
+          <code className="min-w-0 flex-1 break-all rounded-xl border border-line bg-paper px-3.5 py-3 text-xs font-mono">{url}</code>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={copy}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-bold hover:bg-court/60 transition-colors"
+              className="flex-1 sm:flex-initial inline-flex min-h-[44px] items-center justify-center rounded-full bg-pine px-5 py-2.5 text-sm font-bold text-paper hover:bg-pine-deep transition-colors"
             >
               {copied ? (
                 <span className="inline-flex items-center gap-1 text-lime">
@@ -2157,7 +2141,7 @@ export function PublicLiveSection({ eventId, isPublic, showGrades }: { eventId: 
                 "Copy link"
               )}
             </button>
-            <a href={url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-initial inline-flex items-center justify-center rounded-lg border border-pine/30 bg-pine/5 px-3 py-1.5 text-xs font-bold text-pine underline hover:bg-pine/10 transition-colors">
+            <a href={url} target="_blank" rel="noreferrer" className="flex-1 sm:flex-initial inline-flex min-h-[44px] items-center justify-center rounded-full border border-line bg-white px-5 py-2.5 text-sm font-bold text-pine hover:bg-court/60 transition-colors">
               Open →
             </a>
           </div>
@@ -2293,7 +2277,7 @@ export function LateArrivalsSection({ eventId, poolIds, sourceSessionId }: { eve
 export function TeamPanel({ team, align, meta }: { team: GenTeamPlayer[]; align: "left" | "right"; meta?: Record<string, { arrival?: number | null; played?: number | null }> }) {
   return (
     <div
-      className={`flex-1 min-w-0 rounded-xl border border-lime-900/10 bg-white/95 p-1.5 sm:p-2.5 shadow-2xs flex flex-col justify-center space-y-1 sm:space-y-2 overflow-hidden ${
+      className={`flex-1 min-w-0 p-1 sm:p-1.5 flex flex-col justify-center space-y-2.5 sm:space-y-3 overflow-hidden ${
         align === "right" ? "text-right items-end" : "text-left items-start"
       }`}
     >
@@ -2303,14 +2287,14 @@ export function TeamPanel({ team, align, meta }: { team: GenTeamPlayer[]; align:
         return (
           <div
             key={p.player_id}
-            className={`flex items-center gap-1 sm:gap-2 w-full min-w-0 overflow-hidden ${align === "right" ? "flex-row-reverse" : "flex-row"}`}
+            className={`flex items-center gap-2 sm:gap-2.5 w-full min-w-0 overflow-hidden ${align === "right" ? "flex-row-reverse" : "flex-row"}`}
           >
-            <span className="flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pine to-pine-deep text-[9px] sm:text-[10px] font-black text-lime shadow-2xs">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine text-sm font-black text-lime shadow-2xs">
               {initial}
             </span>
             <div className={`min-w-0 flex-1 overflow-hidden ${align === "right" ? "text-right" : "text-left"}`}>
               <span
-                className="block text-xs sm:text-sm font-bold text-ink leading-tight truncate"
+                className="block text-sm sm:text-base font-bold text-ink leading-tight truncate"
                 title={p.name}
               >
                 {p.name}
@@ -2344,16 +2328,19 @@ export function fmtClock(totalSeconds: number) {
 
 function MatchCard({
   match: m,
+  index = 0,
   maxCourt,
   pool,
   useReferee = true,
 }: {
   match: GenMatch;
+  index?: number;
   maxCourt: number;
   pool: { player_id: string; name: string; grade: string | null; gender?: string | null; refereed?: number }[];
   useReferee?: boolean;
 }) {
   const { t } = useI18n();
+  const reduceMotion = useReducedMotion();
   const [update, updateState] = useUpdateGenMatchMutation();
   const [removeCard, removeCardState] = useDeleteGenMatchMutation();
   const [editing, setEditing] = useState(false);
@@ -2449,34 +2436,35 @@ function MatchCard({
   }
 
   return (
-    <article
-      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-line/90 bg-white shadow-card hover:shadow-md transition-all hover:border-pine/30 w-full max-w-full"
+    <motion.article
+      layout={!reduceMotion}
+      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(index, 8) * 0.05, type: "spring", stiffness: 320, damping: 28 }}
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      className={`group flex w-full max-w-full flex-col justify-between overflow-hidden rounded-[20px] border bg-white shadow-card hover:shadow-md ${
+        m.status === "PLAYING" ? "border-lime" : "border-line"
+      }`}
     >
+      <div aria-hidden className={`h-1.5 shrink-0 ${m.status === "PLAYING" ? "bg-lime" : "bg-line/70"}`} />
       {/* CARD HEADER */}
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-line bg-gradient-to-r from-court/30 via-white to-court/30 px-2.5 py-1.5 sm:px-3.5 sm:py-2">
-        <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-          {m.status !== "UPCOMING" && (
-            <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-md bg-ink/5 border border-line px-1.5 py-0.5 text-[10px] sm:text-[11px] font-black tabular-nums text-ink" title="Match duration">
-              <IconStopwatch className="h-3 w-3 text-ink-soft shrink-0" />
-              <span>{fmtClock(elapsedSec)}</span>
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-3.5 pb-1 sm:px-5">
+        <div className="flex items-end gap-3 shrink-0">
           {locked ? (
-            <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-ink-soft">
-              <IconCourt className="h-3.5 w-3.5 text-pine shrink-0" />
-              <span>{m.court ? t("matchmaker.courtNumber", { court: m.court }) : t("matchmaker.courtUnlimited")}</span>
+            <span className="shrink-0">
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-faint">{t("matchmaker.courtLabel")}</span>
+              {m.court ? (
+                <span className={`block text-[40px] leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
+              ) : (
+                <span className="block pt-2 text-sm font-extrabold text-ink-soft">{t("matchmaker.courtUnlimited")}</span>
+              )}
             </span>
           ) : (
-            <label className="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-ink shrink-0 whitespace-nowrap">
-              <span className="inline-flex items-center gap-1">
-                <IconCourt className="h-3.5 w-3.5 text-pine shrink-0" />
-                <span className="hidden sm:inline">{t("matchmaker.courtLabel")}</span>
-              </span>
+            <label className="shrink-0">
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-faint">{t("matchmaker.courtLabel")}</span>
               <select
                 aria-label="Court number"
-                className="rounded border border-line px-1 py-0.5 text-[11px] sm:text-xs font-bold text-center bg-white focus:border-pine focus:outline-hidden disabled:opacity-60"
+                className="mt-1 min-h-[44px] rounded-xl border border-line px-2 py-1.5 text-lg font-extrabold text-center bg-white focus:border-pine focus:outline-hidden disabled:opacity-60"
                 value={court}
                 disabled={updateState.isLoading}
                 onChange={(e) => saveCourt(Number(e.target.value))}
@@ -2491,31 +2479,37 @@ function MatchCard({
           )}
           {/* STATUS PILL WITH RADIANT GRADIENTS */}
           {m.status === "PLAYING" ? (
-            <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-lime-600 via-lime-600 to-lime-700 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-black text-white shadow-sm">
+            <span className="mb-1 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 text-xs font-black text-pine-deep shadow-sm">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-lime" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-pine-deep" />
               </span>
               {t("matchmaker.statusPlaying")}
             </span>
           ) : m.status === "ENDED" ? (
-            <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-slate-700">
+            <span className="mb-1 shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-court px-3.5 py-1.5 text-xs font-bold text-ink-soft">
               {t("matchmaker.statusEnded")}
             </span>
           ) : (
-            <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-black text-white shadow-2xs">
+            <span className="mb-1 shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-black text-amber-900 shadow-2xs">
               {t("matchmaker.statusUpcoming")}
             </span>
           )}
         </div>
+        {m.status !== "UPCOMING" && (
+          <span className={`ml-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 pt-2 text-base font-extrabold tabular-nums text-ink ${m.status === "PLAYING" ? "animate-pulse" : ""}`} title="Match duration">
+            <IconStopwatch className="h-4 w-4 text-ink-soft shrink-0" />
+            <span>{fmtClock(elapsedSec)}</span>
+          </span>
+        )}
       </div>
 
       {/* DOUBLES MATCH ARENA */}
-      <div className="p-2 sm:p-3 bg-gradient-to-b from-[#f8faf9] to-[#edf4f0]/80 overflow-hidden">
+      <div className="p-3 sm:p-4 overflow-hidden">
         <div className="flex items-stretch gap-1 sm:gap-2">
           <TeamPanel team={m.team1} align="left" />
           <div className="flex shrink-0 items-center justify-center px-0.5">
-            <span className="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-gradient-to-br from-pine to-pine-deep text-[9px] sm:text-[11px] font-black text-lime shadow-md border border-lime/30">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pine-deep text-xs font-black text-lime shadow-md">
               {t("matchmaker.vs")}
             </span>
           </div>
@@ -2527,7 +2521,7 @@ function MatchCard({
 
       {/* REFEREE BAR */}
       {useReferee && (
-      <div className="flex items-center gap-2 border-t border-line/60 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-court/20">
+      <div className="flex items-center gap-2 border-t border-line/60 px-4 py-2.5 sm:px-5">
         <span className="inline-flex items-center gap-1 text-xs font-extrabold text-ink-soft shrink-0">
           <IconWhistle className="h-3.5 w-3.5 text-amber-700 shrink-0" />
           <span>{t("matchmaker.refereeLabel")}</span>
@@ -2537,7 +2531,7 @@ function MatchCard({
         ) : (
           <select
             aria-label={t("matchmaker.refereeLabel")}
-            className="min-w-0 flex-1 rounded-lg border border-line px-2 py-1 text-xs font-semibold bg-white"
+            className="min-w-0 flex-1 min-h-[44px] rounded-xl border border-line px-2.5 py-2 text-sm font-semibold bg-white"
             value={m.referee?.player_id ?? ""}
             disabled={updateState.isLoading}
             onChange={async (e) => {
@@ -2561,17 +2555,17 @@ function MatchCard({
       )}
 
       {/* CARD ACTION FOOTER */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-line px-2.5 py-2 sm:px-3.5 sm:py-2.5 bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 sm:px-5 bg-white">
         <div className="flex items-center gap-1.5">
           {next && (
             <button
               type="button"
               disabled={updateState.isLoading}
               onClick={() => advance(next)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-extrabold transition-all shadow-2xs active:scale-95 ${
+              className={`min-h-[44px] rounded-full px-4 py-2 text-sm font-extrabold transition-all shadow-2xs active:scale-95 ${
                 next === "PLAYING"
-                  ? "bg-gradient-to-r from-lime-600 to-lime-700 hover:from-lime-500 hover:to-lime-600 text-white"
-                  : "bg-gradient-to-r from-pine to-pine-deep hover:brightness-110 text-lime"
+                  ? "bg-lime hover:brightness-105 text-pine-deep"
+                  : "bg-pine hover:bg-pine-deep text-paper"
               }`}
             >
               {next === "PLAYING" ? t("matchmaker.btnStartPlaying") : t("matchmaker.btnFinishMatch")}
@@ -2580,7 +2574,7 @@ function MatchCard({
           {m.status === "ENDED" && (
             <button
               type="button"
-              className="rounded-lg border border-line px-2 py-1.5 text-xs font-bold text-ink-soft hover:bg-court/60 transition-colors"
+              className="min-h-[44px] rounded-full border border-line px-4 py-2 text-sm font-bold text-ink-soft hover:bg-court/60 transition-colors"
               disabled={updateState.isLoading}
               onClick={() => advance("UPCOMING")}
             >
@@ -2601,7 +2595,7 @@ function MatchCard({
                   aria-label="One fewer shuttlecock"
                   disabled={updateState.isLoading || (cocks ?? 0) <= 0}
                   onClick={() => stepCocks(-1)}
-                  className="flex h-5 w-5 items-center justify-center rounded border border-line bg-white text-xs font-black text-ink hover:bg-court disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
                 >
                   −
                 </button>
@@ -2611,7 +2605,7 @@ function MatchCard({
                   aria-label="One more shuttlecock"
                   disabled={updateState.isLoading}
                   onClick={() => stepCocks(1)}
-                  className="flex h-5 w-5 items-center justify-center rounded border border-line bg-white text-xs font-black text-ink hover:bg-court disabled:opacity-40"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
                 >
                   +
                 </button>
@@ -2623,7 +2617,7 @@ function MatchCard({
 
           <button
             type="button"
-            className="rounded-lg border border-line/80 px-2 py-1.5 text-xs font-bold text-ink hover:bg-court/60 transition-colors"
+            className="min-h-[44px] rounded-full border border-line px-4 py-2 text-sm font-bold text-ink hover:bg-court/60 transition-colors"
             onClick={() => setEditing(true)}
           >
             {t("matchmaker.btnEditTeams")}
@@ -2631,7 +2625,7 @@ function MatchCard({
           <button
             type="button"
             aria-label={t("matchmaker.btnDeleteCard")}
-            className="rounded-lg border border-red-200 px-2 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40"
+            className="min-h-[44px] rounded-full border border-red-200 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40"
             disabled={removeCardState.isLoading}
             onClick={() => setConfirmingDelete(true)}
           >
@@ -2651,7 +2645,7 @@ function MatchCard({
           onCancel={() => setConfirmingDelete(false)}
         />
       )}
-    </article>
+    </motion.article>
   );
 }
 
