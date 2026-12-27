@@ -513,6 +513,7 @@ export const en: TranslationSchema = {
     manualCardStatus: "Status",
     playerPickPlaceholder: "Pick a player…",
     filterByPlayed: "Filter by times played",
+    filterNotPlaying: "Not playing only",
     errorSaveCourts: "Could not save courts.",
     errorSaveMaxMatches: "Could not save the match limit.",
     settingsSaving: "Saving…",

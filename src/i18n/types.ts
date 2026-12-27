@@ -481,7 +481,9 @@ export interface MatchMakerTranslations {
   manualCardNoReferee: string;
   manualCardStatus: string;
     playerPickPlaceholder: string;
-  filterByPlayed: string;  errorSaveCourts: string;
+  filterByPlayed: string;
+  filterNotPlaying: string;
+  errorSaveCourts: string;
   errorSaveMaxMatches: string;
   settingsSaving: string;
   settingsSaved: string;

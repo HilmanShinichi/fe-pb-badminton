@@ -9,6 +9,9 @@ export interface PickerPlayer {
   // Times played in the current event, when the caller has it. Only used
   // when showPlayedFilter is on.
   played?: number;
+  // True while the player is on court in a live match. Only used when
+  // showNotPlayingFilter is on.
+  playing?: boolean;
 }
 
 // Searchable player picker: replaces native <select> so a big roster stays
@@ -24,6 +27,7 @@ export function PlayerPicker({
   allowClear,
   clearLabel,
   showPlayedFilter,
+  showNotPlayingFilter,
 }: {
   id?: string;
   value: string;
@@ -35,32 +39,41 @@ export function PlayerPicker({
   // Show played-count chips (0x, 1x, …) above the list so a manual card can
   // be balanced by picking from one play-count level at a time.
   showPlayedFilter?: boolean;
+  // Show an on/off filter that hides players currently on court in a live
+  // match, so manual cards skip busy players by default.
+  showNotPlayingFilter?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [playedFilter, setPlayedFilter] = useState<number | "ALL">("ALL");
+  const [notPlayingOnly, setNotPlayingOnly] = useState(true);
   const selected = pool.find((p) => p.player_id === value);
   const playedValues = useMemo(() => {
     const seen = new Set<number>();
     for (const p of pool) seen.add(p.played ?? 0);
     return [...seen].sort((a, b) => a - b);
   }, [pool]);
+  const notPlayingCount = useMemo(() => pool.filter((p) => !p.playing).length, [pool]);
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     let list = [...pool].sort((a, b) => a.name.localeCompare(b.name));
+    if (showNotPlayingFilter && notPlayingOnly) {
+      list = list.filter((p) => !p.playing);
+    }
     if (showPlayedFilter && playedFilter !== "ALL") {
       list = list.filter((p) => (p.played ?? 0) === playedFilter);
     }
     if (!query) return list;
     return list.filter((p) => p.name.toLowerCase().includes(query));
-  }, [pool, q, showPlayedFilter, playedFilter]);
+  }, [pool, q, showPlayedFilter, showNotPlayingFilter, notPlayingOnly, playedFilter]);
 
   function pick(pid: string) {
     onChange(pid);
     setOpen(false);
     setQ("");
     setPlayedFilter("ALL");
+    setNotPlayingOnly(true);
   }
 
   const sub = (p: PickerPlayer) => `${p.grade ? ` (${p.grade})` : ""}${p.gender ? ` [${p.gender}]` : ""}`;
@@ -73,6 +86,7 @@ export function PlayerPicker({
           if (open) {
             setQ("");
             setPlayedFilter("ALL");
+            setNotPlayingOnly(true);
           }
           setOpen((o) => !o);
         }}
@@ -118,6 +132,25 @@ export function PlayerPicker({
                   );
                 })}
               </div>
+            )}
+            {showNotPlayingFilter && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={notPlayingOnly}
+                onClick={() => setNotPlayingOnly((v) => !v)}
+                className="mt-1.5 flex w-full items-center justify-between gap-2 rounded-md border border-line bg-white px-2 py-1 text-left text-[10px] font-extrabold text-ink-soft transition-colors hover:bg-court/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-pine"
+              >
+                <span>{t("matchmaker.filterNotPlaying")} ({notPlayingCount})</span>
+                <span
+                  className={`relative inline-flex h-3.5 w-6 shrink-0 items-center rounded-full transition-colors ${notPlayingOnly ? "bg-pine" : "bg-slate-300"}`}
+                  aria-hidden="true"
+                >
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full bg-white transition-transform ${notPlayingOnly ? "translate-x-3" : "translate-x-0.5"}`}
+                  />
+                </span>
+              </button>
             )}
           </div>
           <div className="max-h-44 overflow-y-auto p-1">
