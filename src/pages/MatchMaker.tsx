@@ -1269,7 +1269,7 @@ export function MatchMakerDetailPage() {
   );
 
   return (
-    <div className="match-maker space-y-5 sm:space-y-6 w-full max-w-full overflow-x-clip">
+    <div className="match-maker space-y-4 sm:space-y-5 w-full max-w-full overflow-x-clip">
       <PageHead
         title={detail.data?.event.name ?? t("matchmaker.pageTitle")}
         sub={
@@ -1302,23 +1302,23 @@ export function MatchMakerDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 240, damping: 26 }}
             aria-label={t("matchmaker.generatorTitle")}
-            className="mm-generator overflow-hidden rounded-[26px] bg-pine-deep p-5 sm:p-7 shadow-card text-paper"
+            className="mm-generator overflow-hidden rounded-2xl bg-pine-deep p-4 sm:p-5 shadow-card text-paper"
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2">
-              <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-lime text-pine-deep shadow-sm">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-1">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lime text-pine-deep shadow-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
                     <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
                   </svg>
                 </span>
                 <div>
-                  <h2 className="text-2xl sm:text-[34px] leading-tight font-extrabold text-white">{t("matchmaker.generatorTitle")}</h2>
-                  <p className="text-sm text-paper/75 max-w-xl">{t("matchmaker.generatorDesc")}</p>
+                  <h2 className="text-lg sm:text-2xl leading-tight font-extrabold text-white">{t("matchmaker.generatorTitle")}</h2>
+                  <p className="text-xs text-paper/75 max-w-xl">{t("matchmaker.generatorDesc")}</p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 items-end">
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 items-end">
               <div className="w-full">
                 <label htmlFor="detail-courts" className="flex items-center gap-1.5 text-xs font-bold text-ink mb-1 truncate">
                   <IconCourt className="h-3.5 w-3.5 text-pine shrink-0" />
@@ -1462,14 +1462,14 @@ export function MatchMakerDetailPage() {
               </div>
             </div>
 
-            <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
                 <button
                   type="button"
                   disabled={genState.isLoading || genModalOpen || (!canGenerateAll && genMode !== "catchup")}
                   onClick={runGenerate}
                   title={allAtCap ? t("matchmaker.limitReached", { count: maxMatches }) : undefined}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-lime py-3 px-7 text-base font-extrabold text-pine-deep shadow-md hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-50"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-lime py-2 px-5 text-sm font-extrabold text-pine-deep shadow-md hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-50"
                 >
                   {genModalOpen ? (
                     <span className="flex items-center gap-2">
@@ -1491,9 +1491,9 @@ export function MatchMakerDetailPage() {
                   disabled={genState.isLoading || genModalOpen}
                   onClick={runTopUp}
                   title={t("matchmaker.btnTopUpRound")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/35 bg-transparent py-3 px-6 text-sm font-extrabold text-white hover:bg-white/10 active:scale-[0.99] transition-all disabled:opacity-50"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-white/35 bg-transparent py-2 px-4 text-xs font-extrabold text-white hover:bg-white/10 active:scale-[0.99] transition-all disabled:opacity-50"
                 >
-                  <IconUsers className="h-4 w-4" />
+                  <IconUsers className="h-3.5 w-3.5" />
                   {t("matchmaker.btnTopUpRound")}
                 </button>
 
@@ -1502,9 +1502,9 @@ export function MatchMakerDetailPage() {
                 disabled={genState.isLoading || genModalOpen || webAiOpen || manualState.isLoading}
                 onClick={openWebAi}
                   title={t("matchmaker.webAiDesc")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-white/35 bg-transparent py-3 px-6 text-sm font-extrabold text-white hover:bg-white/10 active:scale-[0.99] transition-all disabled:opacity-50"
+                  className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-white/35 bg-transparent py-2 px-4 text-xs font-extrabold text-white hover:bg-white/10 active:scale-[0.99] transition-all disabled:opacity-50"
                 >
-                  <IconSparkles className="h-4 w-4" />
+                  <IconSparkles className="h-3.5 w-3.5" />
                   {t("matchmaker.webAiBtn")}
                 </button>
               </div>
@@ -1732,8 +1732,8 @@ export function MatchMakerDetailPage() {
                 </div>
               </div>
 
-              {/* RESPONSIVE MATCH CARDS GRID: 1 col on mobile, 2 cols on tablet, 3 cols on PC */}
-              <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {/* RESPONSIVE MATCH CARDS GRID: 1 col on mobile, 2 on tablet, 3 on laptop, 4 on desktop, 5 on wide */}
+              <div className="grid gap-2 sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {filteredMatches.map((m, i) => (
                   <MatchCard key={m.id} index={i} match={m} maxCourt={courtCap} pool={detail.data.counts ?? []} useReferee={detail.data.event.use_referee ?? true} />
                 ))}
@@ -2297,7 +2297,7 @@ export function LateArrivalsSection({ eventId, poolIds, sourceSessionId }: { eve
 export function TeamPanel({ team, align, meta }: { team: GenTeamPlayer[]; align: "left" | "right"; meta?: Record<string, { arrival?: number | null; played?: number | null }> }) {
   return (
     <div
-      className={`flex-1 min-w-0 p-1 sm:p-1.5 flex flex-col justify-center space-y-1.5 overflow-hidden ${
+      className={`flex-1 min-w-0 p-1 flex flex-col justify-center space-y-1 overflow-hidden ${
         align === "right" ? "text-right items-end" : "text-left items-start"
       }`}
     >
@@ -2307,14 +2307,14 @@ export function TeamPanel({ team, align, meta }: { team: GenTeamPlayer[]; align:
         return (
           <div
             key={p.player_id}
-            className={`flex items-center gap-2 sm:gap-2.5 w-full min-w-0 overflow-hidden ${align === "right" ? "flex-row-reverse" : "flex-row"}`}
+            className={`flex items-center gap-1.5 w-full min-w-0 overflow-hidden ${align === "right" ? "flex-row-reverse" : "flex-row"}`}
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine text-[11px] font-black text-lime shadow-2xs">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-pine text-[10px] font-black text-lime shadow-2xs">
               {initial}
             </span>
             <div className={`min-w-0 flex-1 overflow-hidden ${align === "right" ? "text-right" : "text-left"}`}>
               <span
-                className="block text-[13px] font-bold text-ink leading-tight truncate"
+                className="block text-xs font-bold text-ink leading-tight truncate"
                 title={p.name}
               >
                 {p.name}
@@ -2462,29 +2462,29 @@ function MatchCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 8) * 0.05, type: "spring", stiffness: 320, damping: 28 }}
       whileHover={reduceMotion ? undefined : { y: -4 }}
-      className={`group flex w-full max-w-full flex-col justify-between overflow-hidden rounded-[20px] border bg-white shadow-card hover:shadow-md ${
+      className={`group flex w-full max-w-full flex-col justify-between overflow-hidden rounded-2xl border bg-white shadow-card hover:shadow-md ${
         m.status === "PLAYING" ? "border-lime" : "border-line"
       }`}
     >
-      <div aria-hidden className={`h-1.5 shrink-0 ${m.status === "PLAYING" ? "bg-lime" : "bg-line/70"}`} />
+      <div aria-hidden className={`h-1 shrink-0 ${m.status === "PLAYING" ? "bg-lime" : "bg-line/70"}`} />
       {/* CARD HEADER */}
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-3.5 pb-1 sm:px-5">
+      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 px-3 pt-2 pb-1">
         <div className="flex items-end gap-3 shrink-0">
           {locked ? (
             <span className="shrink-0">
-              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-faint">{t("matchmaker.courtLabel")}</span>
+              <span className="block text-[10px] font-extrabold uppercase tracking-wider text-ink-faint">{t("matchmaker.courtLabel")}</span>
               {m.court ? (
-                <span className={`block text-2xl leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
+                <span className={`block text-lg leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
               ) : (
-                <span className="block pt-2 text-sm font-extrabold text-ink-soft">{t("matchmaker.courtUnlimited")}</span>
+                <span className="block pt-1.5 text-xs font-extrabold text-ink-soft">{t("matchmaker.courtUnlimited")}</span>
               )}
             </span>
           ) : (
             <label className="shrink-0">
-              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-faint">{t("matchmaker.courtLabel")}</span>
+              <span className="block text-[10px] font-extrabold uppercase tracking-wider text-ink-faint">{t("matchmaker.courtLabel")}</span>
               <select
                 aria-label="Court number"
-                className="mt-1 min-h-[44px] rounded-xl border border-line px-2 py-1.5 text-lg font-extrabold text-center bg-white focus:border-pine focus:outline-hidden disabled:opacity-60"
+                className="mt-0.5 min-h-[44px] sm:min-h-[34px] rounded-lg border border-line px-1.5 py-1 text-sm font-extrabold text-center bg-white focus:border-pine focus:outline-hidden disabled:opacity-60"
                 value={court}
                 disabled={updateState.isLoading}
                 onChange={(e) => saveCourt(Number(e.target.value))}
@@ -2499,7 +2499,7 @@ function MatchCard({
           )}
           {/* STATUS PILL WITH RADIANT GRADIENTS */}
           {m.status === "PLAYING" ? (
-            <span className="mb-1 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 text-xs font-black text-pine-deep shadow-sm">
+            <span className="mb-0.5 shrink-0 whitespace-nowrap inline-flex items-center gap-1 rounded-full bg-lime px-2.5 py-0.5 text-[11px] font-black text-pine-deep shadow-sm">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-lime opacity-75" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-pine-deep" />
@@ -2507,29 +2507,29 @@ function MatchCard({
               {t("matchmaker.statusPlaying")}
             </span>
           ) : m.status === "ENDED" ? (
-            <span className="mb-1 shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-court px-3.5 py-1.5 text-xs font-bold text-ink-soft">
+            <span className="mb-0.5 shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-court px-2.5 py-0.5 text-[11px] font-bold text-ink-soft">
               {t("matchmaker.statusEnded")}
             </span>
           ) : (
-            <span className="mb-1 shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-amber-100 px-3.5 py-1.5 text-xs font-black text-amber-900 shadow-2xs">
+            <span className="mb-0.5 shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-900 shadow-2xs">
               {t("matchmaker.statusUpcoming")}
             </span>
           )}
         </div>
         {m.status !== "UPCOMING" && (
-          <span className={`ml-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 pt-2 text-base font-extrabold tabular-nums text-ink ${m.status === "PLAYING" ? "animate-pulse" : ""}`} title="Match duration">
-            <IconStopwatch className="h-4 w-4 text-ink-soft shrink-0" />
+          <span className={`ml-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1 pt-1 text-xs sm:text-sm font-extrabold tabular-nums text-ink ${m.status === "PLAYING" ? "animate-pulse" : ""}`} title="Match duration">
+            <IconStopwatch className="h-3.5 w-3.5 text-ink-soft shrink-0" />
             <span>{fmtClock(elapsedSec)}</span>
           </span>
         )}
       </div>
 
       {/* DOUBLES MATCH ARENA */}
-      <div className="p-2 sm:p-2.5 overflow-hidden">
-        <div className="flex items-stretch gap-1 sm:gap-2">
+      <div className="p-1.5 sm:p-2 overflow-hidden">
+        <div className="flex items-stretch gap-1 sm:gap-1.5">
           <TeamPanel team={m.team1} align="left" />
-          <div className="flex shrink-0 items-center justify-center px-0.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pine-deep text-[10px] font-black text-lime shadow-md">
+          <div className="flex shrink-0 items-center justify-center">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-pine-deep text-[10px] font-black text-lime shadow-md">
               {t("matchmaker.vs")}
             </span>
           </div>
@@ -2541,17 +2541,17 @@ function MatchCard({
 
       {/* REFEREE BAR */}
       {useReferee && (
-      <div className="flex items-center gap-2 border-t border-line/60 px-3 py-1.5">
-        <span className="inline-flex items-center gap-1 text-xs font-extrabold text-ink-soft shrink-0">
+      <div className="flex items-center gap-1.5 border-t border-line/60 px-2.5 py-1">
+        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-ink-soft shrink-0">
           <IconWhistle className="h-3.5 w-3.5 text-amber-700 shrink-0" />
           <span>{t("matchmaker.refereeLabel")}</span>
         </span>
         {locked ? (
-          <span className="text-xs font-bold truncate">{m.referee?.name ?? "—"}</span>
+          <span className="text-[11px] font-bold truncate">{m.referee?.name ?? "—"}</span>
         ) : (
           <select
             aria-label={t("matchmaker.refereeLabel")}
-            className="min-w-0 flex-1 min-h-[44px] rounded-xl border border-line px-2.5 py-2 text-sm font-semibold bg-white"
+            className="min-w-0 flex-1 min-h-[44px] sm:min-h-[34px] rounded-lg border border-line px-2 py-1 text-xs font-semibold bg-white"
             value={m.referee?.player_id ?? ""}
             disabled={updateState.isLoading}
             onChange={async (e) => {
@@ -2575,14 +2575,14 @@ function MatchCard({
       )}
 
       {/* CARD ACTION FOOTER */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-line px-3 py-2 bg-white">
-        <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-t border-line px-2.5 py-1.5 bg-white">
+        <div className="flex items-center gap-1">
           {next && (
             <button
               type="button"
               disabled={updateState.isLoading}
               onClick={() => advance(next)}
-              className={`h-9 whitespace-nowrap rounded-full px-3.5 text-xs font-extrabold transition-all shadow-2xs active:scale-95 ${
+              className={`h-11 sm:h-8 whitespace-nowrap rounded-full px-3.5 sm:px-2.5 text-xs sm:text-[11px] font-extrabold transition-all shadow-2xs active:scale-95 ${
                 next === "PLAYING"
                   ? "bg-lime hover:brightness-105 text-pine-deep"
                   : "bg-pine hover:bg-pine-deep text-paper"
@@ -2594,7 +2594,7 @@ function MatchCard({
           {m.status === "ENDED" && (
             <button
               type="button"
-              className="h-9 whitespace-nowrap rounded-full border border-line px-3.5 text-xs font-bold text-ink-soft hover:bg-court/60 transition-colors"
+              className="h-11 sm:h-8 whitespace-nowrap rounded-full border border-line px-3.5 sm:px-2.5 text-xs sm:text-[11px] font-bold text-ink-soft hover:bg-court/60 transition-colors"
               disabled={updateState.isLoading}
               onClick={() => advance("UPCOMING")}
             >
@@ -2603,10 +2603,10 @@ function MatchCard({
           )}
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 ml-auto">
-          <div className="flex items-center gap-0.5 sm:gap-1 rounded-lg bg-court/40 border border-line/60 px-1 py-0.5" title="Shuttlecocks used">
+        <div className="flex items-center gap-1 sm:gap-1 ml-auto">
+          <div className="flex items-center gap-0.5 sm:gap-0.5 rounded-lg bg-court/40 border border-line/60 px-1 py-0.5" title="Shuttlecocks used">
             <span className="inline-flex items-center text-xs font-extrabold text-ink-soft">
-              <IconShuttlecock className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-lime shrink-0" />
+              <IconShuttlecock className="h-3 w-3 sm:h-3 sm:w-3 text-lime shrink-0" />
             </span>
             {!locked ? (
               <>
@@ -2615,29 +2615,29 @@ function MatchCard({
                   aria-label="One fewer shuttlecock"
                   disabled={updateState.isLoading || (cocks ?? 0) <= 0}
                   onClick={() => stepCocks(-1)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
+                  className="flex h-9 w-9 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-line bg-white text-sm sm:text-xs font-black text-ink hover:bg-court disabled:opacity-40"
                 >
                   −
                 </button>
-                <span className="min-w-4 text-center text-xs font-black tabular-nums">{cocks ?? 0}</span>
+                <span className="min-w-4 text-center text-xs sm:text-[11px] font-black tabular-nums">{cocks ?? 0}</span>
                 <button
                   type="button"
                   aria-label="One more shuttlecock"
                   disabled={updateState.isLoading}
                   onClick={() => stepCocks(1)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-sm font-black text-ink hover:bg-court disabled:opacity-40"
+                  className="flex h-9 w-9 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-line bg-white text-sm sm:text-xs font-black text-ink hover:bg-court disabled:opacity-40"
                 >
                   +
                 </button>
               </>
             ) : (
-              <span className="text-xs font-black tabular-nums px-1">{cocks ?? 0}</span>
+              <span className="text-xs sm:text-[11px] font-black tabular-nums px-1">{cocks ?? 0}</span>
             )}
           </div>
 
           <button
             type="button"
-            className="h-9 whitespace-nowrap rounded-full border border-line px-3.5 text-xs font-bold text-ink hover:bg-court/60 transition-colors"
+            className="h-11 sm:h-8 whitespace-nowrap rounded-full border border-line px-3.5 sm:px-2.5 text-xs sm:text-[11px] font-bold text-ink hover:bg-court/60 transition-colors"
             onClick={() => setEditing(true)}
           >
             {t("matchmaker.btnEditTeams")}
@@ -2645,7 +2645,7 @@ function MatchCard({
           <button
             type="button"
             aria-label={t("matchmaker.btnDeleteCard")}
-            className="h-9 whitespace-nowrap rounded-full border border-red-200 px-3.5 text-xs font-bold text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40"
+            className="h-11 sm:h-8 whitespace-nowrap rounded-full border border-red-200 px-3.5 sm:px-2.5 text-xs sm:text-[11px] font-bold text-red-700 hover:bg-red-50 transition-colors disabled:opacity-40"
             disabled={removeCardState.isLoading}
             onClick={() => setConfirmingDelete(true)}
           >
