@@ -51,6 +51,17 @@ import type { GenMatch, GenTeamPlayer, GenStrategy, GenerateAIMeta, GenerateMatc
 
 const NEXT_STATUS: Record<string, string | null> = { UPCOMING: "PLAYING", PLAYING: "ENDED", ENDED: null };
 
+// Any card whose visible status is PLAYING counts as on court, regardless of
+// how old its timestamps are, so the picker matches what the match list shows.
+function playingPlayerIds(matches: GenMatch[]): Set<string> {
+  const ids = new Set<string>();
+  for (const m of matches) {
+    if (m.status !== "PLAYING") continue;
+    for (const p of [...m.team1, ...m.team2]) ids.add(p.player_id);
+  }
+  return ids;
+}
+
 // Minus and plus around a count. Every press asks for confirmation before the
 // number moves, so a mis-tap never changes a record.
 function CountStepper({
@@ -813,6 +824,14 @@ export function MatchMakerDetailPage() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const detail = useMatchEventQuery(id ?? "", { skip: !id });
+  const playingIds = useMemo(
+    () => playingPlayerIds(detail.data?.matches ?? []),
+    [detail.data?.matches],
+  );
+  const manualCardPool = useMemo(
+    () => (detail.data?.counts ?? []).map((c) => ({ ...c, playing: playingIds.has(c.player_id) })),
+    [detail.data?.counts, playingIds],
+  );
   // Jumlah undian: how many batches one click draws (1-5).
   const [genCount, setGenCount] = useState(1);
   const [genMode, setGenMode] = useState<"all" | "level" | "catchup">("all");
@@ -1734,7 +1753,7 @@ export function MatchMakerDetailPage() {
                     { key: "t2b", label: `${t("matchmaker.team2")} 2`, value: mT2[1], set: (v: string) => setMT2([mT2[0], v]) },
                   ] as const).map((f) => (
                     <Field key={f.key} label={f.label}>
-                      <PlayerPicker pool={detail.data?.counts ?? []} value={f.value} onChange={f.set} showPlayedFilter />
+                      <PlayerPicker pool={manualCardPool} value={f.value} onChange={f.set} showPlayedFilter showNotPlayingFilter />
                     </Field>
                   ))}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -1752,11 +1771,12 @@ export function MatchMakerDetailPage() {
                     </Field>
                     <Field label={t("matchmaker.refereeLabel")}>
                       <PlayerPicker
-                        pool={detail.data?.counts ?? []}
+                        pool={manualCardPool}
                         value={mRef}
                         onChange={setMRef}
                         allowClear
                         clearLabel={t("matchmaker.manualCardNoReferee")}
+                        showNotPlayingFilter
                       />
                     </Field>
                     <Field label={t("matchmaker.manualCardStatus")}>
