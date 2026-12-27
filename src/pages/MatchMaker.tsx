@@ -50,24 +50,12 @@ import type { GenMatch, GenTeamPlayer, GenStrategy, GenerateAIMeta, GenerateMatc
 
 const NEXT_STATUS: Record<string, string | null> = { UPCOMING: "PLAYING", PLAYING: "ENDED", ENDED: null };
 
-// Same window as the backend live set: a card left on PLAYING for more than
-// a day is a stale flag, not a game still on court.
-const LIVE_MATCH_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-function livePlayingPlayerIds(matches: GenMatch[], now = Date.now()): Set<string> {
+// Any card whose visible status is PLAYING counts as on court, regardless of
+// how old its timestamps are, so the picker matches what the match list shows.
+function playingPlayerIds(matches: GenMatch[]): Set<string> {
   const ids = new Set<string>();
   for (const m of matches) {
     if (m.status !== "PLAYING") continue;
-    let at = NaN;
-    for (const raw of [m.started_at, m.created_at]) {
-      if (!raw) continue;
-      const parsed = Date.parse(raw);
-      if (Number.isFinite(parsed)) {
-        at = parsed;
-        break;
-      }
-    }
-    if (!Number.isFinite(at) || now - at > LIVE_MATCH_WINDOW_MS) continue;
     for (const p of [...m.team1, ...m.team2]) ids.add(p.player_id);
   }
   return ids;
@@ -836,7 +824,7 @@ export function MatchMakerDetailPage() {
   const { t } = useI18n();
   const detail = useMatchEventQuery(id ?? "", { skip: !id });
   const playingIds = useMemo(
-    () => livePlayingPlayerIds(detail.data?.matches ?? []),
+    () => playingPlayerIds(detail.data?.matches ?? []),
     [detail.data?.matches],
   );
   const manualCardPool = useMemo(
