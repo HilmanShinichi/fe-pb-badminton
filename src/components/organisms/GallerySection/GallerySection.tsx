@@ -19,6 +19,9 @@ const PHOTOS: GalleryPhoto[] = [
   { id: "mabar-07", src: "/gallery/mabar-07.webp", full: "/gallery/mabar-07-full.webp", width: 800, height: 600 },
   { id: "mabar-08", src: "/gallery/mabar-08.webp", full: "/gallery/mabar-08-full.webp", width: 800, height: 600 },
   { id: "mabar-09", src: "/gallery/mabar-09.webp", full: "/gallery/mabar-09-full.webp", width: 800, height: 600 },
+  { id: "mabar-10", src: "/gallery/mabar-10.webp", full: "/gallery/mabar-10-full.webp", width: 800, height: 600 },
+  { id: "mabar-11", src: "/gallery/mabar-11.webp", full: "/gallery/mabar-11-full.webp", width: 800, height: 600 },
+  { id: "mabar-12", src: "/gallery/mabar-12.webp", full: "/gallery/mabar-12-full.webp", width: 800, height: 600 },
 ];
 
 export function GallerySection() {
