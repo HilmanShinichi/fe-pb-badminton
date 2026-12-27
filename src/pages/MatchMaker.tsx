@@ -1714,7 +1714,7 @@ export function MatchMakerDetailPage() {
               </div>
 
               {/* RESPONSIVE MATCH CARDS GRID: 1 col on mobile, 2 cols on tablet, 3 cols on PC */}
-              <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {filteredMatches.map((m, i) => (
                   <MatchCard key={m.id} index={i} match={m} maxCourt={courtCap} pool={detail.data.counts ?? []} useReferee={detail.data.event.use_referee ?? true} />
                 ))}
@@ -2277,7 +2277,7 @@ export function LateArrivalsSection({ eventId, poolIds, sourceSessionId }: { eve
 export function TeamPanel({ team, align, meta }: { team: GenTeamPlayer[]; align: "left" | "right"; meta?: Record<string, { arrival?: number | null; played?: number | null }> }) {
   return (
     <div
-      className={`flex-1 min-w-0 p-1 sm:p-1.5 flex flex-col justify-center space-y-2 overflow-hidden ${
+      className={`flex-1 min-w-0 p-1 sm:p-1.5 flex flex-col justify-center space-y-1.5 overflow-hidden ${
         align === "right" ? "text-right items-end" : "text-left items-start"
       }`}
     >
@@ -2289,12 +2289,12 @@ export function TeamPanel({ team, align, meta }: { team: GenTeamPlayer[]; align:
             key={p.player_id}
             className={`flex items-center gap-2 sm:gap-2.5 w-full min-w-0 overflow-hidden ${align === "right" ? "flex-row-reverse" : "flex-row"}`}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pine text-xs font-black text-lime shadow-2xs">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-pine text-[11px] font-black text-lime shadow-2xs">
               {initial}
             </span>
             <div className={`min-w-0 flex-1 overflow-hidden ${align === "right" ? "text-right" : "text-left"}`}>
               <span
-                className="block text-sm font-bold text-ink leading-tight truncate"
+                className="block text-[13px] font-bold text-ink leading-tight truncate"
                 title={p.name}
               >
                 {p.name}
@@ -2454,7 +2454,7 @@ function MatchCard({
             <span className="shrink-0">
               <span className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-faint">{t("matchmaker.courtLabel")}</span>
               {m.court ? (
-                <span className={`block text-[30px] leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
+                <span className={`block text-2xl leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
               ) : (
                 <span className="block pt-2 text-sm font-extrabold text-ink-soft">{t("matchmaker.courtUnlimited")}</span>
               )}
@@ -2505,11 +2505,11 @@ function MatchCard({
       </div>
 
       {/* DOUBLES MATCH ARENA */}
-      <div className="p-2.5 sm:p-3 overflow-hidden">
+      <div className="p-2 sm:p-2.5 overflow-hidden">
         <div className="flex items-stretch gap-1 sm:gap-2">
           <TeamPanel team={m.team1} align="left" />
           <div className="flex shrink-0 items-center justify-center px-0.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-pine-deep text-[11px] font-black text-lime shadow-md">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pine-deep text-[10px] font-black text-lime shadow-md">
               {t("matchmaker.vs")}
             </span>
           </div>

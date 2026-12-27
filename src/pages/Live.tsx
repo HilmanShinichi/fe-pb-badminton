@@ -63,7 +63,7 @@ function LiveCard({ m, index = 0, nowMs, useReferee = true }: { m: GenMatch; ind
           {m.court > 0 && (
             <span className="shrink-0">
               <span className="block text-[11px] font-extrabold uppercase tracking-wider text-ink-faint">Court</span>
-              <span className={`block text-[30px] leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
+              <span className={`block text-2xl leading-none font-extrabold tabular-nums ${m.status === "PLAYING" ? "text-pine" : "text-ink"}`}>{m.court}</span>
             </span>
           )}
           <span className={`mb-1 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-black ${livePill(m.status)}`}>
@@ -81,7 +81,7 @@ function LiveCard({ m, index = 0, nowMs, useReferee = true }: { m: GenMatch; ind
       <div className="flex items-stretch gap-2 p-3 sm:p-4">
         <TeamPanel team={m.team1} align="left" />
         <div className="flex shrink-0 items-center justify-center px-0.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-pine-deep text-[11px] font-black text-lime shadow-md">VS</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pine-deep text-[10px] font-black text-lime shadow-md">VS</span>
         </div>
         <TeamPanel team={m.team2} align="right" />
       </div>
@@ -269,7 +269,7 @@ export function LiveEventPage() {
       ) : list.length === 0 ? (
         <Empty text={statusTab === "ALL" ? "No matches yet." : `No ${statusTab.charAt(0) + statusTab.slice(1).toLowerCase()} matches.`} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-4">
           {list.map((m, i) => (
             <LiveCard key={m.id} index={i} m={m} nowMs={nowMs} useReferee={detail.data?.event.use_referee ?? true} />
           ))}
