@@ -1199,7 +1199,7 @@ export const id: TranslationSchema = {
     commitmentFeeLabel: "Iuran Member",
     uniqueCodeLabel: "Kode Unik (ditentukan saat submit)",
     approximateTotalLabel: "Perkiraan Total",
-    breakdownHint: "Kode unik 3 digit (1–999) akan ditambahkan untuk verifikasi otomatis oleh admin.",
+    breakdownHint: "Kode unik 001–500 akan ditambahkan untuk verifikasi otomatis oleh admin.",
     agreeTermsLabel: "Saya sudah membaca dan menyetujui Catatan & S&K ketentuan member di atas.",
     generatingPayment: "Membuat Tagihan...",
     registerAndPay: "Daftar & Lanjut Pembayaran",

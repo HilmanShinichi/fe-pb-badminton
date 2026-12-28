@@ -1199,7 +1199,7 @@ export const en: TranslationSchema = {
     commitmentFeeLabel: "Commitment Fee",
     uniqueCodeLabel: "Unique Code (assigned on submit)",
     approximateTotalLabel: "Approximate Total",
-    breakdownHint: "A 3-digit unique code (1–999) will be added for automatic admin verification.",
+    breakdownHint: "A unique code from 001–500 will be added for automatic admin verification.",
     agreeTermsLabel: "I have read and agree to the Member Terms & Conditions above.",
     generatingPayment: "Generating Payment...",
     registerAndPay: "Register & Continue to Payment",

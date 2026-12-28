@@ -1100,7 +1100,7 @@ function RegistrationForm({
           </div>
           <div className="flex justify-between">
             <span>{t("registerMember.uniqueCodeLabel")}</span>
-            <span className="font-mono font-semibold text-amber-800">+ Rp 001–999</span>
+            <span className="font-mono font-semibold text-amber-800">+ Rp 001–500</span>
           </div>
           <div className="border-t border-[#e5e7eb] pt-1.5 flex justify-between font-bold text-[#111827]">
             <span>{t("registerMember.approximateTotalLabel")}</span>
