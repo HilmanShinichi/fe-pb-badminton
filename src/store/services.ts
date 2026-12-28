@@ -279,6 +279,8 @@ export interface RegistrationPlayer {
   id: string;
   name: string;
   phone: string | null;
+  grade?: string | null;
+  gender?: string | null;
 }
 
 export interface RegisteredMemberItem {
