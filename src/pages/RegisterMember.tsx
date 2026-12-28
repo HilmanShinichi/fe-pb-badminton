@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GenderChip, GradeChip } from "../ui";
+import { GenderChip } from "../ui";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   usePublicRegistrationInfoQuery,
@@ -1055,7 +1055,6 @@ function RegistrationForm({
                   >
                     <AvatarInitial name={p.name} />
                     <span className="min-w-0 flex-1 truncate text-left">{p.name}</span>
-                    {p.grade && <GradeChip grade={p.grade} />}
                     {p.gender && <GenderChip gender={p.gender} />}
                   </button>
                 ))
