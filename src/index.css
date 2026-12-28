@@ -614,3 +614,43 @@ table.data td.text-center {
   height: 20px;
   accent-color: rgb(var(--rgb-lime));
 }
+
+/* Register Member revamp: court-line hero + countdown pulse */
+.register-member .rm-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgb(255 255 255 / 0.14) calc(50% - 1px), rgb(255 255 255 / 0.14) calc(50% + 1px), transparent calc(50% + 1px)),
+    repeating-linear-gradient(0deg, transparent 0 46px, rgb(255 255 255 / 0.05) 46px 47px);
+  pointer-events: none;
+}
+.register-member .rm-hero::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  top: -70px;
+  width: 220px;
+  height: 220px;
+  border: 2px solid rgb(184 217 74 / 0.35);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+@keyframes rm-seconds-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.register-member .rm-seconds {
+  animation: rm-seconds-pulse 1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .register-member .rm-seconds { animation: none; }
+}
+.register-member .shadow-card {
+  box-shadow: 0 18px 40px -18px rgb(20 55 40 / 0.28), 0 4px 14px -6px rgb(20 55 40 / 0.14);
+}
+.register-member input,
+.register-member select,
+.register-member textarea {
+  border-radius: 18px;
+}

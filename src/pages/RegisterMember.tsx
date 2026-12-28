@@ -15,6 +15,63 @@ import { compressImage } from "../utils/imageCompression";
 import { formatGmt7DateTime, rupiah } from "../format";
 import { useI18n } from "../i18n";
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageSwitcher";
+import { motion, useReducedMotion } from "motion/react";
+
+// ─── Fresh presentational components (revamp 2026-12-28) ─────────────────────
+
+function Stepper({ step }: { step: 1 | 2 }) {
+  return (
+    <div className="flex items-center gap-2" aria-hidden>
+      {[1, 2].map((n) => (
+        <div key={n} className="flex items-center gap-2">
+          <span
+            className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-black transition-colors ${
+              n < step
+                ? "bg-lime text-pine-deep"
+                : n === step
+                  ? "bg-pine text-lime"
+                  : "bg-court text-ink-faint"
+            }`}
+          >
+            {n < step ? "✓" : n}
+          </span>
+          {n === 1 && (
+            <span className="relative h-1 w-10 overflow-hidden rounded-full bg-line"><motion.span className="absolute inset-y-0 left-0 rounded-full bg-lime" initial={false} animate={{ width: step === 2 ? "100%" : "0%" }} transition={{ type: "spring", stiffness: 200, damping: 24 }} /></span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ShuttlecockMark({ className = "h-10 w-10" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 48 48" fill="none" aria-hidden>
+      <path d="M14 6 L22 26 M24 4 L25 26 M34 6 L28 26" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M12 14 Q24 20 36 14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M17 28 h14 l-2.5 9 a4.5 4.5 0 0 1 -9 0 Z" fill="currentColor" opacity="0.9" />
+    </svg>
+  );
+}
+
+function EmptyState({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-[28px] bg-gradient-to-b from-court/60 to-paper px-4 py-8 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pine text-lime">
+        <ShuttlecockMark className="h-8 w-8" />
+      </span>
+      <p className="text-xs font-semibold text-ink-soft">{label}</p>
+    </div>
+  );
+}
+
+function AvatarInitial({ name }: { name: string }) {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pine text-[11px] font-black text-lime">
+      {name.trim().slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
 
 // ─── SVG Icons (Anti-slop: semantic SVG, no emoji icons) ──────────────────────
 
@@ -131,9 +188,9 @@ function AdminHelpCard() {
   return (
     <section
       aria-label={t("registerMember.adminHelpAria")}
-      className="rounded-xl border border-line bg-white p-5 shadow-xs"
+      className="rounded-[32px] border border-line/70 bg-white p-4 sm:p-5 shadow-card"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-line pb-3 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 mb-3">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-ink-faint block">
             {t("registerMember.adminHelpEyebrow")}
@@ -147,15 +204,15 @@ function AdminHelpCard() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {ADMIN_CONTACTS.map((admin) => (
+      <div className="grid grid-cols-1 gap-3">
+        {ADMIN_CONTACTS.filter((admin) => admin.name === "P_Tri").map((admin) => (
           <div
             key={admin.name}
-            className="flex items-center justify-between gap-3 rounded-lg border border-line bg-paper/60 px-4 py-3"
+            className="flex items-center justify-between gap-3 rounded-full border border-line/70 bg-gradient-to-r from-paper to-court/50 py-2.5 pl-5 pr-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card"
           >
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-ink-faint block">
-                {t("registerMember.adminRoleLabel")} {admin.number}
+                {t("registerMember.adminRoleLabel")}
               </span>
               <p className="text-sm font-bold text-ink truncate">{admin.name}</p>
               <p className="text-xs font-mono text-ink-soft">{admin.phoneDisplay}</p>
@@ -167,7 +224,7 @@ function AdminHelpCard() {
               rel="noopener noreferrer"
               aria-label={t("registerMember.adminChatAria", { name: admin.name })}
               title={`WhatsApp ${admin.name}`}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-pine text-white hover:bg-pine-deep transition-colors focus:outline-hidden focus:ring-2 focus:ring-pine/40"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pine text-lime hover:bg-pine-deep transition-all hover:scale-105 active:scale-95 focus:outline-hidden focus:ring-2 focus:ring-pine/40"
             >
               <IconWhatsApp className="w-5 h-5" />
             </a>
@@ -263,14 +320,10 @@ function RegistrationCountdownCard({
   return (
     <section
       aria-label={t("registerMember.countdownEyebrow")}
-      className={`rounded-xl border p-5 shadow-xs ${
+      className={`rounded-[28px] border p-4 sm:p-5 ${
         parts.isExpired
-          ? "border-red-300 bg-red-50/70"
-          : isUrgent
-            ? "border-red-300 bg-white"
-            : isWarning
-              ? "border-amber-300 bg-white"
-              : "border-[#e5e7eb] bg-white"
+          ? "border-red-300/60 bg-red-950/40"
+          : "border-white/15 bg-white/10 backdrop-blur"
       }`}
     >
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -285,22 +338,20 @@ function RegistrationCountdownCard({
                     : "text-[#6b7280]"
               }`}
             />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
+            <span className="text-[11px] font-black uppercase tracking-widest text-lime">
               {t("registerMember.countdownEyebrow")}
             </span>
           </div>
           <h2
-            className={`text-base font-bold ${
-              parts.isExpired ? "text-red-900" : "text-[#111827]"
-            }`}
+            className="text-lg font-extrabold text-white"
           >
             {parts.isExpired
               ? t("registerMember.countdownExpiredTitle")
               : t("registerMember.countdownTitle")}
           </h2>
-          <p className="text-xs text-[#4b5563]">
+          <p className="text-xs text-paper/75">
             {t("registerMember.countdownDeadlineLabel")}:{" "}
-            <span className="font-semibold text-[#111827]">{formattedDeadline}</span>
+            <span className="font-bold text-lime">{formattedDeadline}</span>
           </p>
         </div>
 
@@ -323,21 +374,13 @@ function RegistrationCountdownCard({
             ].map((cell) => (
               <div
                 key={cell.label}
-                className={`min-w-[60px] sm:min-w-[68px] rounded-lg border px-2.5 py-2 text-center ${
-                  isUrgent
-                    ? "border-red-200 bg-red-50/70"
-                    : isWarning
-                      ? "border-amber-200 bg-amber-50/60"
-                      : "border-[#e5e7eb] bg-[#f5f6f8]"
-                }`}
+                className={`min-w-[58px] sm:min-w-[68px] rounded-full px-2 py-3 text-center shadow-card ${
+                  isUrgent ? "bg-red-100" : isWarning ? "bg-amber-100" : "bg-white"
+                } ${cell.label === t("registerMember.countdownSeconds") ? "rm-seconds" : ""}`}
               >
                 <div
-                  className={`font-mono text-xl sm:text-2xl font-black tracking-tight tabular-nums ${
-                    isUrgent
-                      ? "text-red-800"
-                      : isWarning
-                        ? "text-amber-900"
-                        : "text-[#111827]"
+                  className={`text-2xl sm:text-3xl font-black tracking-tight tabular-nums ${
+                    isUrgent ? "text-red-800" : isWarning ? "text-amber-900" : "text-pine-deep"
                   }`}
                 >
                   {cell.value}
@@ -452,13 +495,13 @@ function SlotCapacityCard({ info }: { info: PeriodRegistrationInfo }) {
   const pct = max && max > 0 ? Math.min(100, Math.round((current / max) * 100)) : 0;
 
   return (
-    <div className="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-xs">
-      <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3 mb-4">
+    <div className="rounded-[28px] border border-white/15 bg-white/10 backdrop-blur p-4 sm:p-5">
+      <div className="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7280]">
+          <span className="text-[11px] font-black uppercase tracking-widest text-lime">
             {t("registerMember.quotaEyebrow")}
           </span>
-          <h2 className="text-base font-bold text-[#111827]">
+          <h2 className="text-lg font-extrabold text-white">
             {t("registerMember.quotaTitle")}
           </h2>
         </div>
@@ -468,7 +511,7 @@ function SlotCapacityCard({ info }: { info: PeriodRegistrationInfo }) {
               {t("registerMember.quotaSoldOut")}
             </span>
           ) : (
-            <span className="inline-flex items-center border border-line bg-paper px-2.5 py-1 text-xs font-bold text-lime-deep rounded">
+            <span className="inline-flex items-center bg-lime px-3 py-1.5 text-xs font-black text-pine-deep rounded-full">
               {t("registerMember.quotaSlotsLeft", { count: remaining ?? 0 })}
             </span>
           )
@@ -482,7 +525,7 @@ function SlotCapacityCard({ info }: { info: PeriodRegistrationInfo }) {
       {/* Grid of Key Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {/* Metric 1: Remaining Slots */}
-        <div className="rounded-lg border border-[#e5e7eb] bg-[#f5f6f8] p-3.5">
+        <div className="rounded-[22px] bg-white/95 p-3.5 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280] block">
             {t("registerMember.metricRemainingTitle")}
           </span>
@@ -504,7 +547,7 @@ function SlotCapacityCard({ info }: { info: PeriodRegistrationInfo }) {
         </div>
 
         {/* Metric 2: Registered Members */}
-        <div className="rounded-lg border border-[#e5e7eb] bg-[#f5f6f8] p-3.5">
+        <div className="rounded-[22px] bg-white/95 p-3.5 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280] block">
             {t("registerMember.metricMembersTitle")}
           </span>
@@ -518,7 +561,7 @@ function SlotCapacityCard({ info }: { info: PeriodRegistrationInfo }) {
         </div>
 
         {/* Metric 3: Pending Verification */}
-        <div className="rounded-lg border border-[#e5e7eb] bg-[#f5f6f8] p-3.5">
+        <div className="rounded-[22px] bg-white/95 p-3.5 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280] block">
             {t("registerMember.metricPendingTitle")}
           </span>
@@ -532,7 +575,7 @@ function SlotCapacityCard({ info }: { info: PeriodRegistrationInfo }) {
         </div>
 
         {/* Metric 4: Commitment Fee */}
-        <div className="rounded-lg border border-[#e5e7eb] bg-[#f5f6f8] p-3.5">
+        <div className="rounded-[22px] bg-white/95 p-3.5 shadow-card transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280] block">
             {t("registerMember.metricFeeTitle")}
           </span>
@@ -549,21 +592,23 @@ function SlotCapacityCard({ info }: { info: PeriodRegistrationInfo }) {
 
       {/* Progress Bar (Only when max quota is specified) */}
       {max && max > 0 && (
-        <div className="mt-4 pt-3 border-t border-[#e5e7eb]">
-          <div className="flex items-center justify-between text-xs text-[#4b5563] mb-1.5">
+        <div className="mt-4 pt-3 border-t border-white/15">
+          <div className="flex items-center justify-between text-xs text-paper/85 mb-1.5">
             <span className="font-medium">
               {t("registerMember.capacityFilled", { pct })}
             </span>
-            <span className="font-mono text-[#6b7280]">
+            <span className="font-bold text-lime">
               {t("registerMember.capacityMembersCount", { current, max })}
             </span>
           </div>
-          <div className="h-2.5 w-full bg-[#e5e7eb] rounded overflow-hidden">
-            <div
-              className={`h-full transition-all duration-300 ${
-                pct >= 100 ? "bg-red-600" : pct >= 80 ? "bg-amber-600" : "bg-[#141518]"
+          <div className="h-3 w-full bg-white/20 rounded-full overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${pct}%` }}
+              transition={{ type: "spring", stiffness: 90, damping: 20, delay: 0.25 }}
+              className={`h-full rounded-full ${
+                pct >= 100 ? "bg-red-500" : pct >= 80 ? "bg-amber-400" : "bg-lime"
               }`}
-              style={{ width: `${pct}%` }}
             />
           </div>
         </div>
@@ -684,7 +729,7 @@ function PaymentCard({
   }
 
   return (
-    <div className="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-xs">
+    <div className="rounded-[32px] border border-line/70 bg-white p-4 sm:p-5 shadow-card">
       <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-3 mb-4">
         <div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280] block">
@@ -988,13 +1033,13 @@ function RegistrationForm({
               setDropdownOpen(true);
             }}
             onFocus={() => setDropdownOpen(true)}
-            className="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2.5 text-sm text-[#111827] placeholder-[#9ca3af] focus:border-[#a5b4fc] focus:outline-hidden focus:ring-1 focus:ring-[#a5b4fc]"
+            className="h-12 w-full rounded-2xl border border-line bg-paper/60 px-4 text-base text-ink placeholder-ink-faint focus:border-pine focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-lime/70 transition"
             required={!selectedPlayer}
             disabled={players.length === 0}
           />
 
           {dropdownOpen && players.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-md border border-[#d1d5db] bg-white shadow-lg z-10">
+            <div className="absolute top-full left-0 right-0 mt-1.5 max-h-56 overflow-y-auto rounded-2xl border border-line bg-white shadow-card z-20 p-1">
               {filteredPlayers.length > 0 ? (
                 filteredPlayers.map((p) => (
                   <button
@@ -1005,9 +1050,10 @@ function RegistrationForm({
                       setSearchQuery("");
                       setDropdownOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2.5 text-sm text-[#111827] hover:bg-[#f5f6f8] border-b border-[#f3f4f6] last:border-b-0 transition-colors"
+                    className="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-court/60 transition-colors"
                   >
-                    {p.name}
+                    <AvatarInitial name={p.name} />
+                    <span className="truncate">{p.name}</span>
                   </button>
                 ))
               ) : (
@@ -1041,7 +1087,7 @@ function RegistrationForm({
       </div>
 
       {/* Pricing Breakdown Card */}
-      <div className="rounded-lg border border-[#e5e7eb] bg-[#f5f6f8] p-3.5 text-xs">
+      <div className="rounded-2xl border border-line bg-paper/70 p-4 text-xs">
         <span className="font-bold text-[#111827] uppercase tracking-wide block mb-2">
           {t("registerMember.breakdownTitle")}
         </span>
@@ -1087,7 +1133,7 @@ function RegistrationForm({
       <button
         type="submit"
         disabled={!selectedPlayer || initState.isLoading || players.length === 0 || (hasNotes && !acceptedTerms)}
-        className="w-full rounded-md bg-[#141518] py-3 text-sm font-bold text-white hover:bg-[#27272a] disabled:opacity-50 transition-colors"
+        className="h-12 w-full rounded-full bg-pine text-sm font-extrabold text-lime shadow-card transition-all hover:bg-pine-deep hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-50 disabled:hover:translate-y-0"
       >
         {initState.isLoading
           ? t("registerMember.generatingPayment")
@@ -1105,14 +1151,12 @@ function RegisteredMembersTable({ members }: { members?: RegisteredMemberItem[] 
 
   if (list.length === 0) {
     return (
-      <div className="rounded-lg border border-[#e5e7eb] bg-[#f5f6f8] p-6 text-center text-xs text-[#6b7280]">
-        {t("registerMember.emptyMembers")}
-      </div>
+      <EmptyState label={t("registerMember.emptyMembers")} />
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#e5e7eb]">
+    <div className="overflow-x-auto rounded-2xl border border-line">
       <table className="w-full text-left text-xs border-collapse">
         <thead className="bg-[#f5f6f8] border-b border-[#e5e7eb] text-[#374151]">
           <tr>
@@ -1125,9 +1169,9 @@ function RegisteredMembersTable({ members }: { members?: RegisteredMemberItem[] 
         </thead>
         <tbody className="divide-y divide-[#e5e7eb] bg-white">
           {list.map((m, idx) => (
-            <tr key={m.player_id} className="hover:bg-[#f5f6f8]/60 transition-colors">
+            <tr key={m.player_id} className="transition-colors hover:bg-court/40">
               <td className="py-2 px-3 text-center font-mono text-[#6b7280]">{idx + 1}</td>
-              <td className="py-2 px-3 font-semibold text-[#111827]">{m.name}</td>
+              <td className="py-2 px-3 font-semibold text-ink"><span className="flex items-center gap-2"><AvatarInitial name={m.name} /><span className="truncate">{m.name}</span></span></td>
               <td className="py-2 px-3 text-[#6b7280]">
                 {m.tier ? (
                   <span className="inline-block rounded border border-[#e5e7eb] bg-[#f5f6f8] px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#374151]">
@@ -1160,9 +1204,7 @@ function PendingPaymentsTable({ items }: { items?: PendingPaymentItem[] }) {
 
   if (list.length === 0) {
     return (
-      <div className="rounded-lg border border-[#e5e7eb] bg-[#f5f6f8] p-6 text-center text-xs text-[#6b7280]">
-        {t("registerMember.emptyPending")}
-      </div>
+      <EmptyState label={t("registerMember.emptyPending")} />
     );
   }
 
@@ -1175,7 +1217,7 @@ function PendingPaymentsTable({ items }: { items?: PendingPaymentItem[] }) {
         : {t("registerMember.pendingBannerDesc")}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[#e5e7eb]">
+      <div className="overflow-x-auto rounded-2xl border border-line">
         <table className="w-full text-left text-xs border-collapse">
           <thead className="bg-[#f5f6f8] border-b border-[#e5e7eb] text-[#374151]">
             <tr>
@@ -1188,9 +1230,9 @@ function PendingPaymentsTable({ items }: { items?: PendingPaymentItem[] }) {
           </thead>
           <tbody className="divide-y divide-[#e5e7eb] bg-white">
             {list.map((it, idx) => (
-              <tr key={it.payment_id} className="hover:bg-[#f5f6f8]/60 transition-colors">
+              <tr key={it.payment_id} className="transition-colors hover:bg-court/40">
                 <td className="py-2 px-3 text-center font-mono text-[#6b7280]">{idx + 1}</td>
-                <td className="py-2 px-3 font-semibold text-[#111827]">{it.name}</td>
+                <td className="py-2 px-3 font-semibold text-ink"><span className="flex items-center gap-2"><AvatarInitial name={it.name} /><span className="truncate">{it.name}</span></span></td>
                 <td className="py-2 px-3 text-[#4b5563]">{it.paid_at ? dateFormatted(it.paid_at) : "—"}</td>
                 <td className="py-2 px-3 text-[#6b7280]">{dateFormatted(it.created_at)}</td>
                 <td className="py-2 px-3 text-right">
@@ -1212,6 +1254,7 @@ function PendingPaymentsTable({ items }: { items?: PendingPaymentItem[] }) {
 
 function PeriodRegistrationPage({ id }: { id: string }) {
   const { t, dateFormatted } = useI18n();
+  const reduceMotion = useReducedMotion();
   const info = usePublicRegistrationInfoQuery(id, { pollingInterval: 30_000 });
   const [payment, setPayment] = useState<MembershipPayment | null>(null);
   const [activeTab, setActiveTab] = useState<"members" | "pending">("members");
@@ -1261,24 +1304,23 @@ function PeriodRegistrationPage({ id }: { id: string }) {
   const periodStatusLabel = t(`status.${d.period.status}`);
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-[#111827] pb-16">
-      {/* Top Transit Header */}
-      <header className="border-b border-[#e5e7eb] bg-white">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+    <div className="register-member min-h-screen overflow-x-clip bg-paper text-ink pb-24 lg:pb-16">
+      {/* Top bar */}
+      <header className="bg-pine-deep text-paper">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               to="/register-member"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#4b5563] hover:text-[#111827]"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-white/10 px-3 text-xs font-bold text-paper transition hover:bg-white/20"
             >
               <IconArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">{t("registerMember.allPeriods")}</span>
             </Link>
-            <span className="text-[#d1d5db]">|</span>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6b7280] block">
+            <div className="min-w-0">
+              <span className="text-[10px] font-black uppercase tracking-widest text-lime block truncate">
                 {t("registerMember.headerBrand")}
               </span>
-              <span className="text-xs font-bold text-[#111827]">
+              <span className="text-xs font-bold text-white block truncate">
                 {t("registerMember.headerTitle")}
               </span>
             </div>
@@ -1287,41 +1329,60 @@ function PeriodRegistrationPage({ id }: { id: string }) {
         </div>
       </header>
 
-      {/* Main Content Container */}
-      <main className="max-w-5xl mx-auto px-4 pt-6 space-y-6">
-        {/* Period Title & Date Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 border-b border-[#e5e7eb] pb-3">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-[#111827]">{d.period.name}</h1>
-            <p className="mt-0.5 text-xs text-[#6b7280]">
-              {t("registerMember.periodSchedule")}: {dateFormatted(d.period.start_date)} —{" "}
-              {dateFormatted(d.period.end_date)}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-mono text-[#6b7280]">
-              {t("registerMember.statusLabel")}:
-            </span>
-            <span className="font-semibold text-[#111827]">
-              {periodStatusLabel === `status.${d.period.status}` ? d.period.status : periodStatusLabel}
-            </span>
-          </div>
-        </div>
+      <main className="max-w-5xl mx-auto px-4 pt-4 sm:pt-6 space-y-5">
+        {/* Hero band: period, quota, countdown */}
+        <motion.section
+          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 240, damping: 26 }}
+          className="rm-hero relative overflow-hidden rounded-[36px] bg-gradient-to-br from-pine-deep via-pine to-pine-deep p-4 sm:p-7 text-paper shadow-card"
+        >
+          <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-lime/25 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -left-20 bottom-10 h-52 w-52 rounded-full bg-lime/15 blur-3xl" />
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute right-5 top-16 hidden text-lime/70 sm:block"
+            animate={reduceMotion ? undefined : { y: [0, -10, 0], rotate: [0, 6, 0] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <ShuttlecockMark className="h-14 w-14" />
+          </motion.div>
+          <div className="relative z-10 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-[11px] font-black uppercase tracking-wider text-pine-deep">
+                  ● {t("registerMember.headerTitle")}
+                </span>
+                <h1 className="mt-3 text-3xl sm:text-[40px] leading-tight font-black tracking-tight text-white">
+                  {d.period.name}
+                </h1>
+                <p className="mt-1 text-sm text-paper/75">
+                  {t("registerMember.periodSchedule")}: {dateFormatted(d.period.start_date)} —{" "}
+                  {dateFormatted(d.period.end_date)}
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-paper">
+                {t("registerMember.statusLabel")}:
+                <span className="text-lime">
+                  {periodStatusLabel === `status.${d.period.status}` ? d.period.status : periodStatusLabel}
+                </span>
+              </span>
+            </div>
 
-        {/* 1. Slot Capacity & Statistics Card */}
-        <SlotCapacityCard info={d} />
+            <SlotCapacityCard info={d} />
 
-        {/* 1b. Registration Deadline Countdown (WIB) */}
-        {d.period.registration_expires_at && (
-          <RegistrationCountdownCard
-            periodId={d.period.id}
-            expiresAt={d.period.registration_expires_at}
-            canRegister={d.can_register}
-            onExpired={() => {
-              void info.refetch();
-            }}
-          />
-        )}
+            {d.period.registration_expires_at && (
+              <RegistrationCountdownCard
+                periodId={d.period.id}
+                expiresAt={d.period.registration_expires_at}
+                canRegister={d.can_register}
+                onExpired={() => {
+                  void info.refetch();
+                }}
+              />
+            )}
+          </div>
+        </motion.section>
 
         {/* Member Terms / S&K & Schedule Card (when customized in admin) */}
         {d.period.registration_notes?.trim() && (
@@ -1350,7 +1411,7 @@ function PeriodRegistrationPage({ id }: { id: string }) {
 
         {/* Closed or Full Alert Notice */}
         {isRegistrationClosed && (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <div className="rounded-[28px] border border-amber-300/70 bg-gradient-to-r from-amber-50 to-amber-100/60 p-4">
             <div className="flex items-start gap-3">
               <IconLock className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
               <div>
@@ -1369,13 +1430,16 @@ function PeriodRegistrationPage({ id }: { id: string }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Registration Action Card */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-xs">
-              <div className="border-b border-[#e5e7eb] pb-3 mb-4 flex items-center justify-between">
+            <div className="overflow-hidden rounded-[32px] border border-line/70 bg-white shadow-card lg:sticky lg:top-6">
+              <div className="h-2 bg-gradient-to-r from-pine via-lime to-pine" />
+              <div className="p-4 sm:p-5">
+              <div className="border-b border-line pb-3 mb-4 flex items-center justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#6b7280] block">
+                  <Stepper step={payment ? 2 : 1} />
+                  <span className="mt-2 text-[11px] font-black uppercase tracking-widest text-pine block">
                     {t("registerMember.stepEyebrow", { step: payment ? 2 : 1 })}
                   </span>
-                  <h2 className="text-base font-bold text-[#111827]">
+                  <h2 className="text-lg font-extrabold text-ink">
                     {payment
                       ? t("registerMember.paymentDetailsTitle")
                       : t("registerMember.registerFormTitle")}
@@ -1395,47 +1459,50 @@ function PeriodRegistrationPage({ id }: { id: string }) {
               {payment ? (
                 <PaymentCard payment={payment} onProofSubmitted={setPayment} />
               ) : !d.can_register ? (
-                <div className="py-6 text-center text-xs text-[#6b7280]">
-                  <p>{t("registerMember.registrationUnavailable")}</p>
-                </div>
+                <EmptyState label={t("registerMember.registrationUnavailable")} />
               ) : (
                 <RegistrationForm info={d} onPaymentCreated={setPayment} />
               )}
+              </div>
             </div>
           </div>
 
           {/* Right Column: Roster Tabs (Registered Members & Pending Verifications) */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-xs">
-              {/* Tab Navigation */}
-              <div className="border-b border-[#e5e7eb] flex items-center justify-between mb-4">
-                <div className="flex gap-4">
+            <div className="rounded-[32px] border border-line/70 bg-white p-4 sm:p-5 shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div className="flex rounded-full bg-court/70 p-1" role="tablist">
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === "members"}
                     onClick={() => setActiveTab("members")}
-                    className={`pb-2.5 text-xs font-bold transition-colors border-b-2 ${
-                      activeTab === "members"
-                        ? "border-[#141518] text-[#111827]"
-                        : "border-transparent text-[#6b7280] hover:text-[#111827]"
+                    className={`relative min-h-[40px] whitespace-nowrap rounded-full px-3.5 text-xs font-extrabold transition-colors ${
+                      activeTab === "members" ? "text-lime" : "text-ink-soft hover:text-ink"
                     }`}
                   >
-                    {t("registerMember.tabMembers")} (
-                    {d.registered_members?.length ?? d.current_members})
+                    {activeTab === "members" && (
+                      <motion.span layoutId="rm-tab-pill" className="absolute inset-0 rounded-full bg-pine shadow-card" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                    )}
+                    <span className="relative">{t("registerMember.tabMembers")} (
+                    {d.registered_members?.length ?? d.current_members})</span>
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={activeTab === "pending"}
                     onClick={() => setActiveTab("pending")}
-                    className={`pb-2.5 text-xs font-bold transition-colors border-b-2 ${
-                      activeTab === "pending"
-                        ? "border-[#141518] text-[#111827]"
-                        : "border-transparent text-[#6b7280] hover:text-[#111827]"
+                    className={`relative min-h-[40px] whitespace-nowrap rounded-full px-3.5 text-xs font-extrabold transition-colors ${
+                      activeTab === "pending" ? "text-lime" : "text-ink-soft hover:text-ink"
                     }`}
                   >
-                    {t("registerMember.tabPending")} (
-                    {d.pending_payments?.length ?? 0})
+                    {activeTab === "pending" && (
+                      <motion.span layoutId="rm-tab-pill" className="absolute inset-0 rounded-full bg-pine shadow-card" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                    )}
+                    <span className="relative">{t("registerMember.tabPending")} ({d.pending_payments?.length ?? 0})</span>
                   </button>
                 </div>
-                <span className="text-[11px] font-mono text-[#6b7280]">
+                <span className="text-[11px] font-bold text-ink-faint">
                   {activeTab === "members"
                     ? t("registerMember.tabMembersCount", { count: d.current_members })
                     : t("registerMember.tabQueueLabel")}
@@ -1459,9 +1526,42 @@ function PeriodRegistrationPage({ id }: { id: string }) {
           </div>
         </div>
 
-        {/* Admin WhatsApp Help Section */}
-        <AdminHelpCard />
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px" }}
+          transition={{ type: "spring", stiffness: 240, damping: 26 }}
+        >
+          <AdminHelpCard />
+        </motion.div>
       </main>
+
+      {/* Sticky mobile status bar */}
+      <motion.div
+        initial={reduceMotion ? false : { y: 80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 28, delay: 0.35 }}
+        className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-between gap-3 rounded-full bg-pine-deep/95 py-2 pl-5 pr-2 text-paper shadow-card backdrop-blur lg:hidden"
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <span className="min-w-0 truncate text-xs font-bold">
+          {t("registerMember.capacityMembersCount", {
+            current: d.current_members,
+            max: d.period.max_members ?? "∞",
+          })}
+        </span>
+        <span
+          className={`inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-xs font-black ${
+            d.can_register ? "bg-lime text-pine-deep" : "bg-white/15 text-paper"
+          }`}
+        >
+          {d.can_register
+            ? t("registerMember.badgeOpen")
+            : periodStatusLabel === `status.${d.period.status}`
+              ? d.period.status
+              : periodStatusLabel}
+        </span>
+      </motion.div>
     </div>
   );
 }
@@ -1491,7 +1591,7 @@ function RegistrationIndexPage() {
   const list = periods.data ?? [];
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-[#111827] pb-16">
+    <div className="register-member min-h-screen overflow-x-clip bg-paper text-ink pb-16">
       {/* Top Transit Header */}
       <header className="border-b border-[#e5e7eb] bg-white">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -1518,7 +1618,7 @@ function RegistrationIndexPage() {
         </div>
 
         {list.length === 0 ? (
-          <div className="rounded-xl border border-[#e5e7eb] bg-white p-8 text-center shadow-xs">
+          <div className="rounded-[32px] border border-line/70 bg-white p-8 text-center shadow-card">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#f5f6f8] text-[#6b7280] mb-3">
               <IconLock className="w-6 h-6" />
             </div>
@@ -1542,7 +1642,7 @@ function RegistrationIndexPage() {
                   key={item.period.id}
                   type="button"
                   onClick={() => navigate(`/register-member/${item.period.id}`)}
-                  className="w-full rounded-xl border border-[#e5e7eb] bg-white p-5 text-left shadow-xs hover:border-[#141518] transition-all group"
+                  className="w-full rounded-[28px] border border-line/70 bg-white p-5 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-pine/40 group"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
