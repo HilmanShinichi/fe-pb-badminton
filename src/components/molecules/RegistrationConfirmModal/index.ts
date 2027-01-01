@@ -1,0 +1,1 @@
+export { RegistrationConfirmModal } from "./RegistrationConfirmModal";

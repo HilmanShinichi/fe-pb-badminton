@@ -13,6 +13,7 @@ export { GlobalLoading } from "./molecules/GlobalLoading";
 export { Pagination } from "./molecules/Pagination";
 export { Panel } from "./molecules/Panel";
 export { PlayerPicker, type PickerPlayer } from "./molecules/PlayerPicker";
+export { RegistrationConfirmModal } from "./molecules/RegistrationConfirmModal";
 export { RichTextEditor } from "./molecules/RichTextEditor";
 export { RichTextContent } from "./molecules/RichTextContent";
 export { GallerySection } from "./organisms/GallerySection";

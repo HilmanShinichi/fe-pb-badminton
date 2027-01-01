@@ -322,6 +322,68 @@ table.data td.text-center {
 .openplay-detail textarea {
   min-width: 0;
 }
+
+/* Registration confirmation modal (Stitch "Registration Confirmation").
+   Green uses the Stitch cream/pine/lime palette from the design; Metro and
+   Light map the same roles onto the active app theme. Motion is driven by
+   Motion + useReducedMotion inside RegistrationConfirmModal. */
+.openplay-confirm {
+  --opc-card: #ffffff;
+  --opc-low: #f6f4ec;
+  --opc-container: #f0eee6;
+  --opc-primary: #002114;
+  --opc-primary-container: #143728;
+  --opc-lime: #cef05e;
+  --opc-lime-hover: #b3d345;
+  --opc-on-lime: #171e00;
+  --opc-ink-soft: #414844;
+  --opc-outline: #c1c8c2;
+  --opc-overlay: rgb(20 55 40 / 0.65);
+  --opc-shadow: 0 24px 48px -12px rgba(20, 55, 40, 0.22), 0 8px 16px -4px rgba(20, 55, 40, 0.08);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+[data-theme="modern"] .openplay-confirm {
+  --opc-low: #f4f5f8;
+  --opc-container: #eaedf2;
+  --opc-primary: #111827;
+  --opc-primary-container: #141518;
+  --opc-lime: #a5b4fc;
+  --opc-lime-hover: #8f9ff8;
+  --opc-on-lime: #1e1b4b;
+  --opc-ink-soft: #4b5563;
+  --opc-outline: #9ca3af;
+  --opc-overlay: rgb(17 24 39 / 0.65);
+  --opc-shadow: 0 24px 48px -12px rgba(17, 24, 39, 0.24), 0 8px 16px -4px rgba(17, 24, 39, 0.1);
+}
+
+[data-theme="light"] .openplay-confirm {
+  --opc-low: #f1f5f9;
+  --opc-container: #e2e8f0;
+  --opc-primary: #0f172a;
+  --opc-primary-container: #312e81;
+  --opc-lime: #a5b4fc;
+  --opc-lime-hover: #8f9ff8;
+  --opc-on-lime: #1e1b4b;
+  --opc-ink-soft: #475569;
+  --opc-outline: #94a3b8;
+  --opc-overlay: rgb(15 23 42 / 0.65);
+  --opc-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.24), 0 8px 16px -4px rgba(15, 23, 42, 0.1);
+}
+
+.openplay-confirm-card {
+  box-shadow: var(--opc-shadow);
+}
+
+.openplay-confirm-backdrop {
+  background: var(--opc-overlay);
+}
+
+.openplay-confirm :where(button):focus-visible {
+  outline: 2px solid var(--opc-primary-container);
+  outline-offset: 2px;
+}
+
 @keyframes openplay-rise {
   from {
     opacity: 0;

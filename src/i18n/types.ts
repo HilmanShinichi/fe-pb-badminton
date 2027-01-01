@@ -1241,6 +1241,8 @@ export interface OpenPlayTranslations {
   confirmJoinYes: string;
   confirmJoinNo: string;
   confirmJoinBusy: string;
+  confirmJoinSubtitleMember: string;
+  confirmJoinSubtitleWaiting: string;
   joinSuccessBadge: string;
   joinSuccessTitle: string;
   joinSuccessButton: string;
