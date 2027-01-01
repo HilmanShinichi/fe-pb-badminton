@@ -1243,6 +1243,12 @@ export interface OpenPlayTranslations {
   confirmJoinBusy: string;
   confirmJoinSubtitleMember: string;
   confirmJoinSubtitleWaiting: string;
+  confirmWarningBadge: string;
+  confirmWarningTitle: string;
+  confirmWarningCount: string;
+  confirmWarningSubtitle: string;
+  confirmWarningCancel: string;
+  confirmWarningConfirm: string;
   joinSuccessBadge: string;
   joinSuccessTitle: string;
   joinSuccessButton: string;

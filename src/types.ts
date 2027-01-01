@@ -321,12 +321,14 @@ export interface MabarRegistrationInfo {
     is_registered: boolean;
     is_absent: boolean;
     commitment_fee: number;
+    no_show_count: number;
   }[];
   non_member_players?: {
     id: string;
     name: string;
     gender: string | null;
     is_registered: boolean;
+    no_show_count: number;
   }[];
   participants: {
     members: {

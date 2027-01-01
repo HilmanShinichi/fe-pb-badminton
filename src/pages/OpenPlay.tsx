@@ -13,10 +13,13 @@ import type { MabarSession } from "../types";
 import { toApiError } from "../store/baseApi";
 import { buildMabarShareListTemplate, dateId, formatGmt7DateTime, statusClass, statusLabel, calculateCountdown } from "../format";
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageSwitcher";
-import { ConfirmModal, GenderChip, RegistrationConfirmModal, RichTextContent } from "../components";
+import { ConfirmModal, GenderChip, RegistrationConfirmModal, RegistrationWarningModal, RichTextContent } from "../components";
 import { smashSprite } from "../assets/smashMascot";
 import { joinSuccessIcon } from "../assets/joinSuccessIcon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+
+// Players with at least this many prior NO_SHOW records get the warning modal.
+const NO_SHOW_WARNING_THRESHOLD = 3;
 
 // ─── Semantic SVG Icons ───────────────────────────────────────────────────────
 
@@ -482,6 +485,7 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const [absentPlayerId, setAbsentPlayerId] = useState("");
   const [isAbsentConfirmOpen, setIsAbsentConfirmOpen] = useState(false);
   const [isJoinConfirmOpen, setIsJoinConfirmOpen] = useState(false);
+  const [isJoinWarningOpen, setIsJoinWarningOpen] = useState(false);
   const [isJoinSuccessOpen, setIsJoinSuccessOpen] = useState(false);
   const [joinSuccessType, setJoinSuccessType] = useState<"MEMBER" | "NON_MEMBER">("MEMBER");
   const reduceMotion = useReducedMotion();
@@ -588,7 +592,12 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const eligibleMembers = useMemo(() => {
     return (pMembersData || [])
       .filter((pm: any) => pm.commitment_fee > 0 && !pm.is_registered && !pm.is_absent)
-      .map((pm: any) => ({ id: pm.id, name: pm.name, gender: pm.gender }))
+      .map((pm: any) => ({
+        id: pm.id,
+        name: pm.name,
+        gender: pm.gender,
+        no_show_count: pm.no_show_count ?? 0,
+      }))
       .sort((a: any, b: any) => a.name.localeCompare(b.name));
   }, [pMembersData]);
 
@@ -596,7 +605,12 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const eligibleNonMembers = useMemo(() => {
     return (nonMemberPlayersData || [])
       .filter((nm) => !nm.is_registered)
-      .map((nm) => ({ id: nm.id, name: nm.name, gender: nm.gender }))
+      .map((nm) => ({
+        id: nm.id,
+        name: nm.name,
+        gender: nm.gender,
+        no_show_count: nm.no_show_count ?? 0,
+      }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [nonMemberPlayersData]);
 
@@ -607,6 +621,10 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [pMembersData]);
   const selectedAbsentMember = eligibleAbsentMembers.find((member) => member.id === absentPlayerId);
+  const selectedNoShowCount =
+    participantType === "MEMBER"
+      ? eligibleMembers.find((member) => member.id === selectedMemberId)?.no_show_count ?? 0
+      : eligibleNonMembers.find((player) => player.id === selectedNonMemberId)?.no_show_count ?? 0;
 
   // Participants payload has no gender; period members and non-member
   // players in the same response do, so cancel picker can show the
@@ -824,6 +842,10 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
       });
       return;
     }
+    if (selectedNoShowCount >= NO_SHOW_WARNING_THRESHOLD) {
+      setIsJoinWarningOpen(true);
+      return;
+    }
     setIsJoinConfirmOpen(true);
   }
 
@@ -862,10 +884,12 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         setSelectedNonMemberId("");
       }
       setIsJoinConfirmOpen(false);
+      setIsJoinWarningOpen(false);
       refetch();
     } catch (err) {
       const apiErr = toApiError(err);
       setIsJoinConfirmOpen(false);
+      setIsJoinWarningOpen(false);
       setMessage({ type: "error", text: apiErr.message });
     }
   }
@@ -2098,6 +2122,13 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         busy={isRegistering}
         onConfirm={confirmRegister}
         onCancel={() => setIsJoinConfirmOpen(false)}
+      />
+      <RegistrationWarningModal
+        open={isJoinWarningOpen}
+        count={selectedNoShowCount}
+        busy={isRegistering}
+        onConfirm={confirmRegister}
+        onCancel={() => setIsJoinWarningOpen(false)}
       />
       <AnimatePresence>
         {isJoinSuccessOpen && (
