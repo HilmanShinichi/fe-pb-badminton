@@ -1264,6 +1264,9 @@ export const en: TranslationSchema = {
     confirmJoinYes: "Yes, I'm in!",
     confirmJoinNo: "No",
     confirmJoinBusy: "Registering...",
+    joinSuccessBadge: "REGISTERED",
+    joinSuccessTitle: "Welcome aboard, see you at the court!",
+    joinSuccessButton: "Got it, see you there!",
     
     // Session listing
     availableSessions: "Available Sessions",

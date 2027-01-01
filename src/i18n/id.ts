@@ -1264,6 +1264,9 @@ export const id: TranslationSchema = {
     confirmJoinYes: "Ya, ikut!",
     confirmJoinNo: "Tidak",
     confirmJoinBusy: "Mendaftarkan...",
+    joinSuccessBadge: "TERDAFTAR",
+    joinSuccessTitle: "Selamat bergabung dan bertemu di GOR!",
+    joinSuccessButton: "Siap, sampai jumpa!",
     
     // Session listing
     availableSessions: "Sesi Tersedia",

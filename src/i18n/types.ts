@@ -1241,6 +1241,9 @@ export interface OpenPlayTranslations {
   confirmJoinYes: string;
   confirmJoinNo: string;
   confirmJoinBusy: string;
+  joinSuccessBadge: string;
+  joinSuccessTitle: string;
+  joinSuccessButton: string;
   
   // Session listing
   availableSessions: string;

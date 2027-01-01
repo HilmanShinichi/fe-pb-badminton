@@ -16,6 +16,7 @@ import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageS
 import { ConfirmModal, GenderChip, RichTextContent } from "../components";
 import { smashSprite } from "../assets/smashMascot";
 import { fixMabarIcon } from "../assets/fixMabarIcon";
+import { joinSuccessIcon } from "../assets/joinSuccessIcon";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 // ─── Semantic SVG Icons ───────────────────────────────────────────────────────
@@ -482,8 +483,11 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const [absentPlayerId, setAbsentPlayerId] = useState("");
   const [isAbsentConfirmOpen, setIsAbsentConfirmOpen] = useState(false);
   const [isJoinConfirmOpen, setIsJoinConfirmOpen] = useState(false);
+  const [isJoinSuccessOpen, setIsJoinSuccessOpen] = useState(false);
+  const [joinSuccessType, setJoinSuccessType] = useState<"MEMBER" | "NON_MEMBER">("MEMBER");
   const reduceMotion = useReducedMotion();
   const joinConfirmTitleId = useId();
+  const joinSuccessTitleId = useId();
   const [cancelPlayerId, setCancelPlayerId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -501,13 +505,15 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   }, [lang]);
 
   useEffect(() => {
-    if (!isJoinConfirmOpen) return;
+    if (!isJoinConfirmOpen && !isJoinSuccessOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isRegistering) setIsJoinConfirmOpen(false);
+      if (e.key !== "Escape") return;
+      if (isJoinConfirmOpen && !isRegistering) setIsJoinConfirmOpen(false);
+      if (isJoinSuccessOpen) setIsJoinSuccessOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isJoinConfirmOpen, isRegistering]);
+  }, [isJoinConfirmOpen, isJoinSuccessOpen, isRegistering]);
 
   // Mobile sticky bar steps aside while the action panel itself is on
   // screen, so it never covers the form CTA it points to.
@@ -847,6 +853,8 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           type: "success",
           text: res.message || (isId ? "Pendaftaran berhasil!" : "Registration successful!"),
         });
+        setJoinSuccessType("MEMBER");
+        setIsJoinSuccessOpen(true);
         setSelectedMemberId("");
       } else {
         if (!selectedNonMemberId) {
@@ -866,6 +874,8 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           type: "success",
           text: res.message || (isId ? "Pendaftaran berhasil!" : "Registration successful!"),
         });
+        setJoinSuccessType("NON_MEMBER");
+        setIsJoinSuccessOpen(true);
         setSelectedNonMemberId("");
       }
       setIsJoinConfirmOpen(false);
@@ -2158,6 +2168,92 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
                   {isRegistering ? t("openPlay.confirmJoinBusy") : t("openPlay.confirmJoinYes")}
                 </button>
               </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isJoinSuccessOpen && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-pine-deep/70 p-4 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            onClick={() => setIsJoinSuccessOpen(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={joinSuccessTitleId}
+              className="relative w-[calc(100vw-32px)] max-w-sm rounded-[32px] bg-white p-6 text-center shadow-2xl sm:max-w-md"
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85, y: 32 }}
+              animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+              transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 300, damping: 22 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Deterministic confetti dots burst */}
+              {!reduceMotion &&
+                [
+                  { x: -120, y: -90, c: "bg-lime", d: 0 },
+                  { x: -80, y: -130, c: "bg-pine", d: 0.05 },
+                  { x: -30, y: -150, c: "bg-lime", d: 0.1 },
+                  { x: 30, y: -150, c: "bg-pine", d: 0.05 },
+                  { x: 80, y: -130, c: "bg-lime", d: 0.1 },
+                  { x: 120, y: -90, c: "bg-pine", d: 0 },
+                  { x: -140, y: -30, c: "bg-pine", d: 0.08 },
+                  { x: 140, y: -30, c: "bg-lime", d: 0.08 },
+                ].map((dot, i) => (
+                  <motion.span
+                    key={i}
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute left-1/2 top-24 h-2 w-2 rounded-full ${dot.c}`}
+                    initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+                    animate={{ x: dot.x, y: dot.y, opacity: [0, 1, 0], scale: 1 }}
+                    transition={{ duration: 0.9, delay: 0.15 + dot.d, ease: "easeOut" }}
+                  />
+                ))}
+              <button
+                type="button"
+                aria-label={t("openPlay.joinSuccessButton")}
+                onClick={() => setIsJoinSuccessOpen(false)}
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink-soft transition-colors hover:bg-court"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+              <motion.div
+                className="mx-auto mb-3 flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-paper"
+                animate={reduceMotion ? undefined : { y: [0, -8, 0], rotate: [0, -2, 2, 0] }}
+                transition={reduceMotion ? undefined : { duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <img src={joinSuccessIcon} alt="" className="h-full w-full object-cover" />
+              </motion.div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-[11px] font-black uppercase tracking-wider text-pine-deep">
+                <IconCheck className="h-3.5 w-3.5" />
+                {t("openPlay.joinSuccessBadge")}
+              </span>
+              <h2 id={joinSuccessTitleId} className="mt-3 text-xl font-black leading-snug text-ink">
+                {t("openPlay.joinSuccessTitle")}
+              </h2>
+              <p className="mt-2 text-sm font-semibold text-ink-soft">
+                {(joinSuccessType === "MEMBER"
+                  ? isId ? "Member Periode" : "Period Member"
+                  : isId ? "Non-Member / Tamu" : "Non-Member / Guest")}
+                {" · "}
+                {formatGmt7DateTime(sess.date, lang).split(",")[0]}
+              </p>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setIsJoinSuccessOpen(false)}
+                className="mt-6 flex min-h-12 w-full items-center justify-center whitespace-nowrap rounded-full bg-lime px-4 text-base font-black text-pine-deep shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
+              >
+                {t("openPlay.joinSuccessButton")}
+              </button>
             </motion.div>
           </motion.div>
         )}
