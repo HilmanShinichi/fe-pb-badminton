@@ -1647,8 +1647,8 @@ function AttendancePanel({
         {renderFilters("hidden sm:flex")}
       </div>
 
-      <div className="mb-3 flex items-center gap-2 sm:mb-4">
-        <div className="opd-attendance-picker relative min-w-0 flex-1">
+      <div className="mb-3 flex items-start gap-2 sm:mb-4">
+        <div className="opd-attendance-picker relative z-20 min-w-0 flex-1">
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -1657,7 +1657,7 @@ function AttendancePanel({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--opd-ink-soft)]"
+            className="pointer-events-none absolute left-3.5 top-[14px] z-10 h-4 w-4 text-[var(--opd-ink-soft)] sm:top-3"
           >
             <circle cx="11" cy="11" r="8" />
             <line x1="21" x2="16.65" y1="21" y2="16.65" />
