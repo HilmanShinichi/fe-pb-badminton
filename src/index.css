@@ -114,6 +114,16 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   outline-offset: 2px;
 }
 
+.opd :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus-visible {
+  outline: 2px solid var(--opd-primary-container);
+  outline-offset: 0;
+}
+
+.opd button:focus-visible,
+.opd a:focus-visible {
+  outline-color: var(--opd-primary-container);
+}
+
 table.data {
   @apply w-full border-collapse text-sm;
 }
@@ -676,6 +686,9 @@ table.data td.text-center {
   --opd-primary-fixed-dim: #a9cfba;
   --opd-lime: #cef05e;
   --opd-on-lime: #171e00;
+  --opd-mint: #e2f5ea;
+  --opd-mint-hover: #eef8f3;
+  --opd-dropdown-shadow: 0 12px 32px -4px rgba(20, 55, 40, 0.10), 0 4px 10px -2px rgba(20, 55, 40, 0.05);
   --opd-ink: #1b1c17;
   --opd-ink-soft: #414844;
   --opd-outline: #c1c8c2;
@@ -699,6 +712,9 @@ table.data td.text-center {
   --opd-primary-fixed-dim: #c7d2fe;
   --opd-lime: #a5b4fc;
   --opd-on-lime: #1e1b4b;
+  --opd-mint: #e7e9fd;
+  --opd-mint-hover: #f0f1fe;
+  --opd-dropdown-shadow: 0 12px 32px -4px rgba(17, 24, 39, 0.12), 0 4px 10px -2px rgba(17, 24, 39, 0.06);
   --opd-ink: #111827;
   --opd-ink-soft: #4b5563;
   --opd-outline: #9ca3af;
@@ -719,6 +735,9 @@ table.data td.text-center {
   --opd-primary-fixed-dim: #c7d2fe;
   --opd-lime: #a5b4fc;
   --opd-on-lime: #1e1b4b;
+  --opd-mint: #e7e9fd;
+  --opd-mint-hover: #f0f1fe;
+  --opd-dropdown-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
   --opd-ink: #0f172a;
   --opd-ink-soft: #475569;
   --opd-outline: #94a3b8;
@@ -901,31 +920,8 @@ table.data td.text-center {
   background-color: var(--opd-low);
 }
 
-.opd .opd-attendance-picker > div > button#add-present {
-  border-radius: 9999px;
-  border-color: transparent;
-  background-color: var(--opd-low);
-  padding: 0.5rem 2.25rem 0.5rem 2.5rem;
-  min-height: 44px;
-  font-size: 14px;
-  line-height: 20px;
-}
-
-@media (min-width: 640px) {
-  .opd .opd-attendance-picker > div > button#add-present {
-    min-height: 40px;
-  }
-}
-
-.opd .opd-attendance-picker > div > button#add-present:focus-visible {
-  border-color: var(--opd-primary-container);
-  box-shadow: 0 0 0 3px rgba(20, 55, 40, 0.14);
-}
-
-.opd .opd-attendance-picker > div > div {
-  border-radius: 1rem;
-  border-color: transparent;
-  box-shadow: var(--opd-shadow);
+.opd-dropdown {
+  box-shadow: var(--opd-dropdown-shadow);
 }
 
 @media (prefers-reduced-motion: reduce) {

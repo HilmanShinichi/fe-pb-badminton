@@ -1399,6 +1399,12 @@ const ATTENDANCE_FILTERS: Array<{ id: AttendanceFilter; label: string }> = [
   { id: "paid", label: "Paid" },
 ];
 
+function attendanceStatusClass(status: string) {
+  if (status === "PRESENT" || status === "CONFIRMED") return "bg-[var(--opd-lime)] text-[var(--opd-on-lime)]";
+  if (status === "CANCELLED" || status === "NO_SHOW") return "bg-rose-50 text-rose-700";
+  return "bg-[var(--opd-container)] text-[var(--opd-ink-soft)]";
+}
+
 function AttendancePanel({
   sessionId,
   session,
@@ -1536,7 +1542,16 @@ function AttendancePanel({
   const busy = saveState.isLoading || createState.isLoading || removeState.isLoading;
 
   async function addPicked() {
-    if (!pick || saveState.isLoading || membersLoading) return;
+    if (saveState.isLoading || membersLoading) return;
+    if (!pick) {
+      const trigger = document.getElementById("add-present");
+      if (trigger?.getAttribute("aria-expanded") === "true") {
+        document.querySelector<HTMLInputElement>(".opd-attendance-picker input[role='combobox']")?.focus();
+      } else {
+        trigger?.click();
+      }
+      return;
+    }
     try {
       await setAttendance({
         sessionId,
@@ -1618,7 +1633,7 @@ function AttendancePanel({
               className={`opd-tap shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold leading-4 transition-all ${
                 active
                   ? "bg-[var(--opd-primary-container)] text-white shadow-sm"
-                  : "bg-[var(--opd-low)] text-[var(--opd-ink-soft)] hover:bg-[var(--opd-container)] hover:text-[var(--opd-ink)]"
+                  : "bg-[var(--opd-container)] text-[var(--opd-ink-soft)] hover:bg-[var(--opd-high)] hover:text-[var(--opd-ink)]"
               }`}
             >
               {item.label}
@@ -1639,49 +1654,34 @@ function AttendancePanel({
           : "No players in this view";
 
   return (
-    <section aria-label="Attendance" className="opd-card min-w-0 p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
+    <section aria-label="Attendance" className="opd-card min-w-0 p-5 sm:p-6">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="font-display text-[22px] font-bold leading-[28px] tracking-[-0.015em] text-[var(--opd-primary)] sm:text-[24px] sm:leading-[30px]">
           Attendance
         </h2>
         {renderFilters("hidden sm:flex")}
       </div>
 
-      <div className="mb-3 flex items-start gap-2 sm:mb-4">
-        <div className="opd-attendance-picker relative z-20 min-w-0 flex-1">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="pointer-events-none absolute left-3.5 top-[14px] z-10 h-4 w-4 text-[var(--opd-ink-soft)] sm:top-3"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" x2="16.65" y1="21" y2="16.65" />
-          </svg>
-          <PlayerPicker
-            id="add-present"
-            value={pick}
-            onChange={setPick}
-            pool={candidates.map((p) => ({ player_id: p.id, name: p.name, grade: p.grade ?? null }))}
-            placeholder="Add player to attendance"
-          />
-        </div>
-        <button
-          type="button"
-          disabled={!pick || saveState.isLoading || membersLoading}
-          onClick={addPicked}
-          className="opd-btn opd-btn-primary w-11 shrink-0 px-0 sm:w-auto sm:px-4"
-          aria-label="Add selected player to attendance"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 sm:hidden" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
-          </svg>
-          <span className="hidden sm:inline">Add</span>
-        </button>
+      <div className="opd-attendance-picker mb-5">
+        <PlayerPicker
+          variant="editorial"
+          id="add-present"
+          value={pick}
+          onChange={setPick}
+          pool={candidates.map((p) => ({ player_id: p.id, name: p.name, grade: p.grade ?? null }))}
+          placeholder="Add player to attendance"
+          action={
+            <button
+              type="button"
+              disabled={saveState.isLoading || membersLoading}
+              onClick={addPicked}
+              className="opd-btn opd-btn-primary shrink-0 px-5"
+              aria-label="Add selected player to attendance"
+            >
+              {saveState.isLoading ? "Adding…" : "Add"}
+            </button>
+          }
+        />
       </div>
 
       {renderFilters("no-scrollbar mb-4 flex overflow-x-auto pb-0.5 sm:hidden")}
@@ -1697,12 +1697,12 @@ function AttendancePanel({
         </p>
       )}
 
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-5 flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           disabled={attendance.isFetching && !attendance.data}
           onClick={() => setPdfModalOpen(true)}
-          className="opd-btn opd-btn-ghost opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
+          className="opd-btn opd-btn-soft opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
         >
           {t("mabar.btnPreviewPdf")}
         </button>
@@ -1716,7 +1716,7 @@ function AttendancePanel({
                 .then(() => setError(""))
                 .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not save."))
             }
-            className="opd-btn opd-btn-ghost opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
+            className="opd-btn opd-btn-soft opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
           >
             Fill period members
           </button>
@@ -1729,7 +1729,7 @@ function AttendancePanel({
               .unwrap()
               .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not save."))
           }
-          className="opd-btn opd-btn-ghost opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
+          className="opd-btn opd-btn-lime opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
         >
           Mark all listed as present
         </button>
@@ -1796,8 +1796,8 @@ function AttendancePanel({
             exit={reduce ? undefined : { opacity: 0, x: -10 }}
             transition={reduce ? undefined : { duration: 0.22, ease: EASE_OUT }}
           >
-            <div className="hidden overflow-x-auto md:block">
-              <table className="data">
+            <div className="hidden overflow-x-auto rounded-2xl bg-[var(--opd-low)] md:block">
+              <table className="data w-full">
                 <thead>
                   <tr>
                     <th className="w-8">
@@ -1810,16 +1810,16 @@ function AttendancePanel({
                         onChange={toggleVisible}
                       />
                     </th>
-                    <th className="w-10">No</th>
-                    <th>Player</th>
-                    <th>Type</th>
-                    <th>Status</th>
+                    <th className="w-10">NO</th>
+                    <th>PLAYER</th>
+                    <th>TYPE</th>
+                    <th>STATUS</th>
                     <th><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleRows.map((r, i) => (
-                    <tr key={r.id}>
+                    <tr key={r.id} className="bg-[var(--opd-card)]">
                       <td>
                         <input
                           type="checkbox"
@@ -1837,7 +1837,7 @@ function AttendancePanel({
                           title={r.is_member ? "Member rate: click to switch to non-member rate" : "Non-member rate: click to switch to member rate"}
                           disabled={saveState.isLoading}
                           onClick={() => flipMember(r.player_id)}
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold leading-[14px] disabled:opacity-50 ${
+                          className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold leading-[14px] disabled:opacity-50 ${
                             r.is_member
                               ? "bg-[var(--opd-lime)] text-[var(--opd-on-lime)]"
                               : "bg-amber-100 text-amber-900"
@@ -1852,7 +1852,7 @@ function AttendancePanel({
                           value={r.status}
                           disabled={saveState.isLoading}
                           onChange={(e) => setStatus(r.player_id, e.target.value)}
-                          className={`opd-status cursor-pointer rounded-full border-transparent px-2.5 py-1 text-[11px] font-semibold ${statusClass(r.status)}`}
+                          className={`opd-status cursor-pointer rounded-full border-transparent px-2.5 py-1 text-[11px] font-semibold ${attendanceStatusClass(r.status)}`}
                         >
                           {STATUSES.map((st) => (
                             <option key={st} value={st}>{statusLabel(st)}</option>
@@ -1910,7 +1910,7 @@ function AttendancePanel({
                       type="button"
                       disabled={saveState.isLoading}
                       onClick={() => flipMember(r.player_id)}
-                      className={`min-h-[44px] rounded-full px-3 text-[11px] font-semibold leading-[14px] disabled:opacity-50 ${
+                      className={`min-h-[44px] whitespace-nowrap rounded-full px-3 text-[11px] font-semibold leading-[14px] disabled:opacity-50 ${
                         r.is_member
                           ? "bg-[var(--opd-lime)] text-[var(--opd-on-lime)]"
                           : "bg-amber-100 text-amber-900"
@@ -1923,7 +1923,7 @@ function AttendancePanel({
                       value={r.status}
                       disabled={saveState.isLoading}
                       onChange={(e) => setStatus(r.player_id, e.target.value)}
-                      className={`opd-status min-w-0 flex-1 cursor-pointer rounded-full border-transparent px-3 text-[11px] font-semibold ${statusClass(r.status)}`}
+                      className={`opd-status min-w-0 flex-1 cursor-pointer rounded-full border-transparent px-3 text-[11px] font-semibold ${attendanceStatusClass(r.status)}`}
                     >
                       {STATUSES.map((st) => (
                         <option key={st} value={st}>{statusLabel(st)}</option>
