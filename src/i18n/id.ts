@@ -1260,6 +1260,10 @@ export const id: TranslationSchema = {
     title: "Open Play",
     description: "Daftar untuk bermain badminton bersama",
     joinSession: "Daftar Open Play",
+    confirmJoinTitle: "Apakah kamu yakin sudah fix ikut mabar?",
+    confirmJoinYes: "Ya, ikut!",
+    confirmJoinNo: "Tidak",
+    confirmJoinBusy: "Mendaftarkan...",
     
     // Session listing
     availableSessions: "Sesi Tersedia",

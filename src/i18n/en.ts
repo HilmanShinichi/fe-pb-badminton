@@ -1260,6 +1260,10 @@ export const en: TranslationSchema = {
     title: "Open Play",
     description: "Register to play badminton with us",
     joinSession: "Register for Open Play",
+    confirmJoinTitle: "Are you sure you're definitely joining this mabar?",
+    confirmJoinYes: "Yes, I'm in!",
+    confirmJoinNo: "No",
+    confirmJoinBusy: "Registering...",
     
     // Session listing
     availableSessions: "Available Sessions",

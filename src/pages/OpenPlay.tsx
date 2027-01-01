@@ -15,6 +15,8 @@ import { buildMabarShareListTemplate, formatGmt7DateTime, statusClass, statusLab
 import { LanguageSwitcher } from "../components/atoms/LanguageSwitcher/LanguageSwitcher";
 import { ConfirmModal, GenderChip, RichTextContent } from "../components";
 import { smashSprite } from "../assets/smashMascot";
+import { fixMabarIcon } from "../assets/fixMabarIcon";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 // ─── Semantic SVG Icons ───────────────────────────────────────────────────────
 
@@ -479,6 +481,9 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   const [selectedNonMemberId, setSelectedNonMemberId] = useState("");
   const [absentPlayerId, setAbsentPlayerId] = useState("");
   const [isAbsentConfirmOpen, setIsAbsentConfirmOpen] = useState(false);
+  const [isJoinConfirmOpen, setIsJoinConfirmOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const joinConfirmTitleId = useId();
   const [cancelPlayerId, setCancelPlayerId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -494,6 +499,15 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     setTemplateLang(lang === "en" ? "en" : "id");
   }, [lang]);
+
+  useEffect(() => {
+    if (!isJoinConfirmOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isRegistering) setIsJoinConfirmOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isJoinConfirmOpen, isRegistering]);
 
   // Mobile sticky bar steps aside while the action panel itself is on
   // screen, so it never covers the form CTA it points to.
@@ -791,8 +805,27 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
     ...(partsData.waiting_list?.map((w: any) => ({ ...w, type: "WAITING" })) ?? []),
   ];
 
-  async function handleRegister(e: React.FormEvent) {
+  function handleRegister(e: React.FormEvent) {
     e.preventDefault();
+    setMessage(null);
+    if (participantType === "MEMBER" && !selectedMemberId) {
+      setMessage({
+        type: "error",
+        text: isId ? "Silakan pilih nama member terlebih dahulu." : "Please select your member name.",
+      });
+      return;
+    }
+    if (participantType === "NON_MEMBER" && !selectedNonMemberId) {
+      setMessage({
+        type: "error",
+        text: isId ? "Silakan pilih nama pemain terlebih dahulu." : "Please select your player name.",
+      });
+      return;
+    }
+    setIsJoinConfirmOpen(true);
+  }
+
+  async function confirmRegister() {
     setMessage(null);
 
     try {
@@ -835,9 +868,11 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
         });
         setSelectedNonMemberId("");
       }
+      setIsJoinConfirmOpen(false);
       refetch();
     } catch (err) {
       const apiErr = toApiError(err);
+      setIsJoinConfirmOpen(false);
       setMessage({ type: "error", text: apiErr.message });
     }
   }
@@ -2054,6 +2089,79 @@ function OpenPlayDetail({ sessionId }: { sessionId: string }) {
           </a>
         </div>
       </div>
+      <AnimatePresence>
+        {isJoinConfirmOpen && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-pine-deep/70 p-4 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
+            onClick={() => { if (!isRegistering) setIsJoinConfirmOpen(false); }}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={joinConfirmTitleId}
+              className="relative w-[calc(100vw-32px)] max-w-sm rounded-[32px] bg-white p-6 text-center shadow-2xl sm:max-w-md"
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 24 }}
+              animate={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+              transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 26 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                aria-label={t("openPlay.confirmJoinNo")}
+                disabled={isRegistering}
+                onClick={() => setIsJoinConfirmOpen(false)}
+                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink-soft transition-colors hover:bg-court disabled:opacity-50"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+              <motion.div
+                className="mx-auto mb-4 flex h-28 w-28 items-center justify-center overflow-hidden rounded-full bg-paper"
+                animate={reduceMotion ? undefined : { y: [0, -5, 0] }}
+                transition={reduceMotion ? undefined : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <img src={fixMabarIcon} alt="" className="h-full w-full object-cover" />
+              </motion.div>
+              <h2 id={joinConfirmTitleId} className="text-xl font-black leading-snug text-ink">
+                {t("openPlay.confirmJoinTitle")}
+              </h2>
+              <p className="mt-2 text-sm font-semibold text-ink-soft">
+                {(participantType === "MEMBER"
+                  ? isId ? "Member Periode" : "Period Member"
+                  : isId ? "Non-Member / Tamu" : "Non-Member / Guest")}
+                {" · "}
+                {formatGmt7DateTime(sess.date, lang).split(",")[0]}
+              </p>
+              <div className="mt-6 flex gap-3">
+                <button
+                  type="button"
+                  disabled={isRegistering}
+                  onClick={() => setIsJoinConfirmOpen(false)}
+                  className="min-h-12 flex-1 whitespace-nowrap rounded-full border-2 border-line bg-white px-4 text-base font-black text-ink transition-colors hover:bg-paper disabled:opacity-50"
+                >
+                  {t("openPlay.confirmJoinNo")}
+                </button>
+                <button
+                  type="button"
+                  autoFocus
+                  disabled={isRegistering}
+                  onClick={confirmRegister}
+                  className="flex min-h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-lime px-4 text-base font-black text-pine-deep shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
+                >
+                  <IconCheck className="h-5 w-5 shrink-0" />
+                  {isRegistering ? t("openPlay.confirmJoinBusy") : t("openPlay.confirmJoinYes")}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {isAbsentConfirmOpen && selectedAbsentMember && (
         <ConfirmModal
           title={isId ? "Konfirmasi Tidak Hadir" : "Confirm absence"}
