@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ApiError } from "../store/baseApi";
 import {
   useAttendanceQuery,
@@ -34,9 +35,10 @@ import {
 } from "../store/services";
 import { dateId, rupiah, statusClass, statusLabel } from "../format";
 import { useI18n } from "../i18n";
-import { Badge, Btn, ConfirmModal, Empty, ErrorBox, Field, Loading, MoneyInput, OpenPlayPdfModal, PageHead, PlayerPicker, RichTextEditor } from "../ui";
+import { useTheme, type ThemeName } from "../theme";
+import { ConfirmModal, ErrorBox, Field, Loading, MoneyInput, OpenPlayPdfModal, PlayerPicker, RichTextContent, RichTextEditor } from "../ui";
 import type { MabarSession } from "../types";
-import { normalizeRichTextForSave } from "../utils/richText";
+import { normalizeRichTextForSave, richTextHasContent } from "../utils/richText";
 
 const STATUSES = ["NOT_LISTED", "PRESENT", "LISTED", "CONFIRMED", "CANCELLED", "ABSENT", "NO_SHOW", "WAITING"];
 
@@ -66,6 +68,322 @@ export function MabarDetailPage() {
   return <MabarDetailInner sessionId={id} sessionType={summary.data.session.type} summary={summary.data} onRetry={() => summary.refetch()} />;
 }
 
+const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const THEME_PILLS: Array<{ id: ThemeName; label: string }> = [
+  { id: "modern", label: "Metro" },
+  { id: "green", label: "Green" },
+  { id: "light", label: "Light" },
+];
+
+function Reveal({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0, y: 14, scale: 0.985 }}
+      animate={
+        reduce
+          ? undefined
+          : {
+              opacity: [0, 1, 1],
+              y: [14, -2, 0],
+              scale: [0.985, 1.003, 1],
+            }
+      }
+      transition={
+        reduce
+          ? undefined
+          : {
+              duration: 0.55,
+              times: [0, 0.65, 1],
+              ease: EASE_OUT,
+              delay,
+            }
+      }
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function OpdTopBar() {
+  const { theme, setTheme } = useTheme();
+  const { lang, setLang } = useI18n();
+  const currentTheme = THEME_PILLS.find((t) => t.id === theme) ?? THEME_PILLS[1];
+
+  function cycleTheme() {
+    const index = THEME_PILLS.findIndex((t) => t.id === theme);
+    setTheme(THEME_PILLS[(index + 1) % THEME_PILLS.length].id);
+  }
+
+  return (
+    <header className="-mx-3.5 mb-4 flex min-h-14 items-center justify-between gap-3 bg-[var(--opd-low)] px-4 shadow-sm sm:-mx-5 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Link
+          to="/mabar"
+          className="font-display whitespace-nowrap text-[18px] font-bold leading-6 tracking-tight text-[var(--opd-primary)] transition-opacity hover:opacity-80"
+        >
+          Open Play
+        </Link>
+        <span className="hidden select-none text-[var(--opd-outline)] sm:inline" aria-hidden="true">/</span>
+        <span className="hidden truncate text-sm leading-5 text-[var(--opd-ink-soft)] sm:inline">Sessions and attendance</span>
+      </div>
+      <div className="flex shrink-0 items-center gap-2 lg:hidden">
+        <div className="hidden items-center gap-0.5 rounded-full bg-[var(--opd-container)] p-1 sm:flex" role="group" aria-label="Theme selector">
+          {THEME_PILLS.map((item) => {
+            const active = theme === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTheme(item.id)}
+                aria-pressed={active}
+                className={`h-8 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold leading-[14px] tracking-[0.04em] transition-colors ${
+                  active
+                    ? "bg-[var(--opd-primary-container)] text-white shadow-sm"
+                    : "text-[var(--opd-ink-soft)] hover:text-[var(--opd-ink)]"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={cycleTheme}
+          aria-label={`Change theme, current ${currentTheme.label}`}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--opd-container)] px-3 text-[13px] font-semibold text-[var(--opd-ink-soft)] transition-colors hover:bg-[var(--opd-high)] active:scale-95 sm:hidden"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" stroke="none" />
+          </svg>
+          {currentTheme.label}
+        </button>
+
+        <div className="hidden items-center gap-0.5 rounded-full bg-[var(--opd-container)] p-1 sm:flex" role="group" aria-label="Language selector">
+          {(["id", "en"] as const).map((code) => {
+            const active = lang === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                aria-pressed={active}
+                className={`h-8 min-w-9 rounded-full px-2.5 text-[11px] font-semibold leading-[14px] tracking-[0.04em] transition-colors ${
+                  active
+                    ? "bg-white font-bold text-[var(--opd-primary)] shadow-sm"
+                    : "text-[var(--opd-ink-soft)] hover:text-[var(--opd-ink)]"
+                }`}
+              >
+                {code.toUpperCase()}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => setLang(lang === "id" ? "en" : "id")}
+          aria-label={`Change language, current ${lang === "id" ? "Bahasa Indonesia" : "English"}`}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--opd-container)] px-3 text-[13px] font-semibold text-[var(--opd-ink-soft)] transition-colors hover:bg-[var(--opd-high)] active:scale-95 sm:hidden"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+            <path d="M4 5h9M8.5 3v2M11.5 5c-.6 3.2-2.6 5.6-5.5 7.2M6.2 8.5c1 2.3 2.8 4 5.2 5" />
+            <path d="M13 20l3.5-9 3.5 9M14.4 17h4.2" />
+          </svg>
+          {lang === "id" ? "ID" : "EN"}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function KpiTile({
+  label,
+  value,
+  sub,
+  delay,
+  valueClassName = "",
+  wide = false,
+  subClassName = "",
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  delay: number;
+  valueClassName?: string;
+  wide?: boolean;
+  subClassName?: string;
+}) {
+  return (
+    <Reveal delay={delay} className={wide ? "col-span-2 lg:col-span-1" : ""}>
+      <div
+        className={`opd-card opd-lift flex h-full flex-col justify-between rounded-2xl p-4 ${
+          wide ? "max-lg:flex-row max-lg:items-center" : ""
+        }`}
+      >
+        <span className="text-[11px] font-semibold uppercase leading-[14px] tracking-[0.04em] text-[var(--opd-ink-soft)]">
+          {label}
+        </span>
+        <div className={wide ? "max-lg:text-right lg:mt-2" : "mt-2"}>
+          <div className={`font-display text-[24px] font-bold leading-[30px] tracking-[-0.015em] tabular-nums ${valueClassName}`}>
+            {value}
+          </div>
+          {sub && (
+            <p className={`mt-0.5 text-[13px] leading-[18px] text-[var(--opd-ink-soft)] ${subClassName}`}>{sub}</p>
+          )}
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+function AdminNoteCard({
+  sessionId,
+  initialNote,
+  onSaved,
+}: {
+  sessionId: string;
+  initialNote: string;
+  onSaved: () => void;
+}) {
+  const { isId } = useI18n();
+  const reduce = useReducedMotion();
+  const [updateMabarNote, { isLoading: isUpdatingNote }] = useUpdateMabarNoteMutation();
+  const [adminNote, setAdminNote] = useState(initialNote);
+  const [noteMessage, setNoteMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setAdminNote(initialNote);
+  }, [initialNote]);
+
+  const hasNote = richTextHasContent(initialNote);
+  const unsaved = initialNote !== adminNote;
+
+  return (
+    <Reveal delay={0.19}>
+      <section id="admin-note" aria-label="Admin note" className="opd-card p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="admin-note-heading" className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
+            {isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}
+          </h2>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="admin-note-editor-panel"
+            onClick={() => {
+              setOpen((v) => !v);
+              if (!open) setNoteMessage(null);
+            }}
+            className="opd-btn opd-btn-soft opd-tap shrink-0"
+          >
+            {open ? (isId ? "Tutup" : "Close") : isId ? "Ubah" : "Edit"}
+          </button>
+        </div>
+
+        {!open && (
+          <div className="mt-2.5 text-sm leading-5 text-[var(--opd-ink-soft)]">
+            {hasNote ? (
+              <RichTextContent html={initialNote} />
+            ) : (
+              <p>{isId ? "Tulis catatan atau S&K untuk peserta..." : "Write a note or T&C for participants..."}</p>
+            )}
+          </div>
+        )}
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              id="admin-note-editor-panel"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.32, ease: EASE_OUT }}
+              className="overflow-hidden"
+            >
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setNoteMessage(null);
+                  try {
+                    const savedNote = normalizeRichTextForSave(adminNote);
+                    await updateMabarNote({ id: sessionId, admin_note: savedNote }).unwrap();
+                    setAdminNote(savedNote ?? "");
+                    setNoteMessage({
+                      type: "success",
+                      text: isId ? "Catatan berhasil diperbarui." : "Note updated successfully.",
+                    });
+                    onSaved();
+                  } catch (err) {
+                    const apiErr = err as ApiError;
+                    setNoteMessage({
+                      type: "error",
+                      text: apiErr.message || (isId ? "Gagal memperbarui catatan." : "Failed to update note."),
+                    });
+                  }
+                }}
+                className="space-y-3 pt-3"
+              >
+                {noteMessage && (
+                  <p
+                    role={noteMessage.type === "error" ? "alert" : "status"}
+                    className={`rounded-2xl px-4 py-2 text-sm ${
+                      noteMessage.type === "success" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"
+                    }`}
+                  >
+                    {noteMessage.text}
+                  </p>
+                )}
+                <RichTextEditor
+                  id="admin-note-editor"
+                  value={adminNote}
+                  onChange={setAdminNote}
+                  placeholder={isId ? "Tulis catatan atau S&K untuk peserta..." : "Write a note or T&C for participants..."}
+                  ariaLabelledBy="admin-note-heading"
+                  minHeight={140}
+                />
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {unsaved && (
+                    <span className="text-xs font-medium text-amber-700">
+                      {isId ? "Perubahan belum disimpan" : "Unsaved changes"}
+                    </span>
+                  )}
+                  <button type="submit" disabled={isUpdatingNote} className="opd-btn opd-btn-primary">
+                    {isUpdatingNote
+                      ? isId
+                        ? "Menyimpan..."
+                        : "Saving..."
+                      : isId
+                        ? "Simpan Catatan"
+                        : "Save Note"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <p className="mt-3 text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
+          {isId
+            ? "Ditampilkan secara read-only kepada peserta di halaman pendaftaran Open Play."
+            : "Displayed read-only to participants on the Open Play registration page."}
+        </p>
+      </section>
+    </Reveal>
+  );
+}
+
 function MabarDetailInner({
   sessionId,
   sessionType,
@@ -78,14 +396,9 @@ function MabarDetailInner({
   onRetry: () => void;
 }) {
   const [mode, setMode] = useState<RecapMode>(() => initialMode(sessionType, sessionId));
-  const { isId } = useI18n();
-  const [updateMabarNote, { isLoading: isUpdatingNote }] = useUpdateMabarNoteMutation();
-  const [adminNote, setAdminNote] = useState(s.session.admin_note ?? "");
-  const [noteMessage, setNoteMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-
-  useEffect(() => {
-    setAdminNote(s.session.admin_note ?? "");
-  }, [s.session.admin_note]);
+  const [expenseOpen, setExpenseOpen] = useState(false);
+  const { isId, lang } = useI18n();
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     try {
@@ -95,134 +408,233 @@ function MabarDetailInner({
     }
   }, [mode, sessionId]);
 
+  function focusAttendance() {
+    const el = document.getElementById("add-present");
+    el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    (el as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
+  function focusExpenses() {
+    setExpenseOpen(true);
+    requestAnimationFrame(() => {
+      document.getElementById("session-expenses")?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }
+
+  const subtitle = s.session.period_name ?? s.session.venue_description ?? (isId ? "Sesi Open Play" : "Open Play session");
+  const profitLabel = s.profit >= 0 ? "Profit" : "Loss";
+  const operatingSub = `Courts ${rupiah(s.court_cost)}${(s.prepaid_courts ?? 0) > 0 ? ` · Prepaid −${rupiah(s.prepaid_courts)}` : ""} · Shuttles ${rupiah(s.shuttlecock_cost)}${(s.other_expense ?? 0) > 0 ? ` · Other +${rupiah(s.other_expense)}` : ""}`;
+
   return (
-    <div className="w-full min-w-0">
-      <PageHead
-        title={`${s.session.type === "PERIOD" ? "Period Open Play" : "Daily Open Play"} · ${dateId(s.session.date)}`}
-        sub={s.session.period_name ?? s.session.venue_description ?? undefined}
-        right={<Badge status={s.status} />}
-      />
-      <section aria-label="Session result" className="mb-5 rounded-xl border border-line bg-white shadow-card overflow-hidden">
-        <dl className="grid grid-cols-2 divide-x divide-line sm:grid-cols-5">
-          <Cell label="Profit / loss" value={rupiah(s.profit)} strong />
-          <Cell label="Revenue" value={rupiah(s.revenue)} sub={`Paid bills ${rupiah(s.billed_paid ?? 0)}`} />
-          <Cell label="Operating cost" value={rupiah(s.operating_cost)} sub={`Courts ${rupiah(s.court_cost)}${(s.prepaid_courts ?? 0) > 0 ? ` · Prepaid −${rupiah(s.prepaid_courts)}` : ""} · Shuttles ${rupiah(s.shuttlecock_cost)}${(s.other_expense ?? 0) > 0 ? ` · Other +${rupiah(s.other_expense)}` : ""}`} />
-          <Cell label="Players present" value={String(s.players_present)} sub={`${s.players_listed} listed · ${s.no_show} no-shows`} />
-          <Cell label="Shuttlecocks" value={`${s.shuttlecock_used} pcs`} sub="Matches + simple recap" />
-        </dl>
-      </section>
-      
-      <section aria-label="Admin note" className="mb-5 rounded-xl border border-line bg-white shadow-card overflow-hidden">
-        <div className="border-b border-line px-3 py-2">
-          <h2 id="admin-note-heading" className="text-sm font-semibold">{isId ? "Catatan Admin / S&K" : "Admin Note / T&C"}</h2>
-          <p className="mt-0.5 text-xs text-ink-faint">
-            {isId
-              ? "Ditampilkan secara read-only kepada peserta di halaman pendaftaran Open Play. Gunakan toolbar untuk menebalkan, mewarnai, atau mengubah ukuran teks."
-              : "Displayed read-only to participants on the Open Play registration page. Use the toolbar to bold, color, or resize text."}
-          </p>
-        </div>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setNoteMessage(null);
-            try {
-              const savedNote = normalizeRichTextForSave(adminNote);
-              await updateMabarNote({
-                id: sessionId,
-                admin_note: savedNote,
-              }).unwrap();
-              setAdminNote(savedNote ?? "");
-              setNoteMessage({
-                type: "success",
-                text: isId ? "Catatan berhasil diperbarui." : "Note updated successfully.",
-              });
-              onRetry();
-            } catch (err) {
-              const apiErr = err as ApiError;
-              setNoteMessage({
-                type: "error",
-                text: apiErr.message || (isId ? "Gagal memperbarui catatan." : "Failed to update note."),
-              });
-            }
-          }}
-          className="p-3 space-y-3"
-        >
-          {noteMessage && (
-            <p
-              role={noteMessage.type === "error" ? "alert" : "status"}
-              className={`rounded-lg px-3 py-2 text-sm ${noteMessage.type === "success" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}
+    <div className="opd -mx-3.5 -mt-4 min-h-screen min-w-0 px-3.5 pb-28 text-[var(--opd-ink)] sm:-mx-5 sm:-mt-5 sm:px-5 sm:pb-12 lg:-mx-8 lg:px-8 lg:pb-12">
+      <OpdTopBar />
+
+      <div className="mx-auto w-full max-w-7xl space-y-4">
+        <Reveal delay={0.04}>
+          <section aria-label="Session overview" className="opd-hero relative overflow-hidden rounded-3xl px-5 py-5 sm:px-6">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-10"
+              fill="none"
+              preserveAspectRatio="xMidYMid slice"
+              viewBox="0 0 800 220"
             >
-              {noteMessage.text}
-            </p>
-          )}
-          <div>
-            <RichTextEditor
-              id="admin-note-editor"
-              value={adminNote}
-              onChange={setAdminNote}
-              placeholder={isId ? "Tulis catatan atau S&K untuk peserta..." : "Write a note or T&C for participants..."}
-              ariaLabelledBy="admin-note-heading"
-              minHeight={140}
+              <rect x="420" y="18" width="340" height="184" stroke="#cef05e" strokeWidth="1.5" />
+              <line x1="450" x2="450" y1="18" y2="202" stroke="#cef05e" strokeWidth="1.2" />
+              <line x1="730" x2="730" y1="18" y2="202" stroke="#cef05e" strokeWidth="1.2" />
+              <line x1="590" x2="590" y1="18" y2="202" stroke="#cef05e" strokeDasharray="4 4" strokeWidth="1.5" />
+              <line x1="420" x2="760" y1="42" y2="42" stroke="#cef05e" strokeWidth="1.2" />
+              <line x1="420" x2="760" y1="178" y2="178" stroke="#cef05e" strokeWidth="1.2" />
+              <line x1="525" x2="525" y1="18" y2="202" stroke="#cef05e" strokeWidth="1.2" />
+              <line x1="655" x2="655" y1="18" y2="202" stroke="#cef05e" strokeWidth="1.2" />
+            </svg>
+
+            <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--opd-lime)] px-3 py-1 text-[11px] font-semibold uppercase leading-[14px] tracking-[0.04em] text-[var(--opd-on-lime)]">
+                    {s.session.type === "PERIOD" ? "PERIOD OPEN PLAY" : "DAILY OPEN PLAY"}
+                  </span>
+                  <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold leading-[14px] tracking-[0.04em] text-white/90">
+                    {statusLabel(s.status, lang)}
+                  </span>
+                </div>
+                <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-white sm:text-[36px] sm:leading-[42px] sm:tracking-[-0.025em]">
+                  {dateId(s.session.date, lang)}
+                </h1>
+                <p className="text-sm leading-5 text-[var(--opd-primary-fixed-dim)]">{subtitle}</p>
+                <span className="mt-1 inline-flex items-center rounded-full bg-[var(--opd-lime)] px-3.5 py-1.5 text-[13px] font-semibold leading-4 tabular-nums text-[var(--opd-on-lime)] sm:hidden">
+                  {profitLabel} {rupiah(s.profit)}
+                </span>
+              </div>
+
+              <div className="hidden flex-col items-end gap-1.5 sm:flex">
+                <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[var(--opd-lime)] px-3 py-1 text-[11px] font-semibold leading-[14px] tracking-[0.04em] text-[var(--opd-on-lime)]">
+                  {profitLabel}
+                </span>
+                <div className="font-display text-[36px] font-bold leading-[42px] tracking-[-0.025em] tabular-nums text-white">
+                  {rupiah(s.profit)}
+                </div>
+              </div>
+            </div>
+          </section>
+        </Reveal>
+
+        <section aria-label="Session results" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <KpiTile
+            delay={0.09}
+            label="PROFIT / LOSS"
+            value={rupiah(s.profit)}
+            valueClassName={s.profit >= 0 ? "text-[var(--opd-primary)]" : "text-rose-700"}
+          />
+          <KpiTile
+            delay={0.11}
+            label="REVENUE"
+            value={rupiah(s.revenue)}
+            sub={`Paid bills ${rupiah(s.billed_paid ?? 0)}`}
+          />
+          <KpiTile
+            delay={0.13}
+            label="OPERATING COST"
+            value={rupiah(s.operating_cost)}
+            sub={operatingSub}
+            subClassName="hidden sm:block"
+          />
+          <KpiTile
+            delay={0.15}
+            label="PLAYERS PRESENT"
+            value={String(s.players_present)}
+            sub={`${s.players_listed} listed · ${s.no_show} no-shows`}
+          />
+          <KpiTile
+            delay={0.17}
+            label="SHUTTLECOCKS"
+            value={`${s.shuttlecock_used} pcs`}
+            sub="Matches + simple recap"
+            wide
+            subClassName="hidden lg:block"
+          />
+        </section>
+
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <Reveal delay={0.14} className="min-w-0 lg:col-span-7">
+            <AttendancePanel
+              sessionId={sessionId}
+              session={s.session}
+              sessionType={s.session.type}
+              periodId={s.session.period_id ?? null}
+            />
+          </Reveal>
+
+          <div className="min-w-0 space-y-4 lg:col-span-5">
+            <AdminNoteCard
+              sessionId={sessionId}
+              initialNote={s.session.admin_note ?? ""}
+              onSaved={onRetry}
+            />
+            <OtherExpensesPanel
+              sessionId={sessionId}
+              onExpensesChanged={onRetry}
+              open={expenseOpen}
+              onOpenChange={setExpenseOpen}
+            />
+            <BillingPanel
+              sessionId={sessionId}
+              sessionType={s.session.type}
+              periodId={s.session.period_id ?? null}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Btn type="submit" disabled={isUpdatingNote}>
-              {isUpdatingNote ? (isId ? "Menyimpan..." : "Saving...") : (isId ? "Simpan Catatan" : "Save Note")}
-            </Btn>
-            {(s.session.admin_note ?? "") !== adminNote && (
-              <span className="text-xs text-amber-700">{isId ? "Perubahan belum disimpan" : "Unsaved changes"}</span>
+        </div>
+
+        <Reveal delay={0.2}>
+          <section aria-label="Session setup" className="space-y-4">
+            <div>
+              <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
+                {isId ? "Pengaturan sesi" : "Session setup"}
+              </h2>
+              <p className="mt-0.5 text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
+                {isId
+                  ? "Harga, jendela pendaftaran, dan pengajuan pembatalan untuk sesi ini."
+                  : "Pricing, registration window, and cancellation requests for this session."}
+              </p>
+            </div>
+            {s.session.type === "DAILY_EVENT" ? (
+              <SessionCostPanel sessionId={sessionId} summary={s} onSaved={onRetry} />
+            ) : (
+              <>
+                <RegistrationPanel sessionId={sessionId} summary={s} onSaved={onRetry} />
+                <CancellationsPanel sessionId={sessionId} />
+              </>
             )}
-          </div>
-        </form>
-      </section>
-      
-      {s.session.type === "DAILY_EVENT" && (
-        <SessionCostPanel sessionId={sessionId} summary={s} onSaved={onRetry} />
-      )}
-      <OtherExpensesPanel sessionId={sessionId} onExpensesChanged={onRetry} />
-      {s.session.type === "PERIOD" && (
-        <>
-          <RegistrationPanel sessionId={sessionId} summary={s} onSaved={onRetry} />
-          <CancellationsPanel sessionId={sessionId} />
-        </>
-      )}
-      <div className="grid gap-5 xl:grid-cols-2 min-w-0 w-full">
-        <AttendancePanel sessionId={sessionId} session={s.session} sessionType={s.session.type} periodId={s.session.period_id ?? null} />
-        <div className="min-w-0 w-full">
-          <div role="tablist" aria-label="Recap mode" className="mb-3 flex gap-1">
-            {(["simple", "detail"] as const).map((m) => (
-              <button
-                key={m}
-                role="tab"
-                aria-selected={mode === m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={`border px-3 py-1.5 text-sm ${mode === m ? "border-pine bg-pine text-paper" : "border-line bg-white hover:bg-court/60"}`}
+          </section>
+        </Reveal>
+
+        <Reveal delay={0.24}>
+          <section aria-label="Recap" className="space-y-3">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
+                  {isId ? "Rekap sesi" : "Session recap"}
+                </h2>
+                <p className="mt-0.5 text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
+                  {isId ? "Catat permainan dan pemakaian kok." : "Record plays and shuttlecock usage."}
+                </p>
+              </div>
+              <div
+                role="group"
+                aria-label="Recap mode"
+                className="inline-flex items-center gap-0.5 rounded-full bg-[var(--opd-container)] p-1"
               >
-                {m === "simple" ? "Simple" : "Detailed 2v2"}
-              </button>
-            ))}
-          </div>
-          {mode === "simple" ? (
-            <SimpleRecapPanel sessionId={sessionId} onRetry={onRetry} />
-          ) : (
-            <MatchesPanel sessionId={sessionId} />
-          )}
+                {(["simple", "detail"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={mode === m}
+                    onClick={() => setMode(m)}
+                    className={`min-h-[44px] rounded-full px-4 text-[13px] font-semibold leading-4 transition-all sm:min-h-[36px] ${
+                      mode === m
+                        ? "bg-[var(--opd-primary-container)] text-white shadow-sm"
+                        : "text-[var(--opd-ink-soft)] hover:text-[var(--opd-ink)]"
+                    }`}
+                  >
+                    {m === "simple" ? "Simple" : "Detailed 2v2"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={mode}
+                initial={reduce ? false : { opacity: 0, x: 10 }}
+                animate={reduce ? undefined : { opacity: 1, x: 0 }}
+                exit={reduce ? undefined : { opacity: 0, x: -10 }}
+                transition={reduce ? undefined : { duration: 0.25, ease: EASE_OUT }}
+              >
+                {mode === "simple" ? (
+                  <SimpleRecapPanel sessionId={sessionId} onRetry={onRetry} />
+                ) : (
+                  <MatchesPanel sessionId={sessionId} />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </section>
+        </Reveal>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-white/95 shadow-[0_-8px_24px_-8px_rgba(20,55,40,0.16)] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex h-16 max-w-md items-center gap-2 px-4">
+          <button type="button" onClick={focusAttendance} className="opd-btn opd-btn-primary min-w-0 flex-1">
+            {isId ? "Tambah pemain" : "Add player to attendance"}
+          </button>
+          <button type="button" onClick={focusExpenses} className="opd-btn opd-btn-lime shrink-0">
+            + {isId ? "Pengeluaran" : "Add Expense"}
+          </button>
         </div>
       </div>
-      <div className="mt-5">
-        <BillingPanel sessionId={sessionId} sessionType={s.session.type} periodId={s.session.period_id ?? null} />
-      </div>
-    </div>
-  );
-}
-
-function Cell({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
-  return (
-    <div className="px-3 py-2.5">
-      <dt className="text-xs uppercase tracking-wide text-ink-faint">{label}</dt>
-      <dd className={`mt-0.5 tabular-nums ${strong ? "text-lg font-bold" : "text-base font-semibold"}`}>{value}</dd>
-      {sub && <dd className="text-xs text-ink-faint">{sub}</dd>}
     </div>
   );
 }
@@ -288,17 +700,17 @@ function SessionCostPanel({ sessionId, summary: s, onSaved }: { sessionId: strin
   }
 
   return (
-    <section aria-label="Session pricing" className="mb-5 rounded-xl border border-line bg-white shadow-card">
-      <div className="border-b border-line px-3 py-2">
-        <h2 className="text-sm font-semibold">Daily pricing</h2>
-        <p className="mt-0.5 text-xs text-ink-faint">
+    <section aria-label="Session pricing" className="opd-card p-5">
+      <div>
+        <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">Daily pricing</h2>
+        <p className="mt-1 text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
           Set the pack price first ({units} pcs = {rupiah(pack)} → suggested {rupiah(suggested)}/shuttle),
           then set the final price/shuttle. Court cost is split evenly across players present ({s.players_present} now → {rupiah(share)} each).
           E.g. 3 shuttles × {rupiah(price)} = {rupiah(3 * price)}.
         </p>
       </div>
-      {error && <p role="alert" className="px-3 pt-2 text-sm text-red-700">{error}</p>}
-      <div className="grid gap-2 p-3 sm:grid-cols-2">
+      {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <Field label="Court cost (Rp)" hint="E.g. 90.000 for 3 hours.">
           <MoneyInput id="daily-court" value={court} onChange={(n) => setCourt(n)} />
         </Field>
@@ -312,16 +724,27 @@ function SessionCostPanel({ sessionId, summary: s, onSaved }: { sessionId: strin
           <MoneyInput id="daily-shuttle" value={price} onChange={(n) => setPrice(n)} />
         </Field>
         <div className="sm:col-span-2">
-          <Btn disabled={!dirty || updateState.isLoading} onClick={submit}>
+          <button type="button" disabled={!dirty || updateState.isLoading} onClick={submit} className="opd-btn opd-btn-primary">
             {updateState.isLoading ? "Saving…" : "Save pricing"}
-          </Btn>
+          </button>
         </div>
       </div>
     </section>
   );
 }
 
-function OtherExpensesPanel({ sessionId, onExpensesChanged }: { sessionId: string; onExpensesChanged: () => void }) {
+function OtherExpensesPanel({
+  sessionId,
+  onExpensesChanged,
+  open,
+  onOpenChange,
+}: {
+  sessionId: string;
+  onExpensesChanged: () => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const reduce = useReducedMotion();
   const { t } = useI18n();
   const [error, setError] = useState("");
   const [desc, setDesc] = useState("");
@@ -370,152 +793,159 @@ function OtherExpensesPanel({ sessionId, onExpensesChanged }: { sessionId: strin
     }
   }
 
+  const toggleLabel = open ? (t("common.cancel") || "Close") : `+ ${t("mabar.btnAddExpense")}`;
+
   return (
-    <section aria-label="Other session expenses" className="mb-5 rounded-xl border border-line bg-white shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3.5 py-2.5">
-        <div>
-          <h2 className="text-sm font-semibold text-ink">{t("mabar.otherExpensesTitle")}</h2>
-          <p className="mt-0.5 text-xs text-ink-faint">{t("mabar.otherExpensesDesc")}</p>
+    <Reveal delay={0.19}>
+      <section id="session-expenses" aria-label="Other session expenses" className="opd-card scroll-mt-24 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
+            {t("mabar.otherExpensesTitle")}
+          </h2>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="session-expense-form"
+            onClick={() => onOpenChange(!open)}
+            className="opd-btn opd-btn-lime opd-tap hidden shrink-0 sm:inline-flex"
+          >
+            {toggleLabel}
+          </button>
         </div>
-        {total > 0 && (
-          <div className="flex items-center gap-1.5 rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1 text-xs font-bold text-rose-700 tabular-nums">
-            <span>{t("mabar.totalOtherExpenses")}:</span>
-            <span>−{rupiah(total)}</span>
-          </div>
-        )}
-      </div>
 
-      {error && <p role="alert" className="px-3.5 pt-2 text-xs text-red-700 font-medium">{error}</p>}
-
-      {/* List of existing expenses */}
-      {list.length > 0 ? (
-        <div className="overflow-x-auto border-b border-line/70">
-          <table className="data">
-            <thead>
-              <tr>
-                <th className="w-10">No</th>
-                <th>{t("mabar.fieldExpenseDesc")}</th>
-                <th>{t("mabar.fieldExpenseCategory")}</th>
-                <th className="text-right">{t("mabar.fieldExpenseAmount")}</th>
-                <th className="w-16"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((item, idx) => (
-                <tr key={item.id}>
-                  <td className="tabular-nums text-ink-faint">{idx + 1}</td>
-                  <td className="font-medium text-ink">{item.note}</td>
-                  <td className="text-xs text-ink-soft">
-                    <span className="rounded-md bg-paper border border-line/70 px-2 py-0.5">
+        {list.length === 0 ? (
+          <p className="mt-2.5 text-sm leading-5 text-[var(--opd-ink-soft)]">
+            {t("mabar.noOtherExpenses")}
+          </p>
+        ) : (
+          <div className="mt-3 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
+                {t("mabar.totalOtherExpenses")}
+              </span>
+              <span className="inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-[11px] font-semibold leading-[14px] tabular-nums text-rose-700">
+                −{rupiah(total)}
+              </span>
+            </div>
+            <ul className="space-y-1.5">
+              {list.map((item) => (
+                <li key={item.id} className="flex items-center gap-2 rounded-xl bg-[var(--opd-low)] px-3 py-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium leading-5 text-[var(--opd-ink)]">{item.note}</p>
+                    <span className="mt-0.5 inline-block rounded-full bg-[var(--opd-card)] px-2 py-0.5 text-[11px] leading-[14px] text-[var(--opd-ink-soft)]">
                       {item.category === "VENUE"
                         ? t("mabar.categoryVenue")
                         : item.category === "EQUIPMENT"
-                        ? t("mabar.categoryEquipment")
-                        : t("mabar.categoryOther")}
+                          ? t("mabar.categoryEquipment")
+                          : t("mabar.categoryOther")}
                     </span>
-                  </td>
-                  <td className="whitespace-nowrap text-right font-semibold tabular-nums text-rose-700">
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-rose-700">
                     −{rupiah(item.amount)}
-                  </td>
-                  <td className="text-right">
-                    <button
-                      type="button"
-                      disabled={deleteState.isLoading}
-                      onClick={() => handleDelete(item.id)}
-                      className="rounded p-1 text-red-700 hover:bg-red-50 text-xs font-semibold disabled:opacity-40 transition-colors"
-                      title="Hapus pengeluaran ini"
-                    >
-                      🗑
-                    </button>
-                  </td>
-                </tr>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={deleteState.isLoading}
+                    onClick={() => handleDelete(item.id)}
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-40"
+                    title="Hapus pengeluaran ini"
+                    aria-label={`Hapus pengeluaran ${item.note}`}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3M6.5 7l.8 13h9.4l.8-13M10 11v5M14 11v5" />
+                    </svg>
+                  </button>
+                </li>
               ))}
-            </tbody>
-            <tfoot>
-              <tr className="bg-court/30">
-                <td colSpan={3} className="px-3 py-2 text-xs font-bold text-ink">
-                  {t("mabar.totalOtherExpenses")} ({list.length} item)
-                </td>
-                <td className="whitespace-nowrap px-3 py-2 text-right font-extrabold tabular-nums text-rose-700">
-                  −{rupiah(total)}
-                </td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      ) : (
-        <div className="px-3.5 py-3 text-xs text-ink-faint">
-          {t("mabar.noOtherExpenses")}
-        </div>
-      )}
+            </ul>
+          </div>
+        )}
 
-      {/* Add expense form */}
-      <div className="p-3.5 bg-paper/30 space-y-3">
-        <h3 className="text-xs font-bold text-ink-soft uppercase tracking-wider">
-          {t("mabar.btnAddExpense")}
-        </h3>
-        <div className="grid gap-2.5 sm:grid-cols-12 items-end">
-          <div className="sm:col-span-5">
-            <label htmlFor="expense-desc" className="block text-xs font-medium text-ink mb-1">
-              {t("mabar.fieldExpenseDesc")}
-            </label>
-            <input
-              id="expense-desc"
-              type="text"
-              placeholder={t("mabar.placeholderExpenseDesc")}
-              className="w-full text-xs"
-              value={desc}
-              onChange={(e) => setDesc(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="session-expense-form"
+          onClick={() => onOpenChange(!open)}
+          className="opd-btn opd-btn-lime mt-3 w-full sm:hidden"
+        >
+          {toggleLabel}
+        </button>
+
+        {error && !open && (
+          <p role="alert" className="mt-2 text-xs font-medium text-red-700">{error}</p>
+        )}
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              id="session-expense-form"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.32, ease: EASE_OUT }}
+              className="overflow-hidden"
+            >
+              <form
+                onSubmit={(e) => {
                   e.preventDefault();
                   handleAdd();
-                }
-              }}
-            />
-          </div>
-
-          <div className="sm:col-span-3">
-            <label htmlFor="expense-cat" className="block text-xs font-medium text-ink mb-1">
-              {t("mabar.fieldExpenseCategory")}
-            </label>
-            <select
-              id="expense-cat"
-              className="w-full text-xs"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option value="VENUE">{t("mabar.categoryVenue")}</option>
-              <option value="OTHER">{t("mabar.categoryOther")}</option>
-              <option value="EQUIPMENT">{t("mabar.categoryEquipment")}</option>
-            </select>
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="expense-amount" className="block text-xs font-medium text-ink mb-1">
-              {t("mabar.fieldExpenseAmount")}
-            </label>
-            <MoneyInput
-              id="expense-amount"
-              value={amount}
-              onChange={(n) => setAmount(n)}
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <Btn
-              variant="primary"
-              disabled={addState.isLoading || !desc.trim() || amount <= 0}
-              onClick={handleAdd}
-              className="w-full justify-center text-xs py-2"
-            >
-              {addState.isLoading ? "Menyimpan…" : `+ ${t("mabar.btnAddExpense")}`}
-            </Btn>
-          </div>
-        </div>
-      </div>
-    </section>
+                }}
+                className="space-y-2.5 pt-3.5"
+              >
+                {error && (
+                  <p role="alert" className="rounded-2xl bg-red-50 px-4 py-2 text-xs font-medium text-red-700">
+                    {error}
+                  </p>
+                )}
+                <label htmlFor="expense-desc" className="sr-only">
+                  {t("mabar.fieldExpenseDesc")}
+                </label>
+                <input
+                  id="expense-desc"
+                  type="text"
+                  placeholder={t("mabar.placeholderExpenseDesc")}
+                  className="w-full"
+                  value={desc}
+                  onChange={(e) => setDesc(e.target.value)}
+                />
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="expense-cat" className="sr-only">
+                      {t("mabar.fieldExpenseCategory")}
+                    </label>
+                    <select
+                      id="expense-cat"
+                      className="w-full"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                    >
+                      <option value="VENUE">{t("mabar.categoryVenue")}</option>
+                      <option value="OTHER">{t("mabar.categoryOther")}</option>
+                      <option value="EQUIPMENT">{t("mabar.categoryEquipment")}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="expense-amount" className="sr-only">
+                      {t("mabar.fieldExpenseAmount")}
+                    </label>
+                    <MoneyInput id="expense-amount" value={amount} onChange={(n) => setAmount(n)} />
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={addState.isLoading || !desc.trim() || amount <= 0}
+                    className="opd-btn opd-btn-primary"
+                  >
+                    {addState.isLoading ? "Menyimpan…" : t("mabar.btnAddExpense")}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </section>
+    </Reveal>
   );
 }
 
@@ -648,11 +1078,11 @@ function RegistrationPanel({ sessionId, summary: s, onSaved }: { sessionId: stri
   };
 
   return (
-    <section aria-label="Registration" className="mb-5 rounded-xl border border-line bg-white shadow-card">
-      <div className="border-b border-line px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <section aria-label="Registration" className="opd-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold">Pengaturan Pendaftaran Open Play</h2>
-          <p className="mt-0.5 text-xs text-ink-faint">
+          <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">Pengaturan Pendaftaran Open Play</h2>
+          <p className="mt-1 text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
             Atur jendela waktu (WIB) & kuota slot. Link pendaftaran dapat dibagikan langsung ke grup WhatsApp.
           </p>
         </div>
@@ -660,23 +1090,23 @@ function RegistrationPanel({ sessionId, summary: s, onSaved }: { sessionId: stri
           <button
             type="button"
             onClick={handleCopyLink}
-            className="px-2.5 py-1 text-xs font-medium rounded-lg border border-line hover:bg-slate-50 transition"
+            className="opd-btn opd-btn-soft opd-tap px-3"
           >
-            {copiedLink ? "✓ Link Tersalin!" : "📋 Salin Link Web"}
+            {copiedLink ? "✓ Link Tersalin!" : "Salin Link Web"}
           </button>
           <button
             type="button"
             onClick={handleCopyWA}
-            className="px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition"
+            className="opd-btn opd-btn-lime opd-tap px-3"
           >
-            {copiedWA ? "✓ Teks WA Tersalin!" : "💬 Salin Format WA"}
+            {copiedWA ? "✓ Teks WA Tersalin!" : "Salin Format WA"}
           </button>
         </div>
       </div>
-      {error && <p role="alert" className="px-3 pt-2 text-sm text-red-700">{error}</p>}
-      <div className="p-3 space-y-4">
+      {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
+      <div className="mt-4 space-y-4">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-faint mb-2">Jadwal Pendaftaran (WIB)</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--opd-ink-soft)] mb-2">Jadwal Pendaftaran (WIB)</h3>
           <div className="grid gap-2 sm:grid-cols-3">
             <Field label="1. Buka Pendaftaran">
               <input
@@ -703,13 +1133,13 @@ function RegistrationPanel({ sessionId, summary: s, onSaved }: { sessionId: stri
               />
             </Field>
           </div>
-          <p className="text-[11px] text-ink-faint mt-1.5">
+          <p className="text-[11px] text-[var(--opd-ink-soft)] mt-1.5">
             💡 Sebelum cutoff member, member dan non-member sama-sama dapat mendaftar sesuai kuota masing-masing. Setelah cutoff member lewat, pendaftaran member ditutup dan sisa slot member yang belum diisi otomatis ditambahkan ke kuota non-member hingga pendaftaran ditutup.
           </p>
         </div>
 
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-faint mb-2">Batas Kuota Pemain</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--opd-ink-soft)] mb-2">Batas Kuota Pemain</h3>
           <div className="grid gap-2 sm:grid-cols-3">
             <Field label="Max Member (Prioritas)">
               <input
@@ -742,9 +1172,9 @@ function RegistrationPanel({ sessionId, summary: s, onSaved }: { sessionId: stri
         </div>
 
         <div>
-          <Btn disabled={!dirty || updateState.isLoading} onClick={submit}>
+          <button type="button" disabled={!dirty || updateState.isLoading} onClick={submit} className="opd-btn opd-btn-primary">
             {updateState.isLoading ? "Menyimpan…" : "Simpan Pengaturan Pendaftaran"}
-          </Btn>
+          </button>
         </div>
       </div>
     </section>
@@ -791,11 +1221,11 @@ function CancellationsPanel({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <section aria-label="Pengajuan Pembatalan" className="mb-5 rounded-xl border border-line bg-white shadow-card">
-      <div className="border-b border-line px-3 py-2 flex items-center justify-between">
+    <section aria-label="Pengajuan Pembatalan" className="opd-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold">Pengajuan Pembatalan Open Play</h2>
-          <p className="mt-0.5 text-xs text-ink-faint">
+          <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">Pengajuan Pembatalan Open Play</h2>
+          <p className="mt-1 max-w-2xl text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
             Review alasan pembatalan pemain. Jika disetujui, pemain waiting list teratas akan otomatis mengisi slot kosong.
           </p>
         </div>
@@ -803,38 +1233,88 @@ function CancellationsPanel({ sessionId }: { sessionId: string }) {
           {cancellations.filter((c) => c.status === "PENDING").length} Menunggu Review
         </span>
       </div>
-      {notice && <p role="status" className="px-3 pt-2 text-sm text-green-700 bg-green-50 p-2 m-3 rounded-lg border border-green-200">{notice}</p>}
-      {error && <p role="alert" className="px-3 pt-2 text-sm text-red-700 bg-red-50 p-2 m-3 rounded-lg border border-red-200">{error}</p>}
+      {notice && <p role="status" className="mt-3 rounded-2xl bg-emerald-50 px-4 py-2 text-sm text-emerald-900">{notice}</p>}
+      {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
 
-      <div className="overflow-x-auto p-3">
-        <table className="w-full text-left text-xs">
+      <div className="mt-4 space-y-2.5 md:hidden">
+        {cancellations.map((c) => (
+          <div key={c.id} className="rounded-2xl bg-[var(--opd-low)] p-3.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[var(--opd-ink)]">{c.player_name}</p>
+                <p className="mt-0.5 text-[11px] leading-[14px] text-[var(--opd-ink-soft)]">
+                  {c.is_member ? "Member" : "Non-Member"} · {new Date(c.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB
+                </p>
+              </div>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold leading-[14px] ${
+                c.status === "PENDING" ? "bg-amber-100 text-amber-800" :
+                c.status === "APPROVED" ? "bg-emerald-100 text-emerald-800" :
+                "bg-rose-100 text-rose-800"
+              }`}>
+                {c.status}
+              </span>
+            </div>
+            <p className="mt-2 text-[13px] leading-[18px] text-[var(--opd-ink)]">{c.reason}</p>
+            {c.status === "PENDING" ? (
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleApprove(c.id, c.player_name)}
+                  disabled={approveState.isLoading}
+                  className="opd-btn opd-btn-primary min-h-[44px] flex-1"
+                >
+                  Setujui
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRejectingId(c.id);
+                    setRejectReason("");
+                  }}
+                  disabled={rejectState.isLoading}
+                  className="opd-btn min-h-[44px] flex-1 bg-rose-600 text-white disabled:opacity-50"
+                >
+                  Tolak
+                </button>
+              </div>
+            ) : (
+              <p className="mt-2 text-[11px] text-[var(--opd-ink-soft)]">
+                {c.reviewed_at ? `Direview ${new Date(c.reviewed_at).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}` : "-"}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 hidden overflow-x-auto md:block">
+        <table className="data">
           <thead>
-            <tr className="border-b border-line text-ink-faint">
-              <th className="py-2 pr-3">Pemain</th>
-              <th className="py-2 pr-3">Tipe</th>
-              <th className="py-2 pr-3">Alasan</th>
-              <th className="py-2 pr-3">Waktu Pengajuan</th>
-              <th className="py-2 pr-3">Status</th>
-              <th className="py-2 text-right">Aksi</th>
+            <tr>
+              <th>Pemain</th>
+              <th>Tipe</th>
+              <th>Alasan</th>
+              <th>Waktu Pengajuan</th>
+              <th>Status</th>
+              <th className="text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody>
             {cancellations.map((c) => (
               <tr key={c.id}>
-                <td className="py-2.5 pr-3 font-medium text-ink">{c.player_name}</td>
-                <td className="py-2.5 pr-3">
-                  <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${c.is_member ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-700"}`}>
+                <td className="font-medium text-[var(--opd-ink)]">{c.player_name}</td>
+                <td>
+                  <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${c.is_member ? "bg-blue-100 text-blue-700" : "bg-gray-100 text-gray-700"}`}>
                     {c.is_member ? "Member" : "Non-Member"}
                   </span>
                 </td>
-                <td className="py-2.5 pr-3 max-w-[240px] truncate" title={c.reason}>
+                <td className="max-w-[240px] truncate" title={c.reason}>
                   {c.reason}
                 </td>
-                <td className="py-2.5 pr-3 text-ink-faint whitespace-nowrap">
+                <td className="whitespace-nowrap text-[var(--opd-ink-soft)]">
                   {new Date(c.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB
                 </td>
-                <td className="py-2.5 pr-3">
-                  <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                <td>
+                  <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                     c.status === "PENDING" ? "bg-amber-100 text-amber-800" :
                     c.status === "APPROVED" ? "bg-emerald-100 text-emerald-800" :
                     "bg-rose-100 text-rose-800"
@@ -842,29 +1322,31 @@ function CancellationsPanel({ sessionId }: { sessionId: string }) {
                     {c.status}
                   </span>
                 </td>
-                <td className="py-2.5 text-right whitespace-nowrap space-x-1">
+                <td className="whitespace-nowrap text-right">
                   {c.status === "PENDING" ? (
-                    <>
+                    <span className="inline-flex gap-1.5">
                       <button
+                        type="button"
                         onClick={() => handleApprove(c.id, c.player_name)}
                         disabled={approveState.isLoading}
-                        className="px-2 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700 disabled:opacity-50"
+                        className="opd-btn opd-btn-primary opd-tap px-3"
                       >
                         Setujui
                       </button>
                       <button
+                        type="button"
                         onClick={() => {
                           setRejectingId(c.id);
                           setRejectReason("");
                         }}
                         disabled={rejectState.isLoading}
-                        className="px-2 py-1 text-xs bg-rose-600 text-white rounded hover:bg-rose-700 disabled:opacity-50"
+                        className="opd-btn opd-tap bg-rose-600 px-3 text-white disabled:opacity-50"
                       >
                         Tolak
                       </button>
-                    </>
+                    </span>
                   ) : (
-                    <span className="text-[11px] text-ink-faint">
+                    <span className="text-[11px] text-[var(--opd-ink-soft)]">
                       {c.reviewed_at ? `Direview ${new Date(c.reviewed_at).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}` : "-"}
                     </span>
                   )}
@@ -876,35 +1358,46 @@ function CancellationsPanel({ sessionId }: { sessionId: string }) {
       </div>
 
       {rejectingId && (
-        <div className="p-3 bg-red-50 border-t border-red-200">
-          <p className="text-xs font-semibold text-red-900 mb-1">Alasan Penolakan Pembatalan:</p>
-          <div className="flex gap-2">
+        <div className="mt-4 rounded-2xl bg-red-50 p-3.5">
+          <p className="mb-2 text-xs font-semibold text-red-900">Alasan Penolakan Pembatalan:</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
               placeholder="Masukkan catatan penolakan..."
-              className="flex-1 text-xs p-1.5 border border-red-300 rounded"
+              className="min-w-0 flex-1 text-sm"
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
             />
-            <button
-              onClick={() => handleReject(rejectingId)}
-              disabled={rejectState.isLoading}
-              className="px-3 py-1 text-xs bg-rose-600 text-white rounded hover:bg-rose-700 disabled:opacity-50"
-            >
-              Kirim Penolakan
-            </button>
-            <button
-              onClick={() => setRejectingId(null)}
-              className="px-3 py-1 text-xs bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-            >
-              Batal
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => handleReject(rejectingId)}
+                disabled={rejectState.isLoading}
+                className="opd-btn min-h-[44px] flex-1 bg-rose-600 text-white disabled:opacity-50 sm:flex-none"
+              >
+                Kirim Penolakan
+              </button>
+              <button
+                type="button"
+                onClick={() => setRejectingId(null)}
+                className="opd-btn opd-btn-soft min-h-[44px] flex-1 sm:flex-none"
+              >
+                Batal
+              </button>
+            </div>
           </div>
         </div>
       )}
     </section>
   );
 }
+
+type AttendanceFilter = "present" | "noshow" | "paid";
+const ATTENDANCE_FILTERS: Array<{ id: AttendanceFilter; label: string }> = [
+  { id: "present", label: "Present" },
+  { id: "noshow", label: "No-show" },
+  { id: "paid", label: "Paid" },
+];
 
 function AttendancePanel({
   sessionId,
@@ -918,10 +1411,13 @@ function AttendancePanel({
   periodId: string | null;
 }) {
   const { t } = useI18n();
+  const reduce = useReducedMotion();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
+  const [filter, setFilter] = useState<AttendanceFilter>("present");
   const attendance = useAttendanceQuery(sessionId);
+  const bills = useBillingQuery(sessionId);
   const players = usePlayersAllQuery();
   const periodMembers = usePeriodMembersQuery(periodId ?? skipToken);
   const [setAttendance, saveState] = useSetAttendanceMutation();
@@ -941,17 +1437,28 @@ function AttendancePanel({
     [attendance.data],
   );
   const byId = useMemo(() => new Map(rows.map((r) => [r.player_id, r])), [rows]);
-  // True period members. In PERIOD sessions is_member must follow this —
+  // True period members. In PERIOD sessions is_member must follow this:
   // a guest is never a member just because the session belongs to a period.
   const memberIds = useMemo(
     () => new Set((periodMembers.data ?? []).map((m) => m.player_id)),
     [periodMembers.data],
   );
+  const paidIds = useMemo(
+    () => new Set((bills.data ?? []).filter((b) => b.payment_status === "PAID").map((b) => b.player_id)),
+    [bills.data],
+  );
+  const visibleRows = useMemo(() => {
+    if (filter === "noshow") return rows.filter((r) => ["ABSENT", "NO_SHOW", "CANCELLED"].includes(r.status));
+    if (filter === "paid") return rows.filter((r) => paidIds.has(r.player_id));
+    return rows.filter((r) => !["ABSENT", "NO_SHOW", "CANCELLED"].includes(r.status));
+  }, [filter, paidIds, rows]);
+
   const membersLoading = sessionType === "PERIOD" && !!periodId && periodMembers.isFetching && !periodMembers.data;
   const defaultIsMember = (playerId: string) => sessionType === "PERIOD" && memberIds.has(playerId);
   const selectedCount = rows.filter((r) => selected.has(r.player_id)).length;
-  const allChecked = rows.length > 0 && selectedCount === rows.length;
-  const someChecked = selectedCount > 0 && selectedCount < rows.length;
+  const filteredSelected = visibleRows.filter((r) => selected.has(r.player_id)).length;
+  const allVisibleChecked = visibleRows.length > 0 && filteredSelected === visibleRows.length;
+  const someVisibleChecked = filteredSelected > 0 && filteredSelected < visibleRows.length;
 
   function toggle(playerId: string) {
     setSelected((prev) => {
@@ -962,9 +1469,20 @@ function AttendancePanel({
     });
   }
 
-  function toggleAll() {
-    if (allChecked) setSelected(new Set());
-    else setSelected(new Set(rows.map((r) => r.player_id)));
+  function toggleVisible() {
+    if (allVisibleChecked) {
+      setSelected((prev) => {
+        const next = new Set(prev);
+        for (const r of visibleRows) next.delete(r.player_id);
+        return next;
+      });
+    } else {
+      setSelected((prev) => {
+        const next = new Set(prev);
+        for (const r of visibleRows) next.add(r.player_id);
+        return next;
+      });
+    }
   }
 
   async function setStatus(playerId: string, status: string) {
@@ -1016,6 +1534,21 @@ function AttendancePanel({
 
   const candidates = (players.data ?? []).filter((p) => !byId.has(p.id) && p.status !== "ARCHIVED");
   const busy = saveState.isLoading || createState.isLoading || removeState.isLoading;
+
+  async function addPicked() {
+    if (!pick || saveState.isLoading || membersLoading) return;
+    try {
+      await setAttendance({
+        sessionId,
+        players: [{ player_id: pick, status: "LISTED", is_member: defaultIsMember(pick) }],
+      }).unwrap();
+      setPick("");
+      setError("");
+      setNotice("");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not save.");
+    }
+  }
 
   async function removePlayer() {
     if (!pendingRemove || removeState.isLoading) return;
@@ -1071,157 +1604,340 @@ function AttendancePanel({
     }
   }
 
+  function renderFilters(className: string) {
+    return (
+      <div className={`flex items-center gap-1.5 ${className}`} role="group" aria-label="Attendance filter">
+        {ATTENDANCE_FILTERS.map((item) => {
+          const active = filter === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(item.id)}
+              className={`opd-tap shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold leading-4 transition-all ${
+                active
+                  ? "bg-[var(--opd-primary-container)] text-white shadow-sm"
+                  : "bg-[var(--opd-low)] text-[var(--opd-ink-soft)] hover:bg-[var(--opd-container)] hover:text-[var(--opd-ink)]"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  const emptyLabel =
+    rows.length === 0
+      ? "No players yet"
+      : filter === "paid"
+        ? "No paid players yet"
+        : filter === "noshow"
+          ? "No absences recorded"
+          : "No players in this view";
+
   return (
-    <section aria-label="Attendance" className="h-fit rounded-xl border border-line bg-white shadow-card min-w-0 w-full overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-        <h2 className="text-sm font-semibold">Attendance · {rows.length} players</h2>
-        <span className="inline-flex flex-wrap gap-1">
-        <Btn
-          variant="plain"
+    <section aria-label="Attendance" className="opd-card min-w-0 p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
+          Attendance
+        </h2>
+        {renderFilters("hidden sm:flex")}
+      </div>
+
+      <div className="mb-3 flex items-center gap-2 sm:mb-4">
+        <div className="opd-attendance-picker relative min-w-0 flex-1">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--opd-ink-soft)]"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" x2="16.65" y1="21" y2="16.65" />
+          </svg>
+          <PlayerPicker
+            id="add-present"
+            value={pick}
+            onChange={setPick}
+            pool={candidates.map((p) => ({ player_id: p.id, name: p.name, grade: p.grade ?? null }))}
+            placeholder="Add player to attendance"
+          />
+        </div>
+        <button
+          type="button"
+          disabled={!pick || saveState.isLoading || membersLoading}
+          onClick={addPicked}
+          className="opd-btn opd-btn-primary w-11 shrink-0 px-0 sm:w-auto sm:px-4"
+          aria-label="Add selected player to attendance"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 sm:hidden" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          <span className="hidden sm:inline">Add</span>
+        </button>
+      </div>
+
+      {renderFilters("no-scrollbar mb-4 flex overflow-x-auto pb-0.5 sm:hidden")}
+
+      {error && (
+        <p role="alert" className="mb-3 rounded-2xl bg-red-50 px-4 py-2 text-sm text-red-800">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="mb-3 rounded-2xl bg-emerald-50 px-4 py-2 text-sm text-emerald-900">
+          {notice}
+        </p>
+      )}
+
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        <button
+          type="button"
           disabled={attendance.isFetching && !attendance.data}
           onClick={() => setPdfModalOpen(true)}
+          className="opd-btn opd-btn-ghost opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
         >
           {t("mabar.btnPreviewPdf")}
-        </Btn>
+        </button>
         {sessionType === "PERIOD" && !!periodId && (
-          <Btn
-            variant="plain"
+          <button
+            type="button"
             disabled={saveState.isLoading}
-            onClick={() => setAttendance({ sessionId, seed_members: true }).unwrap().then(() => setError("")).catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not save."))}
+            onClick={() =>
+              setAttendance({ sessionId, seed_members: true })
+                .unwrap()
+                .then(() => setError(""))
+                .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not save."))
+            }
+            className="opd-btn opd-btn-ghost opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
           >
             Fill period members
-          </Btn>
+          </button>
         )}
-        <Btn
-          variant="plain"
+        <button
+          type="button"
           disabled={saveState.isLoading}
-          onClick={() => setAttendance({ sessionId, present_all: true }).unwrap().catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not save."))}
+          onClick={() =>
+            setAttendance({ sessionId, present_all: true })
+              .unwrap()
+              .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not save."))
+          }
+          className="opd-btn opd-btn-ghost opd-tap px-3 text-[11px] uppercase tracking-[0.04em]"
         >
           Mark all listed as present
-        </Btn>
-        </span>
+        </button>
       </div>
-      {selectedCount > 0 && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-court/40 px-3 py-2">
-          <span className="text-sm font-medium">{selectedCount} selected</span>
-          <label htmlFor="bulk-status" className="sr-only">Bulk status</label>
-          <select id="bulk-status" value={bulkStatus} disabled={saveState.isLoading} onChange={(e) => setBulkStatus(e.target.value)}>
-            {STATUSES.map((st) => (
-              <option key={st} value={st}>{st}</option>
-            ))}
-          </select>
-          <Btn disabled={saveState.isLoading} onClick={() => applyBulk(bulkStatus)}>
-            {saveState.isLoading ? "Saving…" : `Apply → ${bulkStatus}`}
-          </Btn>
-          <button type="button" className="text-sm underline" onClick={() => setSelected(new Set())}>
-            Cancel
-          </button>
-        </div>
-      )}
-      {error && <p role="alert" className="px-3 pt-2 text-sm text-red-700">{error}</p>}
-      {notice && <p role="status" className="px-3 pt-2 text-sm text-lime">{notice}</p>}
+
+      <AnimatePresence initial={false}>
+        {selectedCount > 0 && (
+          <motion.div
+            initial={reduce ? false : { height: 0, opacity: 0 }}
+            animate={reduce ? undefined : { height: "auto", opacity: 1 }}
+            exit={reduce ? undefined : { height: 0, opacity: 0 }}
+            transition={reduce ? undefined : { duration: 0.22, ease: EASE_OUT }}
+            className="overflow-hidden"
+          >
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--opd-low)] px-3 py-2.5">
+              <span className="text-[13px] font-semibold text-[var(--opd-ink)]">{selectedCount} selected</span>
+              <label htmlFor="bulk-status" className="sr-only">Bulk status</label>
+              <select
+                id="bulk-status"
+                value={bulkStatus}
+                disabled={saveState.isLoading}
+                onChange={(e) => setBulkStatus(e.target.value)}
+                className="h-9 py-1 text-xs"
+              >
+                {STATUSES.map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </select>
+              <button type="button" disabled={saveState.isLoading} onClick={() => applyBulk(bulkStatus)} className="opd-btn opd-btn-primary opd-tap px-3">
+                {saveState.isLoading ? "Saving…" : `Apply → ${bulkStatus}`}
+              </button>
+              <button
+                type="button"
+                className="opd-btn opd-btn-soft opd-tap px-3"
+                onClick={() => setSelected(new Set())}
+              >
+                Cancel
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {attendance.isFetching && !attendance.data ? (
         <Loading />
-      ) : rows.length === 0 ? (
-        <div className="p-3"><Empty text="No attendance list yet. Add players below." /></div>
-      ) : (
-        <div className="overflow-x-auto w-full">
-          <table className="data">
-            <thead>
-            <tr>
-              <th className="w-8">
-                <input
-                  type="checkbox"
-                  aria-label="Select all players"
-                  checked={allChecked}
-                  ref={(el) => { if (el) el.indeterminate = someChecked; }}
-                  disabled={saveState.isLoading}
-                  onChange={toggleAll}
-                />
-              </th>
-              <th className="w-10">No</th>
-              <th>Player</th><th>Type</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.id}>
-                <td>
-                  <input
-                    type="checkbox"
-                    aria-label={`Select ${r.player_name}`}
-                    checked={selected.has(r.player_id)}
-                    disabled={saveState.isLoading}
-                    onChange={() => toggle(r.player_id)}
-                  />
-                </td>
-                <td className="tabular-nums text-ink-faint">{i + 1}</td>
-                <td className="font-medium">{r.player_name}</td>
-                <td>
-                  <button
-                    type="button"
-                    title={r.is_member ? "Member rate — click to switch to non-member rate" : "Non-member rate — click to switch to member rate"}
-                    disabled={saveState.isLoading}
-                    onClick={() => flipMember(r.player_id)}
-                    className={`rounded border px-1.5 py-0.5 text-xs font-medium disabled:opacity-50 ${r.is_member ? "border-line bg-paper text-lime-deep" : "border-amber-300 bg-amber-100 text-amber-900"}`}
-                  >
-                    {r.is_member ? "Member" : "Non-member"}
-                  </button>
-                </td>
-                <td>
-                  <select
-                    aria-label={`Status for ${r.player_name}`}
-                    value={r.status}
-                    disabled={saveState.isLoading}
-                    onChange={(e) => setStatus(r.player_id, e.target.value)}
-                    className={`cursor-pointer rounded border px-1.5 py-0.5 text-xs font-medium ${statusClass(r.status)}`}
-                  >
-                    {STATUSES.map((st) => (
-                      <option key={st} value={st}>{statusLabel(st)}</option>
-                    ))}
-                  </select>
-                </td>
-                <td className="text-right">
-                  <button
-                    type="button"
-                    aria-label={`Remove ${r.player_name} from session`}
-                    title={`Remove ${r.player_name} from session`}
-                    disabled={removeState.isLoading}
-                    onClick={() => { setNotice(""); setError(""); setPendingRemove({ playerId: r.player_id, playerName: r.player_name }); }}
-                    className="rounded px-1.5 py-0.5 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
-                  >
-                    ×
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
-      )}
-      <div className="space-y-2 border-t border-line p-3">
-        <div className="flex items-start gap-2">
-          <label htmlFor="add-present" className="sr-only">Add player to attendance</label>
-          <div className="min-w-0 flex-1">
-            <PlayerPicker
-              id="add-present"
-              value={pick}
-              onChange={setPick}
-              pool={candidates.map((p) => ({ player_id: p.id, name: p.name, grade: p.grade ?? null }))}
-              placeholder="Add a player…"
-            />
+      ) : rows.length === 0 || visibleRows.length === 0 ? (
+        <div className="rounded-2xl bg-[var(--opd-low)]/70 px-4 py-10 text-center">
+          <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--opd-container)] text-[var(--opd-ink-soft)]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
           </div>
-          <Btn
-            disabled={!pick || saveState.isLoading || membersLoading}
-            onClick={() => {
-              setAttendance({ sessionId, players: [{ player_id: pick, status: "LISTED", is_member: defaultIsMember(pick) }] })
-                .unwrap()
-                .then(() => setPick(""))
-                .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not save."));
-            }}
-          >
-            Add
-          </Btn>
+          <p className="text-[15px] font-semibold leading-5 text-[var(--opd-ink-soft)]">{emptyLabel}</p>
         </div>
+      ) : (
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={filter}
+            initial={reduce ? false : { opacity: 0, x: 10 }}
+            animate={reduce ? undefined : { opacity: 1, x: 0 }}
+            exit={reduce ? undefined : { opacity: 0, x: -10 }}
+            transition={reduce ? undefined : { duration: 0.22, ease: EASE_OUT }}
+          >
+            <div className="hidden overflow-x-auto md:block">
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th className="w-8">
+                      <input
+                        type="checkbox"
+                        aria-label="Select all players in this view"
+                        checked={allVisibleChecked}
+                        ref={(el) => { if (el) el.indeterminate = someVisibleChecked; }}
+                        disabled={saveState.isLoading}
+                        onChange={toggleVisible}
+                      />
+                    </th>
+                    <th className="w-10">No</th>
+                    <th>Player</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleRows.map((r, i) => (
+                    <tr key={r.id}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${r.player_name}`}
+                          checked={selected.has(r.player_id)}
+                          disabled={saveState.isLoading}
+                          onChange={() => toggle(r.player_id)}
+                        />
+                      </td>
+                      <td className="tabular-nums text-[var(--opd-ink-soft)]">{i + 1}</td>
+                      <td className="font-medium text-[var(--opd-ink)]">{r.player_name}</td>
+                      <td>
+                        <button
+                          type="button"
+                          title={r.is_member ? "Member rate: click to switch to non-member rate" : "Non-member rate: click to switch to member rate"}
+                          disabled={saveState.isLoading}
+                          onClick={() => flipMember(r.player_id)}
+                          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold leading-[14px] disabled:opacity-50 ${
+                            r.is_member
+                              ? "bg-[var(--opd-lime)] text-[var(--opd-on-lime)]"
+                              : "bg-amber-100 text-amber-900"
+                          }`}
+                        >
+                          {r.is_member ? "Member" : "Non-member"}
+                        </button>
+                      </td>
+                      <td>
+                        <select
+                          aria-label={`Status for ${r.player_name}`}
+                          value={r.status}
+                          disabled={saveState.isLoading}
+                          onChange={(e) => setStatus(r.player_id, e.target.value)}
+                          className={`opd-status cursor-pointer rounded-full border-transparent px-2.5 py-1 text-[11px] font-semibold ${statusClass(r.status)}`}
+                        >
+                          {STATUSES.map((st) => (
+                            <option key={st} value={st}>{statusLabel(st)}</option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          aria-label={`Remove ${r.player_name} from session`}
+                          title={`Remove ${r.player_name} from session`}
+                          disabled={removeState.isLoading}
+                          onClick={() => { setNotice(""); setError(""); setPendingRemove({ playerId: r.player_id, playerName: r.player_name }); }}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-2 md:hidden">
+              {visibleRows.map((r) => (
+                <div key={r.id} className="rounded-2xl bg-[var(--opd-low)] p-3">
+                  <div className="flex items-center gap-2">
+                    <label className="-my-2 -ml-2 flex h-11 w-11 shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${r.player_name}`}
+                        checked={selected.has(r.player_id)}
+                        disabled={saveState.isLoading}
+                        onChange={() => toggle(r.player_id)}
+                      />
+                    </label>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--opd-ink)]">{r.player_name}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${r.player_name} from session`}
+                      disabled={removeState.isLoading}
+                      onClick={() => { setNotice(""); setError(""); setPendingRemove({ playerId: r.player_id, playerName: r.player_name }); }}
+                      className="-my-2 -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 pl-1">
+                    <button
+                      type="button"
+                      disabled={saveState.isLoading}
+                      onClick={() => flipMember(r.player_id)}
+                      className={`min-h-[44px] rounded-full px-3 text-[11px] font-semibold leading-[14px] disabled:opacity-50 ${
+                        r.is_member
+                          ? "bg-[var(--opd-lime)] text-[var(--opd-on-lime)]"
+                          : "bg-amber-100 text-amber-900"
+                      }`}
+                    >
+                      {r.is_member ? "Member" : "Non-member"}
+                    </button>
+                    <select
+                      aria-label={`Status for ${r.player_name}`}
+                      value={r.status}
+                      disabled={saveState.isLoading}
+                      onChange={(e) => setStatus(r.player_id, e.target.value)}
+                      className={`opd-status min-w-0 flex-1 cursor-pointer rounded-full border-transparent px-3 text-[11px] font-semibold ${statusClass(r.status)}`}
+                    >
+                      {STATUSES.map((st) => (
+                        <option key={st} value={st}>{statusLabel(st)}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      )}
+
+      <div className="mt-4 space-y-2.5 border-t border-black/5 pt-4">
         <div className="flex gap-2">
           <label htmlFor="add-new-player" className="sr-only">New player name</label>
           <input
@@ -1232,23 +1948,26 @@ function AttendancePanel({
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") addNewPlayer(); }}
           />
-          <Btn disabled={!newName.trim() || busy || membersLoading} onClick={addNewPlayer}>
+          <button type="button" disabled={!newName.trim() || busy || membersLoading} onClick={addNewPlayer} className="opd-btn opd-btn-soft shrink-0">
             {createState.isLoading ? "Saving…" : "Add new"}
-          </Btn>
+          </button>
         </div>
-        <p className="text-xs text-ink-faint">If the name is not in the list, type a new name and click Add new — it will be registered and added to attendance as PRESENT. Open play needs at least {MIN_PRESENT} PRESENT players before bills and charges can be calculated.</p>
+        <p className="text-xs leading-[18px] text-[var(--opd-ink-soft)]">
+          If the name is not in the list, type a new name and click Add new, and it will be registered and added to attendance as PRESENT. Open play needs at least {MIN_PRESENT} PRESENT players before bills and charges can be calculated.
+        </p>
       </div>
+
       {pendingRemove && (
         <ConfirmModal
           title={`Remove ${pendingRemove.playerName} from this session?`}
           body={
             <>
               <p>
-                <strong>{pendingRemove.playerName}</strong> will be removed from this session's attendance list.
+                <strong>{pendingRemove.playerName}</strong> will be removed from this session&apos;s attendance list.
               </p>
               <p className="mt-2">
                 If the player has no other history, they are permanently deleted too and disappear from every list.
-                Players with bills here cannot be removed — set their status to CANCELLED instead.
+                Players with bills here cannot be removed. Set their status to CANCELLED instead.
               </p>
             </>
           }
@@ -1325,22 +2044,58 @@ function SimpleRecapPanel({ sessionId, onRetry }: { sessionId: string; onRetry: 
   }
 
   return (
-    <section aria-label="Simple recap" className="h-fit rounded-xl border border-line bg-white shadow-card">
-      <div className="border-b border-line px-3 py-2">
-        <h2 className="text-sm font-semibold">
+    <section aria-label="Simple recap" className="opd-card h-fit p-5">
+      <div>
+        <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
           Simple recap · {present.length} present · {totalPlays / 4} plays · {totalCocks / 4} shuttles
         </h2>
-        <p className="mt-0.5 text-xs text-ink-faint">
+        <p className="mt-1 text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
           Only this is required: present names + total plays + total shuttles. No need to enter 2 vs 2 per match. Stock &amp; billing follow these numbers.
         </p>
       </div>
-      {error && <p role="alert" className="px-3 pt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
       {attendance.isFetching && !attendance.data ? (
         <Loading />
       ) : present.length === 0 ? (
-        <div className="p-3"><Empty text="Nobody marked PRESENT yet. Mark attendance first." /></div>
+        <div className="mt-4 rounded-2xl bg-[var(--opd-low)]/70 px-4 py-6 text-center">
+          <p className="text-sm text-[var(--opd-ink-soft)]">Nobody marked PRESENT yet. Mark attendance first.</p>
+        </div>
       ) : (
-        <div className="overflow-x-auto w-full">
+        <>
+        <div className="mt-4 space-y-2 md:hidden">
+          {present.map((p) => {
+            const v = get(p.player_id);
+            const stepBtn = "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--opd-card)] text-[var(--opd-ink)] transition-colors active:scale-95";
+            return (
+              <div key={p.player_id} className="rounded-2xl bg-[var(--opd-low)] p-3">
+                <p className="truncate text-sm font-semibold text-[var(--opd-ink)]">{p.player_name}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase leading-[14px] tracking-[0.04em] text-[var(--opd-ink-soft)]">Plays</span>
+                    <div className="mt-1 flex items-center gap-1">
+                      <button type="button" aria-label={`Decrease plays for ${p.player_name}`} className={stepBtn} onClick={() => set(p.player_id, { plays: Math.max(0, v.plays - 1) })}>−</button>
+                      <input aria-label={`Total plays for ${p.player_name}`} className="w-10 min-w-0 shrink px-0 text-center tabular-nums" inputMode="numeric" value={v.plays} onChange={(e) => set(p.player_id, { plays: Math.max(0, Number(e.target.value) || 0) })} />
+                      <button type="button" aria-label={`Increase plays for ${p.player_name}`} className={stepBtn} onClick={() => set(p.player_id, { plays: v.plays + 1 })}>+</button>
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase leading-[14px] tracking-[0.04em] text-[var(--opd-ink-soft)]">Shuttles</span>
+                    <div className="mt-1 flex items-center gap-1">
+                      <button type="button" aria-label={`Decrease shuttles for ${p.player_name}`} className={stepBtn} onClick={() => set(p.player_id, { cocks: Math.max(0, v.cocks - 1) })}>−</button>
+                      <input aria-label={`Total shuttles for ${p.player_name}`} className="w-10 min-w-0 shrink px-0 text-center tabular-nums" inputMode="numeric" value={v.cocks} onChange={(e) => set(p.player_id, { cocks: Math.max(0, Number(e.target.value) || 0) })} />
+                      <button type="button" aria-label={`Increase shuttles for ${p.player_name}`} className={stepBtn} onClick={() => set(p.player_id, { cocks: v.cocks + 1 })}>+</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <div className="flex items-center justify-between gap-2 px-1 pt-1 text-xs font-semibold text-[var(--opd-ink-soft)]">
+            <span>{present.length} players</span>
+            <span className="tabular-nums">{totalPlays / 4} plays · {totalCocks / 4} shuttles</span>
+          </div>
+        </div>
+        <div className="hidden w-full overflow-x-auto md:block">
           <table className="data">
             <thead>
               <tr><th>Player</th><th className="text-right">Plays</th><th className="text-right">Shuttles</th></tr>
@@ -1353,16 +2108,16 @@ function SimpleRecapPanel({ sessionId, onRetry }: { sessionId: string; onRetry: 
                     <td className="font-medium">{p.player_name}</td>
                     <td className="text-right">
                       <span className="inline-flex items-center gap-1">
-                        <button type="button" aria-label={`Decrease plays for ${p.player_name}`} className="border border-line px-2 py-0.5" onClick={() => set(p.player_id, { plays: Math.max(0, v.plays - 1) })}>−</button>
-                        <input aria-label={`Total plays for ${p.player_name}`} className="w-12 text-center tabular-nums" inputMode="numeric" value={v.plays} onChange={(e) => set(p.player_id, { plays: Math.max(0, Number(e.target.value) || 0) })} />
-                        <button type="button" aria-label={`Increase plays for ${p.player_name}`} className="border border-line px-2 py-0.5" onClick={() => set(p.player_id, { plays: v.plays + 1 })}>+</button>
+                        <button type="button" aria-label={`Decrease plays for ${p.player_name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--opd-low)] text-[var(--opd-ink)] transition-colors hover:bg-[var(--opd-container)]" onClick={() => set(p.player_id, { plays: Math.max(0, v.plays - 1) })}>−</button>
+                        <input aria-label={`Total plays for ${p.player_name}`} className="w-14 text-center tabular-nums" inputMode="numeric" value={v.plays} onChange={(e) => set(p.player_id, { plays: Math.max(0, Number(e.target.value) || 0) })} />
+                        <button type="button" aria-label={`Increase plays for ${p.player_name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--opd-low)] text-[var(--opd-ink)] transition-colors hover:bg-[var(--opd-container)]" onClick={() => set(p.player_id, { plays: v.plays + 1 })}>+</button>
                       </span>
                     </td>
                     <td className="text-right">
                       <span className="inline-flex items-center gap-1">
-                        <button type="button" aria-label={`Decrease shuttles for ${p.player_name}`} className="border border-line px-2 py-0.5" onClick={() => set(p.player_id, { cocks: Math.max(0, v.cocks - 1) })}>−</button>
-                        <input aria-label={`Total shuttles for ${p.player_name}`} className="w-12 text-center tabular-nums" inputMode="numeric" value={v.cocks} onChange={(e) => set(p.player_id, { cocks: Math.max(0, Number(e.target.value) || 0) })} />
-                        <button type="button" aria-label={`Increase shuttles for ${p.player_name}`} className="border border-line px-2 py-0.5" onClick={() => set(p.player_id, { cocks: v.cocks + 1 })}>+</button>
+                        <button type="button" aria-label={`Decrease shuttles for ${p.player_name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--opd-low)] text-[var(--opd-ink)] transition-colors hover:bg-[var(--opd-container)]" onClick={() => set(p.player_id, { cocks: Math.max(0, v.cocks - 1) })}>−</button>
+                        <input aria-label={`Total shuttles for ${p.player_name}`} className="w-14 text-center tabular-nums" inputMode="numeric" value={v.cocks} onChange={(e) => set(p.player_id, { cocks: Math.max(0, Number(e.target.value) || 0) })} />
+                        <button type="button" aria-label={`Increase shuttles for ${p.player_name}`} className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--opd-low)] text-[var(--opd-ink)] transition-colors hover:bg-[var(--opd-container)]" onClick={() => set(p.player_id, { cocks: v.cocks + 1 })}>+</button>
                       </span>
                     </td>
                   </tr>
@@ -1371,7 +2126,7 @@ function SimpleRecapPanel({ sessionId, onRetry }: { sessionId: string; onRetry: 
             </tbody>
             <tfoot>
               <tr>
-                <td className="px-3 py-2 text-xs font-semibold text-ink-soft">{present.length} players</td>
+                <td className="px-3 py-2 text-xs font-semibold text-[var(--opd-ink-soft)]">{present.length} players</td>
                 <td className="px-3 py-2 text-right text-xs font-semibold tabular-nums" title={`Total: ${totalPlays} (÷4 = ${totalPlays / 4})`}>
                   {totalPlays / 4}
                 </td>
@@ -1382,12 +2137,18 @@ function SimpleRecapPanel({ sessionId, onRetry }: { sessionId: string; onRetry: 
             </tfoot>
           </table>
         </div>
+        </>
       )}
-      <div className="flex items-center gap-2 border-t border-line p-3">
-        <Btn disabled={!dirty || saveState.isLoading || present.length === 0} onClick={submit}>
+      <div className="mt-4 flex items-center gap-2 border-t border-black/5 pt-4">
+        <button
+          type="button"
+          disabled={!dirty || saveState.isLoading || present.length === 0}
+          onClick={submit}
+          className="opd-btn opd-btn-primary"
+        >
           {saveState.isLoading ? "Saving…" : "Save simple recap"}
-        </Btn>
-        {simple.isFetching && <span className="text-xs text-ink-faint">Loading…</span>}
+        </button>
+        {simple.isFetching && <span className="text-xs text-[var(--opd-ink-soft)]">Loading…</span>}
       </div>
     </section>
   );
@@ -1442,17 +2203,19 @@ function MatchesPanel({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <section aria-label="Matches" className="h-fit rounded-xl border border-line bg-white shadow-card min-w-0 w-full overflow-hidden">
-      <h2 className="border-b border-line px-3 py-2 text-sm font-semibold">
+    <section aria-label="Matches" className="opd-card min-w-0 p-5">
+      <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
         Detailed 2v2 (optional) · {matches.data?.length ?? 0} · {totalShuttles} shuttles used
       </h2>
-      <p className="border-b border-line bg-court/40 px-3 py-1.5 text-xs text-ink-soft">
+      <p className="mt-1 text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
         Optional. For a quick daily session the Simple tab is enough. Use this only to record 2 vs 2 lineups per game.
       </p>
       {matches.isFetching && !matches.data ? (
         <Loading />
       ) : (matches.data ?? []).length === 0 ? (
-        <div className="p-3"><Empty text="No matches yet. Record the first one below." /></div>
+        <div className="mt-4 rounded-2xl bg-[var(--opd-low)]/70 px-4 py-6 text-center">
+          <p className="text-sm text-[var(--opd-ink-soft)]">No matches yet. Record the first one below.</p>
+        </div>
       ) : (
         <div className="overflow-x-auto w-full">
           <table className="data">
@@ -1466,7 +2229,7 @@ function MatchesPanel({ sessionId }: { sessionId: string }) {
                   <td>{m.players.length ? m.players.map(nameOf).join(" · ") : "No names recorded"}</td>
                   <td className="text-right tabular-nums">{m.shuttlecock_used}</td>
                   <td className="text-right">
-                    <button type="button" className="text-red-700 underline" disabled={removeState.isLoading} onClick={() => remove({ matchId: m.id, sessionId })}>
+                    <button type="button" className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 sm:min-h-0 sm:px-2.5 sm:py-1" disabled={removeState.isLoading} onClick={() => remove({ matchId: m.id, sessionId })}>
                       Remove
                     </button>
                   </td>
@@ -1485,7 +2248,7 @@ function MatchesPanel({ sessionId }: { sessionId: string }) {
             <tbody>
               {usage.map((u) => (
                 <tr key={u.id}>
-                  <td className="font-medium">{nameOf(u.id)}</td>
+                  <td className="whitespace-nowrap font-medium">{nameOf(u.id)}</td>
                   <td className="text-right tabular-nums">{u.playCount}</td>
                   <td className="text-right tabular-nums">{u.shuttles}</td>
                 </tr>
@@ -1493,7 +2256,7 @@ function MatchesPanel({ sessionId }: { sessionId: string }) {
             </tbody>
             <tfoot>
               <tr>
-                <td className="px-3 py-2 text-xs font-semibold text-ink-soft">{usage.length} named players</td>
+                <td className="px-3 py-2 text-xs font-semibold text-[var(--opd-ink-soft)]">{usage.length} named players</td>
                 <td className="px-3 py-2 text-right text-xs font-semibold tabular-nums" title={`Total: ${totalPlays} (÷4 = ${totalPlays / 4})`}>
                   {totalPlays / 4}
                 </td>
@@ -1503,9 +2266,9 @@ function MatchesPanel({ sessionId }: { sessionId: string }) {
           </table>
         </div>
       )}
-      <div className="border-t border-line p-3">
-        <h3 className="mb-2 text-sm font-semibold">New match</h3>
-        <div className="grid grid-cols-2 gap-2">
+      <div className="mt-4 border-t border-black/5 pt-4">
+        <h3 className="mb-2 font-display text-[15px] font-semibold leading-5 text-[var(--opd-primary)]">New match</h3>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {slots.map((v, i) => (
             <select key={i} aria-label={`Player ${i + 1} (optional)`} value={v} onChange={(e) => setSlots(slots.map((s, j) => (j === i ? e.target.value : s)))}>
               <option value="">Any player (optional)</option>
@@ -1515,25 +2278,25 @@ function MatchesPanel({ sessionId }: { sessionId: string }) {
             </select>
           ))}
         </div>
-        <p className="mt-1.5 text-xs text-ink-faint">
+        <p className="mt-1.5 text-xs text-[var(--opd-ink-soft)]">
           Names are optional. Leave every slot on Any player to log a bare 2 vs 2, and only pick names when you want per-player totals.
         </p>
         <div className="mt-2 flex items-center gap-2">
           <Field label="Shuttles used" error={shuttles < 0 ? "Shuttle count must not be negative." : undefined}>
             <span className="flex items-center gap-1">
-              <button type="button" aria-label="Decrease" className="border border-line px-2 py-1" onClick={() => setShuttles(Math.max(0, shuttles - 1))}>−</button>
+              <button type="button" aria-label="Decrease" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--opd-low)] text-[var(--opd-ink)] sm:h-8 sm:w-8" onClick={() => setShuttles(Math.max(0, shuttles - 1))}>−</button>
               <input id="shuttlecock" className="w-14 text-center tabular-nums" inputMode="numeric" value={shuttles} onChange={(e) => setShuttles(Math.max(0, Number(e.target.value) || 0))} />
-              <button type="button" aria-label="Increase" className="border border-line px-2 py-1" onClick={() => setShuttles(shuttles + 1)}>+</button>
+              <button type="button" aria-label="Increase" className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--opd-low)] text-[var(--opd-ink)] sm:h-8 sm:w-8" onClick={() => setShuttles(shuttles + 1)}>+</button>
             </span>
           </Field>
           <div className="pt-5">
-            <Btn disabled={createState.isLoading} onClick={submit}>
+            <button type="button" disabled={createState.isLoading} onClick={submit} className="opd-btn opd-btn-primary">
               {createState.isLoading ? "Saving…" : "Save match"}
-            </Btn>
+            </button>
           </div>
         </div>
         {namedCount > 0 && namedCount < 2 && (
-          <p className="mt-1 text-xs text-ink-faint">Only {namedCount} name picked. The match still saves, it just attributes play to that one name.</p>
+          <p className="mt-1 text-xs text-[var(--opd-ink-soft)]">Only {namedCount} name picked. The match still saves, it just attributes play to that one name.</p>
         )}
         {error && <p role="alert" className="mt-1 text-sm text-red-700">{error}</p>}
       </div>
@@ -1548,7 +2311,7 @@ function BillStatusCell({ playerName, status, disabled, onChange }: { playerName
       value={status}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className={`cursor-pointer rounded border px-1.5 py-0.5 text-xs font-medium ${statusClass(status)}`}
+      className={`opd-status cursor-pointer rounded-full border-transparent px-2.5 py-1 text-[11px] font-semibold leading-[14px] ${statusClass(status)}`}
     >
       {["UNPAID", "PAID"].map((st) => (
         <option key={st} value={st}>{statusLabel(st)}</option>
@@ -1558,14 +2321,14 @@ function BillStatusCell({ playerName, status, disabled, onChange }: { playerName
 }
 
 function BillMethodCell({ playerName, status, method, disabled, onChange }: { playerName: string; status: string; method: string; disabled: boolean; onChange: (v: string) => void }) {
-  if (status !== "PAID") return <span className="text-ink-faint">—</span>;
+  if (status !== "PAID") return <span className="text-[var(--opd-ink-soft)]">-</span>;
   return (
     <select
       aria-label={`Payment method for ${playerName}`}
       value={method ?? "CASH"}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
-      className="cursor-pointer rounded border border-line bg-white px-1.5 py-0.5 text-xs font-medium text-ink"
+      className="cursor-pointer rounded-full border-transparent bg-[var(--opd-low)] px-2.5 py-1 text-[11px] font-semibold leading-[14px] text-[var(--opd-ink)]"
     >
       {["CASH", "QRIS", "BCA"].map((m) => (
         <option key={m} value={m}>{m === "CASH" ? "Cash" : m}</option>
@@ -1643,11 +2406,11 @@ function ShuttleSources({ sessionId, usageTotal, purpose }: { sessionId: string;
   }
 
   return (
-    <div className="border-b border-line p-3">
-      <h3 className="mb-2 text-sm font-semibold">
+    <div className="mb-3 border-b border-black/5 pb-4">
+      <h3 className="mb-2 font-display text-[15px] font-semibold leading-5 text-[var(--opd-primary)]">
         Shuttle sources · {allocated}/{usageTotal} pcs
         {allocated === usageTotal ? (
-          <span className="ml-2 font-normal text-lime">covered</span>
+          <span className="ml-2 font-normal text-[var(--opd-primary)]">covered</span>
         ) : (
           <span className="ml-2 font-normal text-amber-700">not fully allocated</span>
         )}
@@ -1655,12 +2418,12 @@ function ShuttleSources({ sessionId, usageTotal, purpose }: { sessionId: string;
       {mismatched.length > 0 && (
         <p className="mb-2 border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
           {mismatchNames.join(", ")} {mismatched.length === 1 ? "is" : "are"} not for {purpose === "DAILY" ? "daily" : "period"} sessions
-          and cannot be used here — replace {mismatched.length === 1 ? "it" : "them"} below.
+          and cannot be used here. Replace {mismatched.length === 1 ? "it" : "them"} below.
         </p>
       )}
       {active.length === 0 && (
         <p className="mb-2 border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-900">
-          No {purpose === "DAILY" ? "daily" : "period"} shuttlecock in inventory yet — add one in Inventory
+          No {purpose === "DAILY" ? "daily" : "period"} shuttlecock in inventory yet. Add one in Inventory
           (New product → Used for: {purpose === "DAILY" ? "Daily open play" : "Period"}), then buy tubes.
         </p>
       )}
@@ -1685,7 +2448,7 @@ function ShuttleSources({ sessionId, usageTotal, purpose }: { sessionId: string;
               value={r.units}
               onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, units: e.target.value.replace(/[^0-9]/g, "") } : x)))}
             />
-            <span className="text-xs text-ink-faint">pcs</span>
+            <span className="text-xs text-[var(--opd-ink-soft)]">pcs</span>
             <button
               type="button"
               aria-label={`Remove source ${i + 1} (${nameOf(r.product_id)})`}
@@ -1699,24 +2462,25 @@ function ShuttleSources({ sessionId, usageTotal, purpose }: { sessionId: string;
         ))}
       </div>
       {rows.length > 0 && (
-        <p className="mt-1 text-xs text-ink-faint">
-          Stock now: {rows.map((r) => `${nameOf(r.product_id)} ${stockOf(r.product_id)}`).join(" · ") || "—"}
+        <p className="mt-1 text-xs text-[var(--opd-ink-soft)]">
+          Stock now: {rows.map((r) => `${nameOf(r.product_id)} ${stockOf(r.product_id)}`).join(" · ") || "-"}
         </p>
       )}
       <div className="mt-2 flex items-center gap-2">
-        <Btn
-          variant="plain"
+        <button
+          type="button"
           disabled={saveState.isLoading || active.length === 0}
           onClick={() => setRows([...rows, { product_id: active[0]?.id ?? "", units: "" }])}
+          className="opd-btn opd-btn-ghost opd-tap px-3"
         >
           Add source
-        </Btn>
-        <Btn disabled={!balanced || saveState.isLoading} onClick={submit}>
+        </button>
+        <button type="button" disabled={!balanced || saveState.isLoading} onClick={submit} className="opd-btn opd-btn-primary opd-tap px-3">
           {saveState.isLoading ? "Saving…" : "Save sources"}
-        </Btn>
+        </button>
       </div>
       {error && <p role="alert" className="mt-1 text-sm text-red-700">{error}</p>}
-      <p className="mt-1 text-xs text-ink-faint">
+      <p className="mt-1 text-xs text-[var(--opd-ink-soft)]">
         Split usage across inventory products (e.g. 12 + 1). Must add up to {usageTotal} pcs. Saving replaces this session's stock records.
       </p>
     </div>
@@ -1805,39 +2569,41 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
   }
 
   return (
-    <section aria-label="Player bills" className="rounded-xl border border-line bg-white shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
-        <h2 className="text-sm font-semibold">Player bills</h2>
-        <Btn
-          variant="plain"
+    <section aria-label="Player bills" className="opd-card min-w-0 p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-display text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[var(--opd-primary)]">
+          Player bills
+        </h2>
+        <button
+          type="button"
           disabled={generateState.isLoading || !enoughPlayers}
           title={enoughPlayers ? undefined : `Need at least ${MIN_PRESENT} present players (${presentCount}/${MIN_PRESENT})`}
           onClick={() => generate(sessionId).unwrap().catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Could not generate bills."))}
+          className="opd-btn opd-btn-soft opd-tap"
         >
           {generateState.isLoading ? "Calculating…" : "Recalculate bills"}
-        </Btn>
+        </button>
       </div>
       {!enoughPlayers && (
-        <p className="border-b border-line bg-court/40 px-3 py-1.5 text-xs text-ink-soft">
-          Need at least {MIN_PRESENT} present players ({presentCount}/{MIN_PRESENT}) to calculate bills — badminton needs 4 on court.
+        <p className="mb-3 rounded-2xl bg-[var(--opd-low)] px-4 py-2.5 text-xs leading-[18px] text-[var(--opd-ink-soft)]">
+          Need at least {MIN_PRESENT} present players ({presentCount}/{MIN_PRESENT}) to calculate bills. Badminton needs 4 on court.
         </p>
       )}
       <ShuttleSources sessionId={sessionId} usageTotal={sessionUsage} purpose={isDaily ? "DAILY" : "PERIOD"} />
       {stockPick && shortfall > 0 && (
-        <p className="border-b border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
-          This session uses {sessionUsage} shuttles but '{stockPick.name}' has only {stockPick.stock} in stock
-          — stock would go −{shortfall} on auto-pick. Split across products in Shuttle sources above, or record a purchase (Inventory → Buy tubes).
+        <p className="mb-3 rounded-2xl bg-amber-50 px-4 py-2.5 text-xs leading-[18px] text-amber-900">
+          This session uses {sessionUsage} shuttles but &apos;{stockPick.name}&apos; has only {stockPick.stock} in stock, so stock would go −{shortfall} on auto-pick. Split across products in Shuttle sources above, or record a purchase (Inventory → Buy tubes).
         </p>
       )}
       {!stockPick && sessionUsage > 0 && (
-        <p className="border-b border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
-          No {isDaily ? "daily" : "period"} shuttlecock in inventory yet — usage cannot be recorded.
+        <p className="mb-3 rounded-2xl bg-amber-50 px-4 py-2.5 text-xs leading-[18px] text-amber-900">
+          No {isDaily ? "daily" : "period"} shuttlecock in inventory yet. Usage cannot be recorded.
           Add one in Inventory (New product → Used for: {isDaily ? "Daily open play" : "Period"}), then buy tubes.
         </p>
       )}
-      {error && <p role="alert" className="px-3 pt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mb-3 rounded-2xl bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
       {!isDaily && (
-        <p className="border-b border-line bg-court/40 px-3 py-1.5 text-xs text-ink-soft">
+        <p className="mb-3 rounded-2xl bg-[var(--opd-low)] px-4 py-2.5 text-xs leading-[18px] text-[var(--opd-ink-soft)]">
           Period rates apply here
           {periodId && <PeriodRateHint periodId={periodId} />}.
           Marking PAID here (Cash/QRIS/BCA) feeds the member balance on the Period page.
@@ -1846,9 +2612,63 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
       {bills.isFetching && !bills.data ? (
         <Loading />
       ) : (bills.data ?? []).length === 0 ? (
-        <div className="p-3"><Empty text={isDaily ? "No bills yet. Make sure players are present, then recalculate." : "No bills yet. Mark at least 4 players PRESENT, then recalculate."} /></div>
-      ) : isDaily ? (
-        <div className="overflow-x-auto">
+        <div className="rounded-2xl bg-[var(--opd-low)]/70 px-4 py-6 text-center">
+          <p className="text-[13px] leading-[18px] text-[var(--opd-ink-soft)]">
+            {isDaily ? "No bills yet. Make sure players are present, then recalculate." : "No bills yet. Mark at least 4 players PRESENT, then recalculate."}
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="space-y-2.5 md:hidden">
+            {billRows.map((b, i) => (
+              <div key={b.player_id} className="rounded-2xl bg-[var(--opd-low)] p-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[var(--opd-ink)]">{b.player_name}</p>
+                    <p className="mt-0.5 text-[11px] leading-[14px] text-[var(--opd-ink-soft)]">
+                      {i + 1} · {memberOf.get(b.player_id) ? "Member" : "Non-member"} · {shuttleOf.get(b.player_id) ?? 0} shuttles
+                    </p>
+                  </div>
+                  <span className="shrink-0 whitespace-nowrap font-display text-[16px] font-bold leading-5 tabular-nums text-[var(--opd-ink)]">
+                    {rupiah(b.total)}
+                  </span>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <BillStatusCell playerName={b.player_name} status={b.payment_status} disabled={statusState.isLoading} onChange={(v) => changeStatus(b.player_id, v)} />
+                  <BillMethodCell playerName={b.player_name} status={b.payment_status} method={b.payment_method} disabled={statusState.isLoading} onChange={(v) => changeMethod(b.player_id, v)} />
+                </div>
+              </div>
+            ))}
+            <div className="rounded-2xl border border-black/5 p-3.5 text-xs leading-[18px]">
+              <div className="flex justify-between gap-2">
+                <span className="text-[var(--opd-ink-soft)]">{billRows.length} players · {paidBills.length} paid</span>
+                <span className="shrink-0 font-semibold tabular-nums">{rupiah(totalBills)}</span>
+              </div>
+              {unpaidBills.length > 0 && (
+                <div className="mt-2 flex justify-between gap-2 text-rose-700">
+                  <span className="min-w-0 font-semibold">Belum lunas (tidak dihitung): {unpaidBills.map((b) => b.player_name).join(", ")}</span>
+                  <span className="shrink-0 font-bold tabular-nums">{rupiah(unpaidTotal)}</span>
+                </div>
+              )}
+              {expenseList.map((exp) => (
+                <div key={exp.id} className="mt-1.5 flex justify-between gap-2 text-rose-700">
+                  <span className="min-w-0">{t("mabar.otherExpensesDeduction")}: {exp.note || exp.category}</span>
+                  <span className="shrink-0 font-semibold tabular-nums">−{rupiah(exp.amount)}</span>
+                </div>
+              ))}
+              {expenseList.length > 0 && (
+                <div className="mt-2 flex justify-between gap-2 border-t border-black/5 pt-2">
+                  <span className="font-bold uppercase tracking-wide text-[var(--opd-ink)]">{t("mabar.finalNetTotal")}</span>
+                  <span className={`shrink-0 text-sm font-extrabold tabular-nums ${netTotal >= 0 ? "text-[var(--opd-primary)]" : "text-rose-700"}`}>
+                    {rupiah(netTotal)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {isDaily ? (
+        <div className="hidden overflow-x-auto md:block">
           <table className="data">
             <thead>
               <tr>
@@ -1866,7 +2686,7 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
               {(bills.data ?? []).map((b, i) => {
                 return (
                   <tr key={b.player_id}>
-                    <td className="tabular-nums text-ink-faint">{i + 1}</td>
+                    <td className="tabular-nums text-[var(--opd-ink-soft)]">{i + 1}</td>
                     <td className="font-medium">{b.player_name}</td>
                     <td className="whitespace-nowrap text-right tabular-nums">{rupiah(b.court_share)}</td>
                     <td className="whitespace-nowrap text-right tabular-nums">{b.shuttlecock_count}</td>
@@ -1884,7 +2704,7 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
             </tbody>
             <tfoot>
               <tr>
-                <td className="px-3 py-2 text-xs font-semibold text-ink-soft" colSpan={2}>
+                <td className="px-3 py-2 text-xs font-semibold text-[var(--opd-ink-soft)]" colSpan={2}>
                   {billRows.length} players · {paidBills.length} paid
                 </td>
                 <td className="whitespace-nowrap px-3 py-2 text-right text-xs font-semibold tabular-nums">
@@ -1905,7 +2725,7 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
               {unpaidBills.length > 0 && (
                 <tr className="bg-rose-50 text-rose-700">
                   <td className="px-3 py-2 text-xs font-bold uppercase tracking-wide" colSpan={5}>
-                    Belum lunas (tidak dihitung) — {unpaidBills.map((b) => b.player_name).join(", ")}
+                    Belum lunas (tidak dihitung): {unpaidBills.map((b) => b.player_name).join(", ")}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right text-xs font-bold tabular-nums">
                     {rupiah(unpaidTotal)}
@@ -1930,11 +2750,11 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
                       <td colSpan={2} />
                     </tr>
                   ))}
-                  <tr className="bg-court/60 border-t border-line">
-                    <td className="px-3 py-2 text-xs font-bold text-ink uppercase tracking-wide" colSpan={5}>
+                  <tr className="bg-[var(--opd-low)] border-t border-black/5">
+                    <td className="px-3 py-2 text-xs font-bold text-[var(--opd-ink)] uppercase tracking-wide" colSpan={5}>
                       {t("mabar.finalNetTotal")}
                     </td>
-                    <td className={`whitespace-nowrap px-3 py-2 text-right text-sm font-extrabold tabular-nums ${netTotal >= 0 ? "text-lime" : "text-rose-700"}`}>
+                    <td className={`whitespace-nowrap px-3 py-2 text-right text-sm font-extrabold tabular-nums ${netTotal >= 0 ? "text-[var(--opd-primary)]" : "text-rose-700"}`}>
                       {rupiah(netTotal)}
                     </td>
                     <td colSpan={2} />
@@ -1944,8 +2764,8 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
             </tfoot>
           </table>
         </div>
-      ) : (
-        <div className="overflow-x-auto">
+          ) : (
+        <div className="hidden overflow-x-auto md:block">
           <table className="data">
             <thead>
               <tr>
@@ -1961,7 +2781,7 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
             <tbody>
               {(bills.data ?? []).map((b, i) => (
                 <tr key={b.player_id}>
-                  <td className="tabular-nums text-ink-faint">{i + 1}</td>
+                  <td className="tabular-nums text-[var(--opd-ink-soft)]">{i + 1}</td>
                   <td className="font-medium">{b.player_name}</td>
                   <td>{memberOf.get(b.player_id) ? "Member" : "Non-member"}</td>
                   <td className="whitespace-nowrap text-right font-semibold tabular-nums">{rupiah(b.total)}</td>
@@ -1977,7 +2797,7 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
             </tbody>
             <tfoot>
               <tr>
-                <td className="px-3 py-2 text-xs font-semibold text-ink-soft" colSpan={3}>
+                <td className="px-3 py-2 text-xs font-semibold text-[var(--opd-ink-soft)]" colSpan={3}>
                   {billRows.length} players · {paidBills.length} paid
                 </td>
                 <td className="whitespace-nowrap px-3 py-2 text-right text-xs font-semibold tabular-nums">
@@ -1992,7 +2812,7 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
               {unpaidBills.length > 0 && (
                 <tr className="bg-rose-50 text-rose-700">
                   <td className="px-3 py-2 text-xs font-bold uppercase tracking-wide" colSpan={3}>
-                    Belum lunas (tidak dihitung) — {unpaidBills.map((b) => b.player_name).join(", ")}
+                    Belum lunas (tidak dihitung): {unpaidBills.map((b) => b.player_name).join(", ")}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right text-xs font-bold tabular-nums">
                     {rupiah(unpaidTotal)}
@@ -2018,11 +2838,11 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
                       <td colSpan={3} />
                     </tr>
                   ))}
-                  <tr className="bg-court/60 border-t border-line">
-                    <td className="px-3 py-2 text-xs font-bold text-ink uppercase tracking-wide" colSpan={3}>
+                  <tr className="bg-[var(--opd-low)] border-t border-black/5">
+                    <td className="px-3 py-2 text-xs font-bold text-[var(--opd-ink)] uppercase tracking-wide" colSpan={3}>
                       {t("mabar.finalNetTotal")}
                     </td>
-                    <td className={`whitespace-nowrap px-3 py-2 text-right text-sm font-extrabold tabular-nums ${netTotal >= 0 ? "text-lime" : "text-rose-700"}`}>
+                    <td className={`whitespace-nowrap px-3 py-2 text-right text-sm font-extrabold tabular-nums ${netTotal >= 0 ? "text-[var(--opd-primary)]" : "text-rose-700"}`}>
                       {rupiah(netTotal)}
                     </td>
                     <td colSpan={3} />
@@ -2032,6 +2852,8 @@ function BillingPanel({ sessionId, sessionType, periodId }: { sessionId: string;
             </tfoot>
           </table>
         </div>
+          )}
+        </>
       )}
     </section>
   );

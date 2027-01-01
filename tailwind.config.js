@@ -5,6 +5,7 @@ export default {
       fontFamily: {
         sans: ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
         jakarta: ["Plus Jakarta Sans", "sans-serif"],
+        display: ["DM Sans", "sans-serif"],
         inter: ["Inter", "sans-serif"],
       },
       colors: {

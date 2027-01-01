@@ -654,3 +654,286 @@ table.data td.text-center {
 .register-member textarea {
   border-radius: 18px;
 }
+
+/* ─── Open Play admin session detail (Stitch design) ─────────────────────
+   Scoped palette and surfaces for the admin session detail page. Green
+   uses the Stitch editorial cream/pine/lime palette; Metro and Light map
+   the same roles onto the active app theme so the theme pills still work.
+   Motion lives in components via Motion + useReducedMotion; CSS here only
+   handles surface, control and lift states, all of which the global
+   reduced-motion block above neutralises. */
+@layer components {
+
+.opd {
+  --opd-bg: #fbf9f1;
+  --opd-low: #f6f4ec;
+  --opd-container: #f0eee6;
+  --opd-high: #eae8e0;
+  --opd-higher: #e4e3db;
+  --opd-primary: #002114;
+  --opd-primary-container: #143728;
+  --opd-tertiary-container: #023827;
+  --opd-primary-fixed-dim: #a9cfba;
+  --opd-lime: #cef05e;
+  --opd-on-lime: #171e00;
+  --opd-ink: #1b1c17;
+  --opd-ink-soft: #414844;
+  --opd-outline: #c1c8c2;
+  --opd-card: #ffffff;
+  --opd-shadow: 0 8px 24px -4px rgba(20, 55, 40, 0.06), 0 2px 6px -1px rgba(20, 55, 40, 0.04);
+  --opd-shadow-hover: 0 12px 28px -6px rgba(20, 55, 40, 0.09), 0 4px 10px -2px rgba(20, 55, 40, 0.05);
+  background-color: var(--opd-bg);
+  color: var(--opd-ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+[data-theme="modern"] .opd {
+  --opd-bg: var(--theme-surface);
+  --opd-low: #f4f5f8;
+  --opd-container: #eaedf2;
+  --opd-high: #e1e5ec;
+  --opd-higher: #d8dde6;
+  --opd-primary: #111827;
+  --opd-primary-container: #141518;
+  --opd-tertiary-container: #27272a;
+  --opd-primary-fixed-dim: #c7d2fe;
+  --opd-lime: #a5b4fc;
+  --opd-on-lime: #1e1b4b;
+  --opd-ink: #111827;
+  --opd-ink-soft: #4b5563;
+  --opd-outline: #9ca3af;
+  --opd-card: #ffffff;
+  --opd-shadow: 0 8px 24px -4px rgba(17, 24, 39, 0.06), 0 2px 6px -1px rgba(17, 24, 39, 0.04);
+  --opd-shadow-hover: 0 12px 28px -6px rgba(17, 24, 39, 0.1), 0 4px 10px -2px rgba(17, 24, 39, 0.06);
+}
+
+[data-theme="light"] .opd {
+  --opd-bg: var(--theme-surface);
+  --opd-low: #f1f5f9;
+  --opd-container: #e2e8f0;
+  --opd-high: #dbe3ee;
+  --opd-higher: #d3dce9;
+  --opd-primary: #0f172a;
+  --opd-primary-container: #312e81;
+  --opd-tertiary-container: #4338ca;
+  --opd-primary-fixed-dim: #c7d2fe;
+  --opd-lime: #a5b4fc;
+  --opd-on-lime: #1e1b4b;
+  --opd-ink: #0f172a;
+  --opd-ink-soft: #475569;
+  --opd-outline: #94a3b8;
+  --opd-card: #ffffff;
+  --opd-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --opd-shadow-hover: 0 12px 28px -6px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+}
+
+.opd .font-display {
+  font-family: "DM Sans", Inter, sans-serif;
+}
+
+.opd ::placeholder {
+  color: #5c635f;
+  opacity: 1;
+}
+
+.opd-hero {
+  background-image: linear-gradient(135deg, var(--opd-primary-container), var(--opd-tertiary-container));
+  color: #ffffff;
+}
+
+.opd-card {
+  background-color: var(--opd-card);
+  border-radius: 1.5rem;
+  box-shadow: var(--opd-shadow);
+}
+
+.opd-lift {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.opd-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--opd-shadow-hover);
+}
+
+.opd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .opd-btn {
+    min-height: 40px;
+  }
+}
+
+.opd-btn:disabled {
+  opacity: 0.45;
+}
+
+.opd-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.opd-btn:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+
+.opd-btn-primary {
+  background-color: var(--opd-primary-container);
+  color: #ffffff;
+}
+
+.opd-btn-primary:not(:disabled):hover {
+  background-color: var(--opd-primary);
+  box-shadow: 0 10px 22px -6px rgba(20, 55, 40, 0.35);
+}
+
+.opd-btn-lime {
+  background-color: var(--opd-lime);
+  color: var(--opd-on-lime);
+}
+
+.opd-btn-lime:not(:disabled):hover {
+  filter: brightness(0.96);
+  box-shadow: 0 10px 22px -6px rgba(120, 150, 20, 0.28);
+}
+
+.opd-btn-soft {
+  background-color: var(--opd-container);
+  color: var(--opd-primary);
+}
+
+.opd-btn-soft:not(:disabled):hover {
+  background-color: var(--opd-high);
+}
+
+.opd-btn-ghost {
+  background-color: var(--opd-low);
+  color: var(--opd-ink-soft);
+}
+
+.opd-btn-ghost:not(:disabled):hover {
+  background-color: var(--opd-container);
+  color: var(--opd-ink);
+}
+
+.opd-tap {
+  min-height: 44px;
+}
+
+@media (min-width: 640px) {
+  .opd-tap {
+    min-height: 36px;
+  }
+}
+
+.opd :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-color: var(--opd-low);
+  color: var(--opd-ink);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.opd textarea {
+  border-radius: 1rem;
+}
+
+.opd :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus {
+  border-color: var(--opd-primary-container);
+  background-color: var(--opd-card);
+  box-shadow: 0 0 0 3px rgba(20, 55, 40, 0.14);
+  outline: none;
+}
+
+@media (max-width: 639px) {
+  .opd :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    min-height: 44px;
+  }
+}
+
+.opd input[type="checkbox"] {
+  accent-color: var(--opd-primary-container);
+  width: 1rem;
+  height: 1rem;
+}
+
+.opd table.data {
+  font-size: 13px;
+}
+
+.opd table.data th {
+  background-color: transparent;
+  border-bottom: 1px solid rgba(27, 28, 23, 0.08);
+  color: var(--opd-ink-soft);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.opd table.data td {
+  border-bottom: 1px solid rgba(27, 28, 23, 0.06);
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+.opd table.data tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.opd table.data tbody tr:hover td {
+  background-color: var(--opd-low);
+}
+
+.opd .opd-attendance-picker > div > button#add-present {
+  border-radius: 9999px;
+  border-color: transparent;
+  background-color: var(--opd-low);
+  padding: 0.5rem 2.25rem 0.5rem 2.5rem;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+@media (min-width: 640px) {
+  .opd .opd-attendance-picker > div > button#add-present {
+    min-height: 40px;
+  }
+}
+
+.opd .opd-attendance-picker > div > button#add-present:focus-visible {
+  border-color: var(--opd-primary-container);
+  box-shadow: 0 0 0 3px rgba(20, 55, 40, 0.14);
+}
+
+.opd .opd-attendance-picker > div > div {
+  border-radius: 1rem;
+  border-color: transparent;
+  box-shadow: var(--opd-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opd-lift:hover,
+  .opd-btn:not(:disabled):hover,
+  .opd-btn:not(:disabled):active {
+    transform: none;
+  }
+}
+
+}
